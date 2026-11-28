@@ -33,7 +33,6 @@ function construirEventos(idioma: Idioma) {
     enlace: programaOficial ? `${base2027}?dia=${dia.id}#recorridos` : base2027,
   }));
 
-  const ingreso = centrales.find((evento) => evento.id === 'sabado')!;
   const anunciados: Evento[] = [
     ...previasDe(idioma).filter((previa) => previa.fecha && (previa.fuente || programaOficial)).map((previa) => ({
       id: previa.id ?? previa.titulo,
@@ -46,7 +45,7 @@ function construirEventos(idioma: Idioma) {
     ...centrales.filter((evento) => evento.oficial),
   ].sort((a, b) => inicio(a) - inicio(b));
 
-  return { ingreso, anunciados };
+  return { centrales, anunciados };
 }
 
 function inicio(evento: Evento) {
@@ -75,14 +74,18 @@ function cuenta(evento: Evento, ahora: Date, idioma: Idioma) {
 }
 
 export function agendaPortada(ahora = new Date(), idioma: Idioma = 'es') {
-  const { ingreso, anunciados } = construirEventos(idioma);
+  const { centrales, anunciados } = construirEventos(idioma);
   const hoy = hoyEnPeru(ahora).getTime();
   const eventosVigentes = anunciados.filter((evento) => evento.fecha.getTime() >= hoy);
   const siguiente = eventosVigentes.find((evento) => evento.fecha.getTime() === hoy && inicio(evento) > ahora.getTime())
     ?? eventosVigentes[0];
+  // La tarjeta del carnaval: antes, la cuenta hasta el ingreso del sábado; durante los
+  // cinco días, el que toca hoy; después, ninguna (esta agenda es la de ANIO).
+  const ingreso = centrales.find((evento) => evento.id === 'sabado')!;
+  const carnaval = hoy < ingreso.fecha.getTime() ? ingreso : centrales.find((evento) => evento.fecha.getTime() === hoy);
   return {
     siguiente: siguiente ? cuenta(siguiente, ahora, idioma) : null,
-    ingreso: cuenta(ingreso, ahora, idioma),
+    carnaval: carnaval ? cuenta(carnaval, ahora, idioma) : null,
     mostrarBando: !siguiente && hoy < ingreso.fecha.getTime() && !anunciados.some((evento) => evento.id === 'bando'),
   };
 }

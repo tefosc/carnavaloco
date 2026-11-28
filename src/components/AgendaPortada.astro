@@ -11,7 +11,7 @@ const txt = t(idioma).agendaPortada;
 const agenda = agendaPortada(new Date(), idioma);
 const tarjetas = [
   { id: 'siguiente', evento: agenda.siguiente },
-  { id: 'ingreso', evento: agenda.ingreso },
+  { id: 'carnaval', evento: agenda.carnaval },
 ];
 ---
 
@@ -21,7 +21,7 @@ const tarjetas = [
     <span>{txt.fechaPorConfirmar}</span>
   </div>
   {tarjetas.map(({ id, evento }) => (
-    <article class="evento" data-evento={id} hidden={!evento || (id === 'ingreso' && agenda.siguiente?.id === evento.id)}>
+    <article class="evento" data-evento={id} hidden={!evento || (id === 'carnaval' && agenda.siguiente?.id === evento.id)}>
       <h2 data-titulo>{evento?.titulo}</h2>
       <p class="fecha" data-fecha>{evento?.fechaTexto}</p>
       <p class="estado" data-estado hidden={!evento?.estado}>{evento?.estado}</p>
@@ -47,7 +47,7 @@ const tarjetas = [
     const txt = t(idioma).agendaPortada;
     const bando = panel.querySelector<HTMLElement>('[data-bando]')!;
     const siguiente = panel.querySelector<HTMLElement>('[data-evento="siguiente"]')!;
-    const ingreso = panel.querySelector<HTMLElement>('[data-evento="ingreso"]')!;
+    const carnaval = panel.querySelector<HTMLElement>('[data-evento="carnaval"]')!;
     const movimiento = matchMedia('(prefers-reduced-motion: no-preference)');
 
     function mostrar(tarjeta: HTMLElement, evento: ReturnType<typeof agendaPortada>['siguiente']) {
@@ -88,8 +88,8 @@ const tarjetas = [
       const agenda = agendaPortada(ahoraEnNavegador(), idioma);
       bando.hidden = !agenda.mostrarBando;
       mostrar(siguiente, agenda.siguiente);
-      mostrar(ingreso, agenda.siguiente?.id === agenda.ingreso.id ? null : agenda.ingreso);
-      return Boolean(agenda.siguiente?.usaHora || agenda.ingreso.usaHora);
+      mostrar(carnaval, agenda.siguiente?.id === agenda.carnaval?.id ? null : agenda.carnaval);
+      return Boolean(agenda.siguiente?.usaHora || agenda.carnaval?.usaHora);
     }
 
     function actualizarReloj() {
@@ -143,7 +143,8 @@ const tarjetas = [
   }
 
   .evento:first-of-type { border-color: var(--amarillo); }
-  [hidden] { display: none; }
+  /* Gana a los display de abajo (.cuenta, .estado): sin esto, un reloj oculto seguía a la vista */
+  [hidden] { display: none !important; }
 
   h2 {
     color: var(--amarillo);
