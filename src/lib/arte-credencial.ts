@@ -119,7 +119,7 @@ function medallon(
     c.scale(1.15, 1.15);
     chichaYPan(c);
   } else if (barrio) escudo(c, barrio.nombre, papel, fondo);
-  else if (mascara) c.drawImage(mascara, -102, -176, 204, 342);
+  else if (mascara) c.drawImage(mascara, -110, -108, 220, 216);
   c.restore();
   for (const x of [45, 615]) for (const y of [205, 550]) estrella(c, x, y, 13, dorado);
   return { luz: papel, secundario: dorado };
@@ -168,36 +168,21 @@ function cintas(
   } else {
     c.rotate(-0.095);
     c.fillStyle = papel;
-    c.fillRect(-98, -144, 196, 288);
+    c.fillRect(-100, -104, 200, 208);
     c.strokeStyle = fondo;
     c.lineWidth = 2;
-    c.strokeRect(-91, -137, 182, 274);
-    if (mascara) c.drawImage(mascara, -88, -142, 176, 286);
+    c.strokeRect(-93, -97, 186, 194);
+    if (mascara) c.drawImage(mascara, -88, -86, 176, 173);
   }
   c.restore();
   return { luz: papel, secundario: barrio ? '#ffd091' : '#9ee5ce' };
 }
 
-export async function prepararImpresion(plantilla: HTMLTemplateElement) {
-  const svg = plantilla.content.querySelector('svg')!.cloneNode(true) as SVGSVGElement;
-  const colores = ['tinta', 'amarillo', 'verde', 'fucsia', 'azul', 'turquesa', 'blanco', 'naranja'];
-  for (const color of colores)
-    svg.style.setProperty(
-      '--' + color,
-      getComputedStyle(document.documentElement).getPropertyValue('--' + color),
-    );
-  svg.setAttribute('width', '400');
-  svg.setAttribute('height', '670');
-  const url = URL.createObjectURL(
-    new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' }),
-  );
+// Ilustración del clon (360 × 353), guardada en el precache para imprimir sin conexión.
+export async function prepararImpresion() {
   const mascara = new Image();
-  try {
-    mascara.src = url;
-    await mascara.decode();
-  } finally {
-    URL.revokeObjectURL(url);
-  }
+  mascara.src = '/credenciales/clon-ilustrado.png';
+  await mascara.decode();
   return mascara;
 }
 

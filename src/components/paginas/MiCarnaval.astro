@@ -1,6 +1,5 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Mascara from '../Mascara.astro';
 import { catalogo, series } from '../../data/series-credencial';
 import { barrios } from '../../data/barrios';
 import { build } from 'rolldown';
@@ -19,7 +18,6 @@ const { output: [inicio] } = await build({
 ---
 <Base {idioma} title={titulo} description={t('Tu colección de credenciales del Carnaval de Cajamarca.', 'Your collection of Cajamarca Carnival passes.')} indexable={false}>
   <div class="mi-carnaval" data-mi-carnaval hidden data-barrios={JSON.stringify(barriosImpresos)} data-sin-manchas>
-    <template id="modelo-mascara"><Mascara cucuruchoAlto id="pase-mascara" /></template>
     <div class="envoltura">
       <header class="coleccion-nav">
         <a href={rutaDe('mi-perfil', idioma)}>{t('Mi perfil', 'My profile')}</a>

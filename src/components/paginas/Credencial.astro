@@ -1,7 +1,6 @@
 ---
 import { build } from 'rolldown';
 import Base from '../../layouts/Base.astro';
-import Mascara from '../Mascara.astro';
 import { barrios } from '../../data/barrios';
 import { rutaDe, type Idioma } from '../../i18n/rutas';
 import '../../styles/credencial.css';
@@ -15,7 +14,6 @@ const { output: [inicio] } = await build({
 ---
 <Base {idioma} title={t('Credencial del Carnaval 2027','Carnival 2027 pass')} description={t('Consulta la credencial y comprueba su firma digital.', 'View the pass and check its digital signature.')} indexable={false}>
   <div class="ficha-credencial" data-ficha-credencial data-barrios={JSON.stringify(barrios.map(({id,nombre,lema})=>({id,nombre,lema})))}>
-    <template id="modelo-mascara"><Mascara cucuruchoAlto id="mascara-ficha" /></template>
     <nav id="regreso-al-perfil" class="ficha-credencial__nav" hidden><a href={rutaDe('mi-perfil', idioma)}>← {t('Volver a mi perfil','Back to my profile')}</a></nav>
     <noscript><p>{t('Activa JavaScript para leer la credencial y comprobar su firma.', 'Enable JavaScript to read the pass and check its signature.')}</p></noscript>
     <article id="ficha-valida" class="ficha-credencial__papel" hidden>
@@ -26,7 +24,7 @@ const { output: [inicio] } = await build({
           <p id="edicion-publica">{t('Carnaval de Cajamarca · Edición 2027','Cajamarca Carnival · 2027 edition')}</p>
           <button id="ir-al-qr" type="button">{t('Ver QR','View QR')} ↓</button>
         </div>
-        <img src="/credenciales/clon-ilustrado.png" width="360" height="408" alt="" />
+        <img src="/credenciales/clon-ilustrado.png" width="360" height="353" alt="" />
       </header>
       <div class="ficha-credencial__cuerpo">
         <figure class="ficha-credencial__estampa">

@@ -202,6 +202,8 @@ test('instalación automática, uso sin señal y actualización completa despué
   await pagina.getByRole('button', {name: 'En otro momento'}).click();
   const postal = pagina.locator('#postal-carnaval');
   assert.ok(await postal.isVisible());
+  // El clon ilustrado también se imprime en las credenciales: tiene que salir del precache.
+  assert.equal(await postal.locator('img').evaluate(async (imagen) => { await imagen.decode(); return imagen.naturalWidth; }), 360);
   assert.equal(await pagina.locator('#referencia-barrio').isVisible(), false);
   await pagina.getByRole('heading', {name: 'Mis credenciales'}).waitFor();
   assert.equal(await pagina.evaluate(() => localStorage.getItem('carnavaloco.credenciales.2027.v1')), null);

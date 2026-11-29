@@ -4,7 +4,6 @@ import { build } from 'rolldown';
 import Afiche from '../Afiche.astro';
 import EditorPerfil from '../EditorPerfil.astro';
 import HistoriaDeEstampa from '../HistoriaDeEstampa.astro';
-import Mascara from '../Mascara.astro';
 import PostalCarnaval from '../PostalCarnaval.astro';
 import { estampasBarrios } from '../../data/estampas-barrios';
 import { barrios } from '../../data/barrios';
@@ -33,7 +32,6 @@ const { output: [inicio] } = await build({
 ---
 <Base {idioma} title={titulo} description={t('Tu barrio, tus credenciales y tus ediciones del Carnaval de Cajamarca.', 'Your neighborhood, passes and editions of Cajamarca Carnival.')} indexable={false}>
   <div class="mi-carnaval" data-mi-perfil data-barrios={JSON.stringify(directorio)} data-sin-manchas>
-    <template id="modelo-mascara"><Mascara cucuruchoAlto id="pase-mascara" /></template>
     <div class="envoltura">
       <p id="aviso-pases" role="status"></p>
       <noscript><h1>{titulo}</h1><p>{t('Activa JavaScript para abrir tu perfil local.','Enable JavaScript to open your local profile.')}</p></noscript>

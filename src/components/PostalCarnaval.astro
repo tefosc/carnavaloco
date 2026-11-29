@@ -1,5 +1,4 @@
 ---
-import Mascara from './Mascara.astro';
 import { rutaDe, type Idioma } from '../i18n/rutas';
 
 interface Props { idioma: Idioma }
@@ -16,7 +15,7 @@ const en = idioma === 'en';
     </span>
   </span>
   <span class="postal-carnaval__dibujo" aria-hidden="true">
-    <Mascara id="clon-postal-perfil" cucuruchoAlto />
+    <img src="/credenciales/clon-ilustrado.png" width="360" height="353" alt="" />
   </span>
 </a>
 
@@ -54,7 +53,7 @@ const en = idioma === 'en';
   .postal-carnaval__enlace { display: flex; align-items: center; gap: .4rem; margin-top: 1rem; font: 640 .9rem/1.25 var(--texto); }
   .postal-carnaval:is(:hover, :focus-visible) .postal-carnaval__enlace { text-decoration: underline; text-underline-offset: .2em; }
   .postal-carnaval__dibujo { display: grid; justify-items: center; position: relative; }
-  .postal-carnaval__dibujo :global(svg) { width: 87%; height: auto; rotate: 8deg; }
+  .postal-carnaval__dibujo img { width: 87%; rotate: 8deg; }
   .postal-carnaval__dibujo::after {
     content: '';
     position: absolute;
@@ -67,7 +66,7 @@ const en = idioma === 'en';
   }
   @media (max-width: 600px) {
     .postal-carnaval { width: min(97%, 23rem); grid-template-columns: 1.4fr 1fr; }
-    .postal-carnaval__dibujo :global(svg) { width: min(90%, 5rem); }
+    .postal-carnaval__dibujo img { width: min(90%, 5rem); }
     .postal-carnaval__enlace { margin-top: .55rem; }
   }
 </style>

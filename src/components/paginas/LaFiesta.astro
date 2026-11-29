@@ -3,7 +3,6 @@ import Base from '../../layouts/Base.astro';
 import CabezaPagina from '../CabezaPagina.astro';
 import Banderolas from '../Banderolas.astro';
 import Sello from '../Sello.astro';
-import Mascara from '../Mascara.astro';
 import Afiche from '../Afiche.astro';
 import Pintura from '../Pintura.astro';
 import { personajesDe, costumbresDe, musicaDe, saboresDe } from '../../data/carnaval';
@@ -65,7 +64,7 @@ const sabores = saboresDe(idioma);
   <section class="bloque personajes" aria-labelledby="titulo-personajes">
     <div class="envoltura personajes__grid">
       <div class="personajes__visual">
-        <Mascara class="personajes__mascara" />
+        <img class="personajes__mascara" src="/credenciales/clon-ilustrado.png" width="360" height="353" alt={t(idioma).sitio.mascara} loading="lazy" />
         <Afiche idioma={idioma} foto={fotos.disfrazPicaflor} giro={-3} class="personajes__foto-a" sizes="(min-width: 900px) 18vw, 45vw" />
         <Afiche idioma={idioma} foto={fotos.disfrazAbanico} giro={2.5} class="personajes__foto-b" sizes="(min-width: 900px) 16vw, 40vw" />
       </div>
@@ -183,7 +182,7 @@ const sabores = saboresDe(idioma);
     gap: 1rem;
   }
 
-  .personajes :global(.personajes__mascara) {
+  .personajes__mascara {
     grid-column: 1 / -1;
     width: min(100%, 360px);
     justify-self: center;

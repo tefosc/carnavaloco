@@ -19,7 +19,7 @@ const rutaPerfil = rutaDe('mi-perfil', en ? 'en' : 'es');
 const desdePerfil = origenDeVisita?.origin === location.origin &&
   origenDeVisita.pathname.replace(/\/?$/, '/') === rutaPerfil;
 const credencialInicial = location.hash;
-const mascaraLista = prepararImpresion(porId<HTMLTemplateElement>('modelo-mascara')).catch(() => undefined);
+const mascaraLista = prepararImpresion().catch(() => undefined);
 
 function conservarEnlaceDeIdioma() {
   for (const acceso of document.querySelectorAll<HTMLAnchorElement>('[data-cambiar-idioma]')) {

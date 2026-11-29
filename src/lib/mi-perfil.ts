@@ -340,7 +340,7 @@ function iniciarPerfil() {
     impresion = arte;
     if (perfil) mostrarPases(perfil);
     try {
-      mascara = await arte.prepararImpresion(porId<HTMLTemplateElement>('modelo-mascara'));
+      mascara = await arte.prepararImpresion();
       await document.fonts.ready;
       if (perfil) mostrarPases(perfil);
     } catch {

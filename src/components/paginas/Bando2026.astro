@@ -2,7 +2,6 @@
 import Base from '../../layouts/Base.astro';
 import NavegacionCarnaval2026 from './NavegacionCarnaval2026.astro';
 import Icono from '../Icono.astro';
-import Mascara from '../Mascara.astro';
 import ParadaBando from '../ParadaBando.astro';
 import { bando2026, callesBando2026 } from '../../data/bando2026';
 import { rutaBarrio, rutaDe, rutaEdicion, t, type Idioma } from '../../i18n';
@@ -37,7 +36,7 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
               <path d="m34 39 10 11m85 69 11 6M16 154l13-3" stroke="var(--fucsia)" />
               <path d="m119 27 7-9m23 127 4 9" stroke="var(--amarillo)" />
             </svg>
-            <Mascara cucuruchoAlto />
+            <img class="portada__clon" src="/credenciales/clon-ilustrado.png" width="360" height="353" alt="" />
           </div>
         </div>
         <p>{guia.descripcion}</p>
@@ -233,7 +232,7 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
     transform-origin: center 75%;
   }
 
-  .portada__disfraz > :global(svg:not(.portada__cintas)) {
+  .portada__clon {
     width: 100%;
     filter: drop-shadow(0.18rem 0.3rem 0 #090e3d);
   }

@@ -4,7 +4,6 @@
  * con flecos abajo. Las fechas se calculan con la Pascua y el
  * script las corrige si el sitio se construyó hace tiempo.
  */
-import Mascara from './Mascara.astro';
 import CapaComparsa from './CapaComparsa.astro';
 import IlustracionCorso from './IlustracionCorso.astro';
 import { corso2026 } from '../data/corso2026';
@@ -50,7 +49,7 @@ const dias = programaDe(idioma).map((d) => {
           {portada && d.offset === -4 && <span class="banderola__pintura" data-pintura-banderola aria-hidden="true"></span>}
           {portada && d.offset === -3 && (
             <span class="banderola__clon" aria-hidden="true">
-              <Mascara class="banderola__cucurucho" cucuruchoAlto />
+              <img class="banderola__cucurucho" src="/credenciales/clon-ilustrado.png" width="360" height="353" alt="" loading="lazy" />
               <CapaComparsa class="banderola__aleteo" />
             </span>
           )}
@@ -220,7 +219,7 @@ const dias = programaDe(idioma).map((d) => {
   .banderola__clon :global(.banderola__cucurucho) {
     position: absolute;
     right: -20%;
-    bottom: -53%;
+    bottom: -20%;
     width: min(85%, 16rem);
     rotate: -17deg;
     opacity: 0.25;

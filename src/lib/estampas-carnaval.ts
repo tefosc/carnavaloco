@@ -368,7 +368,7 @@ export function cucurucho(c: Lienzo, mascara?: HTMLImageElement) {
   plano(c, 'M8 347 L155 0 168 0 86 347Z', '#e99b4d');
   plano(c, 'M87 347 L386 10 404 0 241 347Z', '#41929a');
   plano(c, 'M328 347 L602 38 602 107 457 347Z', '#f2ba61');
-  if (mascara) c.drawImage(mascara, 192, -12, 229, 384);
+  if (mascara) c.drawImage(mascara, 150, 26, 310, 304);
   c.restore();
   return { luz: '#fff0cb', secundario: '#ffce82' };
 }

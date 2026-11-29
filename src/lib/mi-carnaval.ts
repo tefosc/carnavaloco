@@ -226,7 +226,7 @@ function iniciarColeccion() {
     if (!raiz!.hidden) actualizarPrueba();
   }
 
-  prepararImpresion(porId<HTMLTemplateElement>('modelo-mascara'))
+  prepararImpresion()
     .then((imagen) => {
       mascara = imagen;
       repintar();
