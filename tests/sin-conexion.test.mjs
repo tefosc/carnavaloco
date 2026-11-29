@@ -309,6 +309,9 @@ test('instalación automática, uso sin señal y actualización completa despué
   assert.equal(await carnaval.locator('[data-unidad="dias"]').textContent(), '1');
   await pagina.getByRole('link', { name: 'Así fue el Bando 2026' }).click();
   await pagina.getByRole('heading', { level: 1, name: 'Gran Bando 2026' }).waitFor();
+  const bandas = pagina.locator('[data-bandas-bando] img');
+  assert.equal(await bandas.evaluateAll((imagenes) => new Set(imagenes.map((imagen) => imagen.currentSrc)).size), 2);
+  await bandas.evaluateAll((imagenes) => Promise.all(imagenes.map((imagen) => imagen.decode())));
   const recorrido = pagina.getByRole('figure', { name: 'Recorrido del Bando' });
   await recorrido.getByRole('status').getByText('El mapa 3D necesita internet. Aquí tienes el mapa plano.').waitFor();
   await recorrido.locator('[data-bando-3d]').waitFor({ state: 'hidden' });
@@ -321,7 +324,13 @@ test('instalación automática, uso sin señal y actualización completa despué
   assert.equal(await pagina.evaluate(() => document.documentElement.scrollWidth), 390);
   const ilustracion = await pagina.locator('#espinach .parada__ilustracion').boundingBox();
   const ficha = await pagina.locator('#espinach .parada__texto').boundingBox();
-  assert.ok(ilustracion.x + ilustracion.width < ficha.x);
+  assert.ok(ilustracion.y + ilustracion.height <= ficha.y);
+  const abrirEstampa = pagina.getByRole('link', { name: 'Ampliar ilustración de Casona Espinach' });
+  await abrirEstampa.click();
+  const detalleEstampa = pagina.getByRole('dialog', { name: 'Casona Espinach' });
+  await detalleEstampa.locator('img').evaluate((imagen) => imagen.decode());
+  await detalleEstampa.getByRole('button', { name: 'Cerrar' }).click();
+  assert.equal(await abrirEstampa.evaluate((enlace) => enlace === document.activeElement), true);
   assert.equal(await pagina.locator('#paradas .parada__detalle:visible').count(), 4);
   assert.equal(await pagina.locator('#paradas details').count(), 0);
   await recorrido.getByRole('link', { name: 'Casona Espinach' }).focus();

@@ -1,0 +1,64 @@
+---
+interface Props {
+  lugar: 'espinach' | 'plaza' | 'ovalo' | 'recoleta';
+  imagen: string;
+}
+
+const { lugar, imagen } = Astro.props;
+---
+<div class="dibujo">
+  <img src={imagen} alt="" width="768" height="512" loading="lazy" />
+  <svg viewBox="0 0 768 512" aria-hidden="true" focusable="false">
+    {lugar === "espinach" && <g>
+      <g class="banderines"><path d="M14 122Q94 159 211 133" fill="none" stroke="#77645e" stroke-width="1.5"/>
+      <path d="M33 129l13 2-7 16z" fill="#b33348"/>
+      <path d="M61 137l13 2-7 16z" fill="#dc9a32"/>
+      <path d="M88 141l13 2-7 16z" fill="#237d81"/>
+      <path d="M117 143l13 -1-7 16z" fill="#b33348"/>
+      <path d="M146 142l13 -1-7 16z" fill="#dc9a32"/>
+      <path d="M177 139l13 -1-7 16z" fill="#237d81"/>
+      </g>
+    </g>}
+    {lugar === "plaza" && <g>
+      <g class="agua" fill="none" stroke="#f1fdff" stroke-linecap="round" stroke-width="2.4" opacity=".82" stroke-dasharray="5 6"><path d="M132 185q-14 30-13 131m137-129q13 24 10 125M152 94q-9 10-9 69m81-69q10 12 9 67"/>
+      </g>
+    </g>}
+    {lugar === "ovalo" && <g>
+      <path d="M538 336v-53" stroke="#75634e" stroke-width="2.3"/>
+      <g class="cinta"><path d="M539 285q9-5 19-1t17-1v17q-8 4-17 0t-19 1z" fill="#b54245"/>
+      <path d="M552 282q6 0 12 3v16l-12-3z" fill="#f2e2cd"/>
+      </g>
+    </g>}
+    {lugar === 'recoleta' && [[174, 174], [217, 175], [551, 177], [594, 178]].map(([x, y], indice) => (
+      <g transform={`translate(${x} ${y})`}>
+        <g class:list={['bronce', { otra: indice % 2 === 1 }]}>
+          <path d="M-2-12h4v4c5 3 3 9 7 15q-8 3-18 0c5-6 3-12 7-15z" fill="#3c4244" />
+          <path d="M-6 5q3-5 3-10" stroke="#9e987b" stroke-width="1.8" fill="none" />
+          <ellipse cy="7.4" rx="8.5" ry="1.7" fill="#282d32" />
+          <circle cy="9" r="1.4" fill="#7c725c" />
+        </g>
+      </g>
+    ))}
+  </svg>
+</div>
+
+<style>
+  .dibujo { position: relative; }
+  img, svg { display: block; width: 100%; height: auto; }
+  svg { position: absolute; inset: 0; pointer-events: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .banderines { transform-origin: 14px 122px; animation: aire 4s ease-in-out infinite alternate; }
+    .agua { animation: correr 2s linear infinite; }
+    .cinta { transform-origin: 538px 288px; animation: brisa 3.8s ease-in-out infinite alternate; }
+    .bronce { transform-origin: 0 -11px; animation: tocar 5.7s ease-in-out infinite; }
+    .otra { animation-delay: -.4s; }
+  }
+  @keyframes aire { to { transform: skewY(1.4deg); } }
+  @keyframes correr { to { stroke-dashoffset: -22; } }
+  @keyframes brisa { to { transform: skewY(2deg) scaleX(.96); } }
+  @keyframes tocar {
+    0%, 25%, 100% { transform: rotate(0); }
+    8% { transform: rotate(9deg); }
+    17% { transform: rotate(-6deg); }
+  }
+</style>

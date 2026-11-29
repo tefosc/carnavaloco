@@ -5,10 +5,11 @@ interface OpcionesFicha {
   bucle?: BucleMapa3D;
   destacarSectores?: boolean;
   inclinacion?: number;
+  relieve?: boolean;
   coloresSector?: ColoresSector;
 }
 
-export function iniciarFichaRecorrido(nombre: string, { bucle, destacarSectores, inclinacion = 49, coloresSector }: OpcionesFicha = {}) {
+export function iniciarFichaRecorrido(nombre: string, { bucle, destacarSectores, inclinacion = 49, relieve = true, coloresSector }: OpcionesFicha = {}) {
   const recorrido = document.querySelector<HTMLElement>(`[data-recorrido-${nombre}]`);
   if (!recorrido) return;
 
@@ -81,6 +82,7 @@ export function iniciarFichaRecorrido(nombre: string, { bucle, destacarSectores,
       contenedor.hidden = false;
       mapa = await abrirMapa3D(contenedor, rutas, false, idioma, {
         controles: false,
+        relieve,
         bucle,
         encuadre: { padding: contenedor.clientWidth < 400 ? 22 : 40, pitch: inclinacion, bearing: -16 },
       });

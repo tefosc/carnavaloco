@@ -1,0 +1,54 @@
+---
+import percusion from '../assets/bando/percusion.webp?url';
+import trompetas from '../assets/bando/trompetas.webp?url';
+---
+
+<div class="desfile" data-bandas-bando aria-hidden="true">
+  <div class="desfile__calle">
+    {[0, 1].map(() => (
+      <div class="desfile__grupos">
+        <img src={percusion} alt="" width="320" height="266" />
+        <img src={trompetas} alt="" width="320" height="266" />
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+  const desfile = document.querySelector<HTMLElement>('[data-bandas-bando]');
+  if (desfile && 'IntersectionObserver' in window) {
+    let visible = false;
+    const actualizar = () => desfile.toggleAttribute('data-en-marcha', visible && !document.hidden);
+    new IntersectionObserver(([entrada]) => {
+      visible = entrada.isIntersecting;
+      actualizar();
+    }).observe(desfile);
+    document.addEventListener('visibilitychange', actualizar);
+  }
+</script>
+
+<style>
+  .desfile {
+    overflow: hidden;
+    width: 100%;
+    margin-block: .8rem .25rem;
+    mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+  }
+  .desfile__calle { width: 200%; display: flex; }
+  .desfile__grupos {
+    display: flex;
+    flex: 0 0 50%;
+    justify-content: space-around;
+    align-items: end;
+    padding-block: .25rem;
+  }
+  img { display: block; width: 44%; height: auto; max-width: 13rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .desfile__calle { animation: avanzar 29s linear infinite paused; }
+    img { animation: paso 980ms ease-in-out infinite alternate paused; }
+    img + img { animation-delay: -620ms; }
+    [data-en-marcha] .desfile__calle, [data-en-marcha] img { animation-play-state: running; }
+    @keyframes avanzar { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+    @keyframes paso { to { transform: translateY(-1.7px) rotate(.35deg); } }
+  }
+</style>

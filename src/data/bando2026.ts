@@ -1,5 +1,10 @@
 export const fuentesBando2026 = [
   {
+    titulo: 'El Bando Carnavalesco de 2026 en imágenes',
+    medio: 'CaxaPe',
+    url: 'https://caxa.pe/eventos/cajamarca-bando-carnavalesco-carnavales-2026/',
+  },
+  {
     titulo: 'El Bando de 2026 en el centro histórico',
     medio: 'Agencia Andina',
     url: 'https://andina.pe/agencia/noticia-cajamarca-inicio-tradicional-carnaval-multitudinario-y-colorido-bando-las-calles-1060621.aspx',
@@ -18,6 +23,26 @@ export const fuentesBando2026 = [
     titulo: 'Descubre el centro histórico de Cajamarca',
     medio: 'Municipalidad Provincial de Cajamarca',
     url: 'https://www.gob.pe/25839-descubre-cajamarca-centro-historico-arquitectura-arqueologia-y-cultura',
+  },
+  {
+    titulo: 'Casona Miguel Espinach',
+    medio: 'Inventario de Recursos Turísticos, MINCETUR',
+    url: 'https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=12544',
+  },
+  {
+    titulo: 'Plaza de Armas de Cajamarca',
+    medio: 'Inventario de Recursos Turísticos, MINCETUR',
+    url: 'https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=2432',
+  },
+  {
+    titulo: 'Plazuelas y alamedas de Cajamarca',
+    medio: 'Cajamarca Sucesos',
+    url: 'https://www.cajamarca-sucesos.com/cajamarca/plazuelas_y_alamaedas.htm',
+  },
+  {
+    titulo: 'Iglesia y Convento de La Recoleta',
+    medio: 'Inventario de Recursos Turísticos, MINCETUR',
+    url: 'https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=2427',
   },
 ];
 
@@ -53,19 +78,19 @@ export const bando2026 = {
     osm: '© OpenStreetMap y sus colaboradores',
     tituloParadas: 'Así fue el recorrido',
     tituloExperiencia: 'Cómo se vive el Bando',
-    experiencia: 'El heraldo leyó el edicto que abrió el Carnaval. Luego desfilaron clones, comparsas y barrios durante más de tres horas.',
+    experiencia: 'El heraldo leyó el edicto que abrió el Carnaval. Las delegaciones de los barrios recorrieron el centro durante más de tres horas, acompañadas por bandas de músicos.',
     puntos: [
       {
         etapa: 'Salida',
         hora: 'Hacia las 10 a. m.',
         resumen: 'Para ver salir a los barrios.',
-        historia: 'Las delegaciones salieron hacia José Gálvez y el jirón del Comercio. Llega temprano para ver los trajes y la partida.',
+        historia: 'Las delegaciones salieron hacia José Gálvez y el jirón del Comercio. Llega temprano para escuchar a las bandas antes de la partida.',
       },
       {
         etapa: 'Paso por el centro',
         hora: null,
         resumen: 'Si tienes poco tiempo.',
-        historia: 'Espera aquí para ver bailar a las comparsas. El desfile sigue por Dos de Mayo y gira hacia José Sabogal.',
+        historia: 'Espera aquí para escuchar las trompetas y los bombos al paso de las delegaciones. El desfile sigue por Dos de Mayo y gira hacia José Sabogal.',
       },
       {
         etapa: 'Último giro',
@@ -114,13 +139,13 @@ export const bando2026 = {
     osm: '© OpenStreetMap contributors',
     tituloParadas: 'How the parade unfolded',
     tituloExperiencia: 'What the Bando is like',
-    experiencia: 'A herald read the edict that opened Carnival. Costumed carnival characters, dance groups and neighborhoods then paraded for over three hours.',
+    experiencia: 'A herald read the edict that opened Carnival. Neighborhood delegations then marched through the center for over three hours with local bands.',
     puntos: [
       {
         etapa: 'Start',
         hora: 'Around 10 a.m.',
         resumen: 'To watch the groups set off.',
-        historia: 'Groups set off toward José Gálvez and Del Comercio streets. Arrive early to see the costumes and the start.',
+        historia: 'Groups set off toward José Gálvez and Del Comercio streets. Arrive early to hear the bands before they set off.',
       },
       {
         etapa: 'Through the center',

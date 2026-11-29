@@ -101,8 +101,8 @@ function capasDeRuta(prefijo: string, fuente: string): LayerSpecification[] {
   ];
 }
 
-function estilo(lineas: Coleccion, creditoOsm: string): StyleSpecification {
-  return {
+function estilo(lineas: Coleccion, creditoOsm: string, relieve: boolean): StyleSpecification {
+  const base: StyleSpecification = {
     version: 8,
     sources: {
       calles: {
@@ -111,14 +111,10 @@ function estilo(lineas: Coleccion, creditoOsm: string): StyleSpecification {
         attribution:
           `<a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright">${creditoOsm}</a>`,
       },
-      relieve: RELIEVE,
-      // Fuente aparte para el sombreado, como recomienda MapLibre
-      sombras: { ...RELIEVE },
       recorridos: { type: 'geojson', data: lineas },
       // La ruta elegida, que se va dibujando desde donde sale
       elegida: { type: 'geojson', data: vacio() },
     },
-    terrain: { source: 'relieve', exaggeration: 1.5 },
     sky: {
       'sky-color': C.cielo,
       'horizon-color': C.horizonte,
@@ -129,17 +125,6 @@ function estilo(lineas: Coleccion, creditoOsm: string): StyleSpecification {
     },
     layers: [
       { id: 'fondo', type: 'background', paint: { 'background-color': C.fondo } },
-      {
-        id: 'sombras',
-        type: 'hillshade',
-        source: 'sombras',
-        paint: {
-          'hillshade-shadow-color': C.sombra,
-          'hillshade-highlight-color': C.luz,
-          'hillshade-accent-color': C.acento,
-          'hillshade-exaggeration': 0.6,
-        },
-      },
       {
         id: 'agua',
         type: 'fill',
@@ -196,6 +181,23 @@ function estilo(lineas: Coleccion, creditoOsm: string): StyleSpecification {
       ...capasDeRuta('elegida', 'elegida'),
     ],
   };
+  if (relieve) {
+    base.sources.relieve = RELIEVE;
+    base.sources.sombras = { ...RELIEVE };
+    base.terrain = { source: 'relieve', exaggeration: 1.5 };
+    base.layers.splice(1, 0, {
+      id: 'sombras',
+      type: 'hillshade',
+      source: 'sombras',
+      paint: {
+        'hillshade-shadow-color': C.sombra,
+        'hillshade-highlight-color': C.luz,
+        'hillshade-accent-color': C.acento,
+        'hillshade-exaggeration': 0.6,
+      },
+    });
+  }
+  return base;
 }
 
 export interface Mapa3D {
@@ -221,6 +223,7 @@ export interface ColoresSector {
 interface OpcionesMapa3D {
   encuadre?: Pick<FitBoundsOptions, 'padding' | 'pitch' | 'bearing'>;
   controles?: boolean;
+  relieve?: boolean;
   bucle?: BucleMapa3D;
 }
 
@@ -299,8 +302,7 @@ function medir(rasgos: Rasgo[]): TramoMedido[] {
 }
 
 /** La parte de la ruta recorrida hasta `s` metros, y el punto donde va la cabeza. */
-function cortar(tramos: TramoMedido[], s: number) {
-  const rasgos: Rasgo[] = [];
+function avanzarHasta(tramos: TramoMedido[], s: number, rasgos?: Rasgo[]): Coordenada {
   let cabeza: Coordenada = tramos[0].puntos[0];
   let inicio = 0;
   for (const t of tramos) {
@@ -308,7 +310,7 @@ function cortar(tramos: TramoMedido[], s: number) {
     inicio += t.largo;
     if (visible <= 0) break;
     if (visible >= t.largo) {
-      rasgos.push(t.rasgo);
+      rasgos?.push(t.rasgo);
       cabeza = t.puntos[t.puntos.length - 1];
       continue;
     }
@@ -316,10 +318,10 @@ function cortar(tramos: TramoMedido[], s: number) {
     const [a, b] = [t.puntos[i - 1], t.puntos[i]];
     const f = (visible - t.acumulado[i - 1]) / (t.acumulado[i] - t.acumulado[i - 1] || 1);
     cabeza = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
-    rasgos.push({ ...t.rasgo, geometry: { type: 'LineString', coordinates: [...t.puntos.slice(0, i), cabeza] } });
+    rasgos?.push({ ...t.rasgo, geometry: { type: 'LineString', coordinates: [...t.puntos.slice(0, i), cabeza] } });
     break;
   }
-  return { rasgos, cabeza };
+  return cabeza;
 }
 
 const suave = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
@@ -329,7 +331,7 @@ export async function abrirMapa3D(
   rutas: Coleccion,
   tranquilo: boolean,
   idioma: Idioma = 'es',
-  { encuadre, controles = true, bucle }: OpcionesMapa3D = {},
+  { encuadre, controles = true, relieve = true, bucle }: OpcionesMapa3D = {},
 ): Promise<Mapa3D> {
   const txt = t(idioma).mapa;
   const rasgos = rutas.features;
@@ -340,7 +342,8 @@ export async function abrirMapa3D(
   const sinMovimiento = () => tranquilo || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mapa = new Map({
     container: contenedor,
-    style: estilo(datos, txt.creditoOsm),
+    style: estilo(datos, txt.creditoOsm, relieve),
+    pixelRatio: relieve ? undefined : Math.min(window.devicePixelRatio, 1.5),
     bounds: todo,
     fitBoundsOptions: vista,
     maxPitch: 80,
@@ -474,7 +477,8 @@ export async function abrirMapa3D(
     const paso = (ahora: number) => {
       if (mio !== turno) return;
       const t = Math.min(1, (ahora - comienzo) / duracion);
-      const { rasgos: hechos, cabeza: punta } = cortar(tramos, suave(t) * total);
+      const hechos: Rasgo[] = [];
+      const punta = avanzarHasta(tramos, suave(t) * total, hechos);
       elegida.setData({ type: 'FeatureCollection', features: hechos });
       cabeza.setLngLat(punta);
       if (t < 1) requestAnimationFrame(paso);
@@ -535,7 +539,7 @@ export async function abrirMapa3D(
           const progreso = Math.min((ahora - inicio) / duracion, 1);
           if (ahora - ultimo >= 33 || progreso === 1) {
             ultimo = ahora;
-            cabeza.setLngLat(cortar(tramos, progreso * total).cabeza);
+            cabeza.setLngLat(avanzarHasta(tramos, progreso * total));
             elCabeza.hidden = false;
           }
           if (progreso < 1 && !mapa.isMoving()) {

@@ -2,6 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import NavegacionCarnaval2026 from './NavegacionCarnaval2026.astro';
 import Icono from '../Icono.astro';
+import BandasBando from '../BandasBando.astro';
+import vistaRecorrido from '../../assets/bando/vista-recorrido.webp?url';
 import ParadaBando from '../ParadaBando.astro';
 import { bando2026, callesBando2026 } from '../../data/bando2026';
 import { rutaBarrio, rutaDe, rutaEdicion, t, type Idioma } from '../../i18n';
@@ -14,6 +16,12 @@ interface Props {
 const { idioma } = Astro.props;
 const guia = bando2026[idioma];
 const { marco } = mapaBando;
+const posicionEnVista = {
+  espinach: [36.73, 42.24],
+  plaza: [45.92, 43.10],
+  ovalo: [80.26, 63.35],
+  recoleta: [64.47, 76.66],
+};
 const paradas = mapaBando.paradas.map((punto, indice) => ({
   ...punto,
   ...guia.puntos[indice],
@@ -25,20 +33,9 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
   <header class="portada oscuro" data-sin-manchas>
     <div class="envoltura portada__interior">
       <div class="portada__texto">
-        <div class="portada__rotulo">
-          <div>
-            <time datetime={bando2026.fecha}>{guia.fechaVisible}</time>
-            <h1><span>Gran Bando</span> <span>2026</span></h1>
-          </div>
-          <div class="portada__disfraz" aria-hidden="true">
-            <svg class="portada__cintas" viewBox="0 0 160 200" fill="none">
-              <path d="M18 94c-23 5-9 26 11 13s4-27-1-31M132 52c23 13 20 33 8 31s-11-22 10-18" stroke="var(--turquesa)" />
-              <path d="m34 39 10 11m85 69 11 6M16 154l13-3" stroke="var(--fucsia)" />
-              <path d="m119 27 7-9m23 127 4 9" stroke="var(--amarillo)" />
-            </svg>
-            <img class="portada__clon" src="/credenciales/clon-ilustrado.png" width="360" height="353" alt="" />
-          </div>
-        </div>
+        <time datetime={bando2026.fecha}>{guia.fechaVisible}</time>
+        <h1>Gran Bando <span>2026</span></h1>
+        <BandasBando />
         <p>{guia.descripcion}</p>
         <div class="portada__acciones">
           <a class="boton" href="#paradas">{guia.portada}</a>
@@ -51,9 +48,16 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
           <h2 id="titulo-mapa">{guia.tituloMapa}</h2>
         </div>
         <div class="recorrido__visor" data-bando-visor data-modo="carga" style={`--proporcion: ${marco.ancho} / ${marco.alto}`}>
-          <div class="recorrido__carga" data-bando-carga role="status">
-            <span aria-hidden="true"></span>
-            {t(idioma).mapa.cargando3d}
+          <div class="recorrido__carga" data-bando-carga>
+            <img src={vistaRecorrido} alt="" width="545" height="347" />
+            {paradas.map(({ id, nombre, numero, hex }) => (
+              <a href={'#' + id} aria-label={nombre} style={{
+                left: posicionEnVista[id][0] + '%',
+                top: posicionEnVista[id][1] + '%',
+                '--marca': hex,
+              }}>{numero}</a>
+            ))}
+            <small role="status">{t(idioma).mapa.cargando3d}</small>
           </div>
           <div class="recorrido__plano" data-bando-plano>
             <svg class="recorrido__mapa" viewBox={mapaBando.vista} aria-hidden="true">
@@ -93,10 +97,11 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
           <p id="nota-mapa">{guia.notaMapa}</p>
           <p class="recorrido__credito">
             <a href="https://www.openstreetmap.org/copyright">{guia.osm}</a>
-            <span data-bando-creditos-3d hidden>
+            <span data-bando-creditos-3d>
               <span aria-hidden="true">·</span> <a href="https://openfreemap.org">OpenFreeMap</a>
               <span aria-hidden="true">·</span> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a>
               <span aria-hidden="true">·</span> <a href="https://mapterhorn.com/attribution">© Mapterhorn</a>
+
             </span>
           </p>
         </figcaption>
@@ -112,9 +117,9 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
     <ol class="paradas" role="list">
       {paradas.map(({ id, nombre, numero, etapa, hora, resumen, historia }) => (
         <li class="parada" {id} data-parada tabindex="-1">
-          <div class="parada__ilustracion" aria-hidden="true">
+          <div class="parada__ilustracion">
             <span class="parada__numero">{numero}</span>
-            <ParadaBando lugar={id} />
+            <ParadaBando lugar={id} {nombre} {idioma} />
           </div>
           <div class="parada__texto">
             <span class="parada__etapa">{hora && <Icono nombre="reloj" />}{hora ?? etapa}</span>
@@ -182,20 +187,8 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
 <script>
   import { iniciarFichaRecorrido } from '../../lib/ficha-recorrido';
 
-  iniciarFichaRecorrido('bando');
+  iniciarFichaRecorrido('bando', { relieve: false, bucle: { duracion: 12000 } });
 
-  const reducir = matchMedia('(prefers-reduced-motion: reduce)');
-  const ilustraciones = document.querySelectorAll('.parada__ilustracion');
-  if (!reducir.matches && 'IntersectionObserver' in window) {
-    const entrada = new IntersectionObserver((cambios) => {
-      for (const cambio of cambios) {
-        if (!cambio.isIntersecting) continue;
-        cambio.target.classList.add('parada__ilustracion--visible');
-        entrada.unobserve(cambio.target);
-      }
-    }, { threshold: 0.35 });
-    ilustraciones.forEach((ilustracion) => entrada.observe(ilustracion));
-  }
 </script>
 
 <style>
@@ -218,47 +211,6 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
     font-weight: 720;
   }
 
-  .portada__rotulo {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(4.2rem, 27%);
-    align-items: end;
-    gap: 0.2rem;
-  }
-
-  .portada__disfraz {
-    position: relative;
-    isolation: isolate;
-    transform: rotate(8deg);
-    transform-origin: center 75%;
-  }
-
-  .portada__clon {
-    width: 100%;
-    filter: drop-shadow(0.18rem 0.3rem 0 #090e3d);
-  }
-
-  .portada__cintas {
-    width: 119%;
-    max-width: none;
-    position: absolute;
-    z-index: -1;
-    inset: 1rem auto auto -10%;
-    stroke-width: 3.5;
-    stroke-linecap: round;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .portada__disfraz {
-      animation: saludo-bando 850ms cubic-bezier(0.23, 1, 0.32, 1);
-    }
-
-    @keyframes saludo-bando {
-      from { transform: translateY(0.4rem) rotate(-5deg); }
-      55% { transform: translateY(-0.22rem) rotate(11deg); }
-      to { transform: rotate(8deg); }
-    }
-  }
-
   h1 {
     font-size: clamp(3rem, 5.6vw, 5.7rem);
     text-transform: uppercase;
@@ -266,16 +218,13 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
   }
 
   h1 span {
-    display: block;
-  }
-
-  h1 span + span {
+    display: inline;
     color: var(--amarillo);
   }
 
   .portada__texto > p {
     max-width: 35rem;
-    margin-top: 1.45rem;
+    margin-top: .85rem;
     color: #eef0ff;
     font-size: clamp(1.05rem, 1.7vw, 1.28rem);
   }
@@ -315,38 +264,30 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
     display: none;
   }
 
-  .recorrido__carga {
-    display: none;
-    height: 100%;
-    place-content: center;
-    justify-items: center;
-    gap: 0.65rem;
-    background: radial-gradient(ellipse at 50% 20%, #1b3051, #0a1a36 76%);
-    color: #e5ebfa;
-    font-size: 0.88rem;
-    font-weight: 700;
-  }
-
-  [data-modo='carga'] .recorrido__carga {
+  .recorrido__carga { display: none; position: absolute; inset: 0; background: #10213b; }
+  [data-modo='carga'] .recorrido__carga { display: block; }
+  .recorrido__carga img { display: block; width: 100%; height: 100%; }
+  .recorrido__carga a {
+    position: absolute;
+    transform: translate(-50%, -50%);
     display: grid;
-  }
-
-  .recorrido__carga span {
-    width: 1.5rem;
+    place-items: center;
+    width: 2rem;
     aspect-ratio: 1;
-    border: 2px solid #526281;
-    border-block-start-color: #ffe15c;
     border-radius: 50%;
+    background: var(--marca);
+    color: #181733;
+    font-weight: 800;
+    text-decoration: none;
   }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .recorrido__carga span {
-      animation: cargar-bando 900ms linear infinite;
-    }
-  }
-
-  @keyframes cargar-bando {
-    to { transform: rotate(360deg); }
+  .recorrido__carga small {
+    position: absolute;
+    bottom: .4rem;
+    right: .5rem;
+    padding: .15rem .45rem;
+    border-radius: .25rem;
+    background: #111e33;
+    color: #f1f3ff;
   }
 
   .recorrido__plano {
@@ -604,13 +545,8 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
     position: relative;
     display: grid;
     place-items: center;
-    aspect-ratio: 2.35;
+    padding-top: .35rem;
     color: var(--tinta);
-    overflow: clip;
-  }
-
-  .parada__ilustracion > :global(svg) {
-    width: min(75%, 10.2rem);
   }
 
   .parada__numero {
@@ -644,17 +580,6 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
   .parada__detalle {
     font-size: 0.96rem;
     line-height: 1.4;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .parada__ilustracion--visible {
-      animation: entrada-parada 420ms cubic-bezier(0.23, 1, 0.32, 1);
-    }
-
-    @keyframes entrada-parada {
-      from { transform: translateY(0.35rem); opacity: 0.7; }
-    }
-
   }
 
   .parada__detalle { color: #50444a; }
@@ -771,14 +696,11 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
     }
 
     .parada {
-      grid-template-columns: clamp(3rem, 15vw, 5rem) minmax(0, 1fr);
-      gap: 0.85rem;
-      padding-block: 1rem;
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: 1rem 1.5rem;
     }
 
-    .parada__ilustracion { align-self: start; aspect-ratio: auto; gap: 0.35rem; }
-    .parada__ilustracion > :global(svg) { width: 100%; }
-    .parada__numero { position: static; justify-self: start; }
+    .parada__ilustracion { width: min(100%, 25rem); justify-self: center; }
 
     .portada__interior,
     .itinerario__intro,
@@ -789,10 +711,6 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
 
     .portada__interior {
       gap: 1.75rem;
-    }
-
-    .portada__disfraz {
-      margin-inline-end: 0.85rem;
     }
 
     h1 {
