@@ -1,0 +1,831 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icono from '../Icono.astro';
+import Mascara from '../Mascara.astro';
+import ParadaBando from '../ParadaBando.astro';
+import { bando2026, callesBando2026 } from '../../data/bando2026';
+import { rutaBarrio, rutaDe, rutaEdicion, type Idioma } from '../../i18n';
+import { mapaBando } from '../../lib/mapa-bando';
+
+interface Props {
+  idioma: Idioma;
+}
+
+const { idioma } = Astro.props;
+const guia = bando2026[idioma];
+const { marco } = mapaBando;
+const paradas = mapaBando.paradas.map((punto, indice) => ({
+  ...punto,
+  ...guia.puntos[indice],
+  numero: indice + 1,
+}));
+---
+
+<Base idioma={idioma} title="Gran Bando 2026" description={guia.descripcion} og={idioma === 'en' ? 'en-bando-2026' : 'bando-2026'}>
+  <header class="portada oscuro" data-sin-manchas>
+    <div class="envoltura portada__interior">
+      <div class="portada__texto">
+        <div class="portada__rotulo">
+          <div>
+            <time datetime={bando2026.fecha}>{guia.fechaVisible}</time>
+            <h1><span>Gran Bando</span> <span>2026</span></h1>
+          </div>
+          <div class="portada__disfraz" aria-hidden="true">
+            <svg class="portada__cintas" viewBox="0 0 160 200" fill="none">
+              <path d="M18 94c-23 5-9 26 11 13s4-27-1-31M132 52c23 13 20 33 8 31s-11-22 10-18" stroke="var(--turquesa)" />
+              <path d="m34 39 10 11m85 69 11 6M16 154l13-3" stroke="var(--fucsia)" />
+              <path d="m119 27 7-9m23 127 4 9" stroke="var(--amarillo)" />
+            </svg>
+            <Mascara cucuruchoAlto />
+          </div>
+        </div>
+        <p>{guia.descripcion}</p>
+        <div class="portada__acciones">
+          <a class="boton" href="#paradas">{guia.portada}</a>
+          <a href="#mochila">{guia.preparar} <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+
+      <figure class="recorrido claro" aria-labelledby="titulo-mapa" aria-describedby="nota-mapa">
+        <div class="recorrido__cabecera">
+          <h2 id="titulo-mapa">{guia.tituloMapa}</h2>
+          <button class="recorrido__animar" type="button" data-animar-bando hidden>
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M5 3v10l8-5z" fill="currentColor" /></svg>
+            {guia.animar}
+          </button>
+        </div>
+        <div class="recorrido__plano" style={`--proporcion: ${marco.ancho} / ${marco.alto}`}>
+          <svg class="recorrido__mapa" viewBox={mapaBando.vista} aria-hidden="true">
+            <path class="recorrido__calles" d={mapaBando.calles} />
+            <path class="recorrido__avenidas" d={mapaBando.avenidas} />
+            <path class="recorrido__plaza" d={mapaBando.plaza} />
+            <polyline class="recorrido__borde" points={mapaBando.linea} />
+            <polyline class="recorrido__linea" points={mapaBando.linea} />
+            <polyline class="recorrido__avance" points={mapaBando.linea} pathLength="100" data-avance-bando />
+          </svg>
+          <span class="recorrido__norte">↑ {guia.norte}</span>
+          <ol class="recorrido__puntos" role="list">
+            {paradas.map(({ id, nombre, color, numero, x, y }) => (
+              <li data-color={color} data-parada={id} style={{
+                left: `${(x - marco.izquierda) / marco.ancho * 100}%`,
+                top: `${(y - marco.arriba) / marco.alto * 100}%`,
+              }}>
+                <a href={'#' + id} aria-label={nombre} data-abrir-parada>
+                  <span class="marcador">{numero}</span>
+                  <strong class="recorrido__etiqueta">{nombre}</strong>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <figcaption>
+          <p class="recorrido__nombres">{callesBando2026.map(({ nombre }) => nombre).join(' → ')}</p>
+          <p id="nota-mapa">{guia.notaMapa}</p>
+          <a class="recorrido__credito" href="https://www.openstreetmap.org/copyright">{guia.osm}</a>
+        </figcaption>
+      </figure>
+    </div>
+  </header>
+
+  <div class="contenido">
+    <section class="envoltura itinerario" id="paradas" aria-labelledby="titulo-paradas">
+      <div class="itinerario__intro">
+        <h2 id="titulo-paradas">{guia.tituloParadas}</h2>
+        <p>{guia.detalleFecha}</p>
+      </div>
+      <ol class="paradas" role="list">
+        {paradas.map(({ id, nombre, color, numero, etapa, hora, resumen, historia }) => (
+          <li class="parada" id={id} data-color={color} tabindex="-1">
+            <details name="paradas-bando" data-detalle-parada>
+              <summary>
+                <span class="parada__ilustracion">
+                  <span class="parada__numero" aria-hidden="true">{numero}</span>
+                  <ParadaBando lugar={id} />
+                </span>
+                <span class="parada__texto">
+                  <span class="parada__etapa">
+                    {hora && <Icono nombre="reloj" />}
+                    {hora ?? etapa}
+                  </span>
+                  <span class="parada__nombre">{nombre}</span>
+                  <span class="parada__resumen">{resumen}</span>
+                </span>
+                <span class="parada__control" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                    <path d="M4 8h8" />
+                    <path class="parada__mas" d="M8 4v8" />
+                  </svg>
+                </span>
+              </summary>
+              <p class="parada__detalle">{historia}</p>
+            </details>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="experiencia" aria-labelledby="titulo-experiencia">
+      <div class="envoltura experiencia__interior">
+        <div>
+          <h2 id="titulo-experiencia">{guia.tituloExperiencia}</h2>
+          <p>{guia.experiencia}</p>
+        </div>
+        <dl class="planes">
+          {guia.planes.map(({ icono, titulo, texto }) => (
+            <div>
+              <dt><span class="guia__icono"><Icono nombre={icono} /></span>{titulo}</dt>
+              <dd>{texto}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+
+    <div class="envoltura preparativos">
+      <section class="mochila" id="mochila" aria-labelledby="titulo-mochila">
+        <h2 id="titulo-mochila">{guia.tituloMochila}</h2>
+        <ul>
+          {guia.mochila.map(({ icono, titulo, texto }) => (
+            <li>
+              <span class="guia__icono"><Icono nombre={icono} /></span>
+              <div><strong>{titulo}</strong><p>{texto}</p></div>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section class="centro" aria-labelledby="titulo-centro">
+        <h2 id="titulo-centro">{guia.tituloCentro}</h2>
+        <dl>
+          {guia.centro.map(({ titulo, texto }) => (
+            <div>
+              <dt><span class="guia__icono"><Icono nombre="pin" /></span>{titulo}</dt>
+              <dd>{texto}</dd>
+            </div>
+          ))}
+        </dl>
+        <a href={rutaBarrio('san-sebastian', idioma)}>{guia.barrio}</a>
+      </section>
+    </div>
+
+    <div class="envoltura enlaces">
+      <a href={rutaEdicion(2026, idioma)}>{guia.archivo}</a>
+      <a href={rutaDe('fuentes', idioma) + '#bando-2026'}>{guia.fuentes}</a>
+    </div>
+  </div>
+</Base>
+
+<script>
+  function abrirParada(hash: string) {
+    const parada = document.getElementById(hash.slice(1));
+    const detalle = parada?.querySelector<HTMLDetailsElement>(':scope > [data-detalle-parada]');
+    if (detalle) detalle.open = true;
+  }
+
+  abrirParada(window.location.hash);
+  window.addEventListener('hashchange', () => abrirParada(window.location.hash));
+  document.querySelectorAll<HTMLAnchorElement>('[data-abrir-parada]').forEach((enlace) => {
+    enlace.addEventListener('click', () => abrirParada(enlace.hash));
+  });
+
+  const boton = document.querySelector<HTMLButtonElement>('[data-animar-bando]');
+  const avance = document.querySelector<SVGPolylineElement>('[data-avance-bando]');
+
+  if (boton && avance) {
+    const reducir = matchMedia('(prefers-reduced-motion: reduce)');
+    let paseo: Animation | undefined;
+
+    const respetarPreferencia = () => {
+      boton.hidden = reducir.matches;
+      if (reducir.matches) paseo?.cancel();
+    };
+
+    respetarPreferencia();
+    reducir.addEventListener('change', respetarPreferencia);
+    boton.addEventListener('click', () => {
+      paseo?.cancel();
+      paseo = avance.animate(
+        [{ strokeDashoffset: 100 }, { strokeDashoffset: 0 }],
+        { duration: 2300, fill: 'forwards' },
+      );
+    });
+  }
+</script>
+
+<style>
+  .portada {
+    background: var(--tinta);
+    padding-block: clamp(3.25rem, 6vw, 5rem) clamp(2rem, 6vw, 5rem);
+  }
+
+  .portada__interior {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 0.9fr);
+    align-items: center;
+    gap: clamp(2rem, 6vw, 6rem);
+  }
+
+  .portada time {
+    display: block;
+    margin-bottom: 1rem;
+    color: #bfc6ff;
+    font-weight: 720;
+  }
+
+  .portada__rotulo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(4.2rem, 27%);
+    align-items: end;
+    gap: 0.2rem;
+  }
+
+  .portada__disfraz {
+    position: relative;
+    isolation: isolate;
+    transform: rotate(8deg);
+    transform-origin: center 75%;
+  }
+
+  .portada__disfraz > :global(svg:not(.portada__cintas)) {
+    width: 100%;
+    filter: drop-shadow(0.18rem 0.3rem 0 #090e3d);
+  }
+
+  .portada__cintas {
+    width: 119%;
+    max-width: none;
+    position: absolute;
+    z-index: -1;
+    inset: 1rem auto auto -10%;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .portada__disfraz {
+      animation: saludo-bando 850ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    @keyframes saludo-bando {
+      from { transform: translateY(0.4rem) rotate(-5deg); }
+      55% { transform: translateY(-0.22rem) rotate(11deg); }
+      to { transform: rotate(8deg); }
+    }
+  }
+
+  h1 {
+    font-size: clamp(3rem, 5.6vw, 5.7rem);
+    text-transform: uppercase;
+    line-height: 0.88;
+  }
+
+  h1 span {
+    display: block;
+  }
+
+  h1 span + span {
+    color: var(--amarillo);
+  }
+
+  .portada__texto > p {
+    max-width: 35rem;
+    margin-top: 1.45rem;
+    color: #eef0ff;
+    font-size: clamp(1.05rem, 1.7vw, 1.28rem);
+  }
+
+  .portada__acciones {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.85rem 1.5rem;
+    margin-top: 1.75rem;
+    font-weight: 750;
+  }
+
+  .recorrido {
+    margin: 0;
+    color: var(--tinta);
+    background: #fff8e6;
+    border: 1px solid #e9dfc9;
+    box-shadow: 0.42rem 0.42rem 0 #6569b8;
+  }
+
+  .recorrido :focus-visible {
+    outline-color: var(--azul);
+  }
+
+  .recorrido__cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.85rem;
+    padding: 0.65rem clamp(0.85rem, 3vw, 1.35rem);
+    border-bottom: 1px solid #d8cfb8;
+    min-height: 3.75rem;
+  }
+
+  .recorrido h2 {
+    font-size: clamp(1.45rem, 3vw, 2rem);
+    line-height: 1;
+  }
+
+  .recorrido__animar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.55rem;
+    min-height: 44px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    border: 1px solid #a5a3c3;
+    background: #f0efff;
+    cursor: pointer;
+  }
+
+  .recorrido__animar[hidden] {
+    display: none;
+  }
+
+  .recorrido__animar:hover {
+    background: #e1dfff;
+  }
+
+  .recorrido__animar:active {
+    translate: 0 1px;
+  }
+
+  .recorrido__plano {
+    position: relative;
+    aspect-ratio: var(--proporcion);
+    background: #f1ead8;
+    overflow: clip;
+  }
+
+  .recorrido__mapa {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .recorrido__calles,
+  .recorrido__avenidas,
+  .recorrido__borde,
+  .recorrido__linea,
+  .recorrido__avance {
+    vector-effect: non-scaling-stroke;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .recorrido__calles {
+    stroke: #c6b99c;
+    stroke-width: 1.1;
+  }
+
+  .recorrido__avenidas {
+    stroke: #b3a385;
+    stroke-width: 2;
+  }
+
+  .recorrido__plaza {
+    fill: #cadab9;
+  }
+
+  .recorrido__borde {
+    stroke: #fff8e6;
+    stroke-width: 9;
+  }
+
+  .recorrido__linea {
+    stroke: #302c91;
+    stroke-width: 5;
+  }
+
+  .recorrido__avance {
+    vector-effect: none;
+    stroke: #ffcf42;
+    stroke-width: 1.15;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+  }
+
+  .recorrido__norte {
+    position: absolute;
+    inset: 0.5rem 0.7rem auto auto;
+    background: #fff8e6;
+    padding-inline: 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 750;
+  }
+
+  .recorrido__puntos {
+    list-style: none;
+  }
+
+  .recorrido__puntos li {
+    position: absolute;
+    transform: translate(-50%, -50%);
+  }
+
+  .recorrido__puntos a {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    text-decoration: none;
+    border-radius: 50%;
+  }
+
+  .recorrido__puntos a:is(:hover, :focus-visible) strong {
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+  }
+
+  .recorrido__etiqueta {
+    position: absolute;
+    inset: calc(100% - 4px) auto auto 0;
+    background: #fff8e6;
+    padding: 0.2rem 0.4rem;
+    font-size: clamp(0.8rem, 1.5vw, 1.05rem);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  [data-parada='plaza'] .recorrido__etiqueta {
+    inset: auto auto calc(100% - 2px) 0;
+  }
+
+  [data-parada='ovalo'] .recorrido__etiqueta,
+  [data-parada='recoleta'] .recorrido__etiqueta {
+    inset: auto 100% 0 auto;
+  }
+
+  [data-color='amarillo'] { --parada-color: #ffe15c; }
+  [data-color='turquesa'] { --parada-color: #8ef0df; }
+  [data-color='lila'] { --parada-color: #cec2ff; }
+  [data-color='rosa'] { --parada-color: #ffb1da; }
+
+  .marcador {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 2.3rem;
+    aspect-ratio: 1;
+    border: 2px solid var(--tinta);
+    border-radius: 50%;
+    background: var(--parada-color);
+    font-weight: 850;
+  }
+
+  figcaption {
+    padding: 0.75rem clamp(0.85rem, 3vw, 1.35rem);
+    border-top: 1px solid #d8cfb8;
+    font-size: 0.9rem;
+  }
+
+  .recorrido__nombres {
+    margin-bottom: 0.4rem;
+    font-weight: 750;
+  }
+
+  .recorrido__credito {
+    display: inline-block;
+    margin-top: 0.35rem;
+    font-size: 0.76rem;
+  }
+
+  .contenido {
+    background: #fffcf4;
+  }
+
+  .itinerario,
+  .preparativos,
+  .experiencia__interior {
+    padding-block: clamp(2.35rem, 5vw, 4.3rem);
+  }
+
+  .contenido h2 {
+    font-size: clamp(2.25rem, 5vw, 4rem);
+    line-height: 0.98;
+  }
+
+  .itinerario__intro,
+  .experiencia__interior,
+  .preparativos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem clamp(1.5rem, 5vw, 4.5rem);
+  }
+
+  .itinerario__intro {
+    align-items: end;
+    margin-bottom: 1.5rem;
+  }
+
+  .itinerario__intro p {
+    max-width: 43ch;
+    font-size: 0.95rem;
+  }
+
+  .paradas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 1.25rem;
+    list-style: none;
+  }
+
+  .parada {
+    border-block-end: 1px solid #d4c9b3;
+    min-width: 0;
+  }
+
+  .parada:target details[open] {
+    background: color-mix(in srgb, var(--parada-color) 13%, #fffcf4);
+  }
+
+  .parada summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.7rem 0.45rem;
+    padding-block-end: 0.85rem;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .parada summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .parada__ilustracion {
+    position: relative;
+    display: grid;
+    place-items: center;
+    grid-column: 1 / -1;
+    aspect-ratio: 2.35;
+    color: var(--tinta);
+    overflow: clip;
+    border-radius: 0.35rem;
+    background: color-mix(in srgb, var(--parada-color) 67%, #fffcf4);
+  }
+
+  .parada__ilustracion > :global(svg) {
+    width: min(75%, 10.2rem);
+  }
+
+  .parada__numero {
+    position: absolute;
+    inset: 0.55rem auto auto 0.62rem;
+    font-size: 0.88rem;
+    line-height: 1;
+    font-weight: 850;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .parada__texto {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .parada__etapa {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    font-size: 0.78rem;
+    font-weight: 750;
+  }
+
+  .parada__etapa > :global(svg) {
+    width: 0.9rem;
+  }
+
+  .parada__nombre {
+    font: 850 clamp(1.45rem, 2.4vw, 2rem) / 1 var(--display);
+  }
+
+  .parada__resumen,
+  .parada__detalle {
+    font-size: 0.96rem;
+    line-height: 1.4;
+  }
+
+  .parada__control {
+    display: grid;
+    place-items: center;
+    align-self: center;
+    width: 1.75rem;
+    aspect-ratio: 1;
+    border: 1px solid #c7c0af;
+    border-radius: 50%;
+  }
+
+  .parada__control svg {
+    width: 1rem;
+  }
+
+  .parada summary:hover .parada__control,
+  .parada details[open] .parada__control {
+    border-color: var(--tinta);
+    background: var(--tinta);
+    color: white;
+  }
+
+  .parada details[open] .parada__mas {
+    visibility: hidden;
+  }
+
+  .parada__detalle {
+    padding-block: 0.2rem 0.9rem;
+    max-width: 38ch;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .parada__ilustracion > :global(svg) {
+      transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .parada summary:hover .parada__ilustracion > :global(svg) {
+      transform: translateY(-0.2rem);
+    }
+  }
+
+  .experiencia {
+    background: #eef2ff;
+  }
+
+  .experiencia__interior h2 + p {
+    margin-top: 0.7rem;
+    max-width: 46ch;
+  }
+
+  .planes,
+  .centro dl {
+    display: grid;
+    gap: 0.8rem;
+  }
+
+  .planes {
+    align-content: start;
+  }
+
+  .planes > div,
+  .centro dl > div {
+    position: relative;
+    min-height: 2rem;
+    padding-inline-start: 2.6rem;
+  }
+
+  dt,
+  .mochila strong {
+    font-weight: 800;
+  }
+
+  dd {
+    margin-inline-start: 0;
+  }
+
+  .guia__icono {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    aspect-ratio: 1;
+    align-self: start;
+    background: #f4ebd4;
+    border-radius: 0.35rem;
+  }
+
+  .guia__icono > :global(svg) {
+    width: 1.1rem;
+  }
+
+  dt .guia__icono {
+    position: absolute;
+    inset: 0.1rem auto auto 0;
+  }
+
+  .planes .guia__icono {
+    background: #dce4ff;
+  }
+
+  .planes dd,
+  .centro dd,
+  .mochila li p {
+    font-size: 0.95rem;
+    line-height: 1.42;
+  }
+
+  .mochila ul {
+    list-style: none;
+    margin-top: 0.9rem;
+  }
+
+  .mochila li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    border-block-start: 1px solid #ddd5c0;
+    padding-block: 0.68rem;
+  }
+
+  .mochila .guia__icono {
+    flex: 0 0 2rem;
+  }
+
+  .centro dl {
+    margin-block: 1rem;
+  }
+
+  .centro a,
+  .enlaces a {
+    font-weight: 750;
+  }
+
+  .enlaces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.75rem;
+    padding-block: 1rem 1.5rem;
+    border-block-start: 1px solid #ddd5c0;
+  }
+
+  @media (min-width: 1024px) {
+    .paradas {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 650px) {
+    .paradas {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+
+    .parada summary {
+      grid-template-columns: 4.95rem minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.65rem;
+      min-height: 5.15rem;
+      padding-block: 0.5rem;
+    }
+
+    .parada__ilustracion {
+      grid-column: auto;
+      width: 100%;
+      aspect-ratio: 1.2;
+    }
+
+    .parada__ilustracion > :global(svg) {
+      width: 80%;
+    }
+
+    .parada__numero {
+      inset: 0.36rem auto auto 0.42rem;
+      font-size: 0.74rem;
+    }
+
+    .parada__texto {
+      gap: 0.22rem;
+    }
+
+    .parada__resumen,
+    .parada__detalle {
+      font-size: 0.88rem;
+    }
+
+    .parada__detalle {
+      padding-inline-start: 5.6rem;
+    }
+    .portada__interior,
+    .itinerario__intro,
+    .experiencia__interior,
+    .preparativos {
+      grid-template-columns: 1fr;
+    }
+
+    .portada__interior {
+      gap: 1.75rem;
+    }
+
+    .portada__disfraz {
+      margin-inline-end: 0.85rem;
+    }
+
+    h1 {
+      font-size: clamp(2.7rem, 12vw, 5.5rem);
+    }
+
+    .recorrido h2 {
+      font-size: 1.3rem;
+    }
+
+    .recorrido__animar {
+      gap: 0.25rem;
+      padding-inline: 0.4rem;
+      font-size: 0.78rem;
+    }
+  }
+</style>

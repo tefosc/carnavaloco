@@ -6,6 +6,7 @@ import Afiche from '../Afiche.astro';
 import { LOCALE_INTL, rutaDe, rutaEdicion, t, type Idioma } from '../../i18n';
 import { diaDeCarnaval } from '../../lib/fechas';
 import { fotos } from '../../data/fotos';
+import { bando2026 } from '../../data/bando2026';
 
 interface Props {
   edicion: CollectionEntry<'ediciones'>['data'];
@@ -119,6 +120,7 @@ const fotosDelAnio = edicion.anio === 2017
             </div>
           )
         }
+        {edicion.anio === 2026 && <p><a href={rutaDe('bando-2026', idioma)}>{bando2026[idioma].enlace}</a></p>}
         <p><a href={`${rutaDe('fuentes', idioma)}#edicion-${edicion.anio}`}>{p.fuentesDe(edicion.anio)}</a></p>
       </aside>
     </div>

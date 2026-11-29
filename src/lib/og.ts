@@ -31,6 +31,7 @@ export interface DatosOg {
   relleno?: ColorOg;
   /** Texto corto dentro del sello redondo (por ejemplo, las fechas). */
   sello?: string;
+  ilustracion?: { svg: string; credito: string };
 }
 
 let fuentes: Awaited<ReturnType<typeof cargarFuentes>> | undefined;
@@ -63,6 +64,10 @@ function banderines() {
     return `<path d="M${x - 21} ${y - 2} L${x + 21} ${y + 2} L${x} ${y + 40} Z" fill="${colores[i % colores.length]}"/>`;
   }).join('');
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="70" viewBox="0 0 1200 70"><path d="M0 4 Q600 48 1200 4" fill="none" stroke="${COLORES.tinta}" stroke-width="3"/>${triangulos}</svg>`;
+  return imagenSvg(svg);
+}
+
+function imagenSvg(svg: string) {
   return `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
 }
 
@@ -79,8 +84,9 @@ export async function imagenOg(datos: DatosOg): Promise<Buffer> {
   const tintaTexto = oscuro ? COLORES.blanco : COLORES.tinta;
   const largo = datos.titulo.length;
   const base = largo <= 8 ? 230 : largo <= 12 ? 170 : largo <= 18 ? 128 : 100;
-  // Con sello a la derecha, el título se achica para no chocar con él
-  const tamTitulo = datos.sello && largo > 5 ? Math.round(base * 0.82) : base;
+  const conMargen = Boolean(datos.ilustracion || (datos.sello && largo > 5));
+  const tamTitulo = conMargen ? Math.round(base * 0.82) : base;
+  const anchoTexto = datos.ilustracion ? 700 : datos.sello ? 900 : 1100;
   const colorSombra = oscuro ? (relleno === COLORES.fucsia ? COLORES.amarillo : COLORES.fucsia) : COLORES.tinta;
 
   const arbol = h(
@@ -104,7 +110,7 @@ export async function imagenOg(datos: DatosOg): Promise<Buffer> {
           justifyContent: 'center',
           flexGrow: 1,
           padding: '90px 70px 60px',
-          maxWidth: datos.sello ? 900 : 1100,
+          maxWidth: anchoTexto,
         },
         [
           h('div', { fontSize: 34, color: tintaTexto, marginBottom: 10 }, 'Carnaval de Cajamarca'),
@@ -121,9 +127,31 @@ export async function imagenOg(datos: DatosOg): Promise<Buffer> {
             },
             datos.titulo,
           ),
-          h('div', { fontSize: 38, lineHeight: 1.25, color: tintaTexto, marginTop: 26, maxWidth: 820 }, datos.bajada),
+          h('div', {
+            fontSize: datos.ilustracion ? 30 : 38,
+            lineHeight: 1.25,
+            color: tintaTexto,
+            marginTop: 26,
+            maxWidth: datos.ilustracion ? 555 : 820,
+          }, datos.bajada),
         ],
       ),
+      datos.ilustracion
+        ? h('div', {
+            display: 'flex',
+            flexDirection: 'column',
+            position: 'absolute',
+            right: 65,
+            top: 153,
+            width: 425,
+            color: COLORES.tinta,
+            backgroundColor: '#fbf2db',
+            border: '4px solid #fbf2db',
+          }, [
+            { type: 'img', props: { src: imagenSvg(datos.ilustracion.svg), width: 417, height: 265 } },
+            h('div', { fontSize: 19, padding: '8px 12px' }, datos.ilustracion.credito),
+          ])
+        : null,
       datos.sello
         ? h(
             'div',

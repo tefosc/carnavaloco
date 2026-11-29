@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { fuentesBarrios } from '../../data/barrios';
+import { bando2026, fuentesBando2026 } from '../../data/bando2026';
 import { fuentes as fuentesHistoria } from '../../data/carnaval';
 import { previasDe } from '../../data/carnaval2027';
 import { creditoFotos, fotos } from '../../data/fotos';
@@ -70,6 +71,7 @@ const secciones = [
       id: 'edicion-' + edicion.anio, titulo: String(edicion.anio), fuentes: enEspanol(edicion.fuentes),
     })),
   },
+  { id: 'bando-2026', titulo: bando2026[idioma].fuentes, descripcion: bando2026[idioma].notaMapa, fuentes: enEspanol(fuentesBando2026) },
   {
     id: 'guia',
     ...p.secciones.guia,

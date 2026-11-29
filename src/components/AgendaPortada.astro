@@ -1,6 +1,8 @@
 ---
 import { agendaPortada } from '../lib/agenda-portada';
+import { bando2026 } from '../data/bando2026';
 import { idiomaDesdeUrl, rutaDe, t, type Idioma } from '../i18n';
+import Icono from './Icono.astro';
 
 interface Props {
   idioma?: Idioma;
@@ -17,8 +19,16 @@ const tarjetas = [
 
 <div class="agenda-portada" data-agenda-portada>
   <div class="bando" data-bando hidden={!agenda.mostrarBando}>
-    <strong translate="no">{txt.granBando}</strong>
-    <span>{txt.fechaPorConfirmar}</span>
+    <span class="bando__icono"><Icono nombre="bandera" /></span>
+    <div class="bando__texto">
+      <p><strong translate="no">{txt.granBando}</strong><span>{txt.fechaPorConfirmar}</span></p>
+      <a class="bando__enlace" href={rutaDe('bando-2026', idioma)}>
+        {bando2026[idioma].enlace}
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 8h9m-4-4 4 4-4 4" />
+        </svg>
+      </a>
+    </div>
   </div>
   {tarjetas.map(({ id, evento }) => (
     <article class="evento" data-evento={id} hidden={!evento || (id === 'carnaval' && agenda.siguiente?.id === evento.id)}>
@@ -111,15 +121,40 @@ const tarjetas = [
   }
 
   .bando {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 0.65rem;
+    padding: 0.65rem 0.85rem 0.2rem;
+    background: #edf0fa;
+    color: var(--tinta);
+    border: 1px solid #242a60;
+    border-radius: 0.45rem;
+  }
+
+  .bando__icono {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    aspect-ratio: 1;
+    background: #dce2f4;
+    border-radius: 0.25rem;
+  }
+
+  .bando__icono > :global(svg) {
+    width: 1.05rem;
+  }
+
+  .bando__texto p {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    justify-content: space-between;
-    gap: 0.25rem 1rem;
-    padding: 0.55rem 0.85rem;
-    background: var(--amarillo);
-    color: var(--tinta);
-    border: 3px solid var(--tinta);
+    gap: 0.15rem 0.6rem;
+  }
+
+  .bando__texto p span {
+    color: #3c4369;
+    font-size: 0.82rem;
   }
 
   .bando strong, h2 {
@@ -128,7 +163,25 @@ const tarjetas = [
     text-transform: uppercase;
   }
 
-  .bando strong { font-size: 1.4rem; }
+  .bando strong {
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+
+  .bando__enlace {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.22rem;
+    min-height: 44px;
+    color: #232e70;
+    font-size: 0.9rem;
+    font-weight: 780;
+    text-decoration-color: #747eb0;
+  }
+
+  .bando__enlace svg {
+    flex: 0 0 1rem;
+  }
 
   .evento {
     display: grid;
@@ -163,7 +216,7 @@ const tarjetas = [
     gap: 0.25rem 0.85rem;
   }
 
-  .cuenta, .estado, a { font-weight: 800; }
+  .cuenta, .estado, .evento a { font-weight: 800; }
 
   .cuenta strong, .estado {
     display: inline-block;
@@ -172,11 +225,11 @@ const tarjetas = [
     font-variant-numeric: tabular-nums;
   }
 
-  a {
+  .evento a {
     color: var(--blanco);
     text-underline-offset: 0.24em;
     padding-block: 0.45rem;
   }
 
-  a:hover { color: var(--amarillo); }
+  .evento a:hover { color: var(--amarillo); }
 </style>

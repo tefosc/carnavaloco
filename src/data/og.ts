@@ -3,6 +3,21 @@
  * La clave es el nombre del archivo: /og/<clave>.png
  */
 import type { DatosOg } from '../lib/og';
+import { mapaBando } from '../lib/mapa-bando';
+
+const coloresParadas = { amarillo: '#ffe15c', turquesa: '#8ef0df', lila: '#cec2ff', rosa: '#ffb1da' };
+const paradas = mapaBando.paradas.map(({ x, y, color }) =>
+  `<circle cx="${x}" cy="${y}" r="4.6" fill="${coloresParadas[color]}" stroke="#13185a" stroke-width="1.3"/>`,
+).join('');
+const imagenBando = `<svg xmlns="http://www.w3.org/2000/svg" width="417" height="265" viewBox="${mapaBando.vista}">
+  <rect x="${mapaBando.marco.izquierda}" y="${mapaBando.marco.arriba}" width="${mapaBando.marco.ancho}" height="${mapaBando.marco.alto}" fill="#f1ead8"/>
+  <path d="${mapaBando.calles}" fill="none" stroke="#c6b99c" stroke-width=".6"/>
+  <path d="${mapaBando.avenidas}" fill="none" stroke="#b3a385" stroke-width="1"/>
+  <path d="${mapaBando.plaza}" fill="#cadab9"/>
+  <polyline points="${mapaBando.linea}" fill="none" stroke="#fbf2db" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="${mapaBando.linea}" fill="none" stroke="#302c91" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  ${paradas}
+</svg>`;
 
 export const ogPaginas: Record<string, DatosOg> = {
   inicio: {
@@ -16,6 +31,12 @@ export const ogPaginas: Record<string, DatosOg> = {
     bajada: 'Del sábado 6 al miércoles 10 de febrero: el programa día por día.',
     fondo: 'tinta',
     sello: '¡Se viene!',
+  },
+  'bando-2026': {
+    titulo: 'Gran Bando 2026',
+    bajada: 'De la Casona Espinach a La Recoleta',
+    fondo: 'tinta',
+    ilustracion: { svg: imagenBando, credito: 'Recorrido orientativo · © OpenStreetMap' },
   },
   'la-fiesta': {
     titulo: 'La fiesta',
@@ -73,6 +94,12 @@ export const ogPaginas: Record<string, DatosOg> = {
     bajada: 'Saturday Feb 6 to Wednesday Feb 10: the day-by-day schedule.',
     fondo: 'tinta',
     sello: 'Coming up!',
+  },
+  'en-bando-2026': {
+    titulo: 'Gran Bando 2026',
+    bajada: 'From Casona Espinach to La Recoleta',
+    fondo: 'tinta',
+    ilustracion: { svg: imagenBando, credito: 'Approximate route · © OpenStreetMap' },
   },
   'en-la-fiesta': {
     titulo: 'The Festival',

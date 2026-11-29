@@ -11,6 +11,10 @@ export const iconos = {
   paraguas: '<path d="M3 12a9 9 0 0 1 18 0zM12 12v7a2 2 0 0 1-4 0"/>',
   escudo: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
   cama: '<path d="M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-8v6"/><circle cx="7" cy="11" r="2"/>',
+  reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  zapatilla: '<path d="M3 10v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-1a3 3 0 0 0-3-3h-3l-4-5-3 3H3zM3 15h18m-9-5-2 2m4 0-2 2"/>',
+  celular: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17h2"/>',
+  agua: '<path d="M12 3c-2 3-6 7-6 11a6 6 0 0 0 12 0c0-4-4-8-6-11zM9 15a3 3 0 0 0 3 2"/>',
 } as const;
 
 export type NombreIcono = keyof typeof iconos;

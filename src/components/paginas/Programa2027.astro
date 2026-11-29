@@ -6,6 +6,7 @@ import Pintura from '../Pintura.astro';
 import MapaRecorridos from '../MapaRecorridos.astro';
 import HoyEnElCarnaval from '../HoyEnElCarnaval.astro';
 import Instalar from '../Instalar.astro';
+import { bando2026 } from '../../data/bando2026';
 import { ANIO, programaOficial, diasDe, previasDe, consejosDe } from '../../data/carnaval2027';
 import { LOCALE_INTL, rutaDe, rutaIcs, t, type Idioma } from '../../i18n';
 import { diaDeCarnaval, formatearFecha, momentoDelCarnaval } from '../../lib/fechas';
@@ -142,6 +143,9 @@ googleCalendar.searchParams.set('details', p.calDetails(new URL(rutaDe('2027', i
               <p class="previas__cuando">{previa.fecha ? formatearFecha(new Date(previa.fecha + 'T00:00:00Z'), idioma) : previa.cuando}</p>
               <h3>{previa.titulo}</h3>
               <p>{previa.texto}</p>
+              {previa.id === 'bando' && (
+                <p><a href={rutaDe('bando-2026', idioma)}>{bando2026[idioma].enlace}</a></p>
+              )}
             </li>
           ))
         }

@@ -1,0 +1,50 @@
+---
+interface Props {
+  lugar: 'espinach' | 'plaza' | 'ovalo' | 'recoleta';
+}
+
+const { lugar } = Astro.props;
+---
+
+<svg viewBox="0 0 160 96" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  {lugar === 'espinach' && (
+    <g>
+      <path d="M20 44 29 34h102l9 10z" fill="currentColor" />
+      <path d="M27 44h106v39H27z" fill="#fff7de" />
+      <path d="M63 83V57q0-17 17-17t17 17v26" fill="var(--parada-color)" />
+      <path d="M70 83V58q0-10 10-10t10 10v25z" fill="currentColor" />
+      <path d="M80 51v31m-28 1V59H37v24m86 0V59h-15v24M40 63v13m5-13v13m-10 0h18m59-13v13m5-13v13m-11 0h18M66 51l4 3m24-3-4 3M80 41v7M18 83h124" />
+      <path d="M74 31v-9l6-3 6 3v9l-6 5z" fill="var(--parada-color)" />
+    </g>
+  )}
+  {lugar === 'plaza' && (
+    <g>
+      <path d="M37 75h86l-6 9H43z" fill="currentColor" />
+      <path d="M26 74q54-19 108 0-11 10-54 10T26 74z" fill="#e8fff9" />
+      <path d="M66 71q10-5 10-14h8q0 9 10 14z" fill="var(--parada-color)" />
+      <path d="M58 52h44q-7 11-22 11T58 52z" fill="currentColor" />
+      <path d="M77 51V40h6v11m-17-1c0-12 7-16 14-16 7 0 14 4 14 16M53 56q-5-9-12-8m66 8q5-9 12-8M80 33V22m-14 8-3-7m31 7 3-7" />
+      <path d="M34 33l4-6 4 6-4 6zm86-3 4-6 4 6-4 6z" fill="currentColor" stroke="none" />
+    </g>
+  )}
+  {lugar === 'ovalo' && (
+    <g>
+      <path d="M25 73h31l13-13m35-12 17-17h15M56 32l14 14m29 20 13 13h23" stroke-width="12" opacity=".23" />
+      <path d="M52 73 67 59m34-9 20-19h15M56 32l14 14m29 20 13 13h23" />
+      <ellipse cx="82" cy="55" rx="28" ry="18" fill="#f4efff" />
+      <path d="M103 53c-2-7-11-12-21-12-11 0-19 6-19 13s8 13 19 13c5 0 10-1 13-3m3-18 5 7 5-6" stroke-width="3.5" />
+      <path d="M79 31V16h20l-4 5 4 5H79" fill="var(--parada-color)" />
+      <path d="M30 73h15m81-42h9m-12 48h12" stroke="#f4efff" stroke-dasharray="3 4" />
+    </g>
+  )}
+  {lugar === 'recoleta' && (
+    <g>
+      <path d="M42 82V53h10V40h20V30q0-12 8-15 8 3 8 15v10h20v13h10v29z" fill="#fff0f6" />
+      <path d="M57 53v-6q0-6 5-6t5 6v6m8-9V31q0-6 5-6t5 6v13m8 9v-6q0-6 5-6t5 6v6" fill="currentColor" />
+      <path d="M52 55h56M42 63h76M80 15V9m-4 3h8m-16 70V70q0-8 12-8t12 8v12" />
+      <path d="M73 82V71q0-5 7-5t7 5v11z" fill="currentColor" />
+      <path d="M23 81a13 8 0 0 1 26 0q-13 9-26 0zm88 0a13 8 0 0 1 26 0q-13 9-26 0z" fill="var(--parada-color)" />
+      <path d="m30 78 2 3m7-4 2 3m77-2 2 3m7-4 2 3M18 88h124" />
+    </g>
+  )}
+</svg>
