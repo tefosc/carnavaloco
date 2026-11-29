@@ -33,18 +33,32 @@ test('instalación automática, uso sin señal y actualización completa despué
   const fotosLigeras = JSON.parse(trabajador.match(/const FOTOS_LIGERAS = (\{[\s\S]*?\});/)[1]);
   const fotoGrande = Object.keys(fotosLigeras)[0];
   assert.ok(fotoGrande);
+  // Direcciones viejas: fuera del precache, y cada una con su 301 en vercel.json (con y sin barra final)
+  const redirecciones = JSON.parse(trabajador.match(/const REDIRECCIONES = (\{[\s\S]*?\});/)[1]);
+  assert.equal(redirecciones['/en/the-party'], '/en/the-festival/');
+  const vercel = JSON.parse(await readFile('vercel.json', 'utf8'));
+  for (const [vieja, destino] of Object.entries(redirecciones)) {
+    assert.ok(!guardados.includes(vieja) && !guardados.includes(vieja + '/'), vieja + ' no se guarda');
+    for (const source of [vieja, vieja + '/']) {
+      assert.ok(vercel.redirects.some((r) => r.source === source && r.destination === destino && r.statusCode === 301),
+        'vercel.json: falta el 301 de ' + source);
+    }
+  }
   const nueva = await mkdtemp(join(tmpdir(), 'carnavaloco-prueba-'));
   t.after(() => rm(nueva, { recursive: true, force: true }));
   await cp(base, nueva, { recursive: true });
   await writeFile(join(nueva, 'novedad.json'), '{"nueva":true}');
   await mkdir(join(nueva, 'novedad'));
   await writeFile(join(nueva, 'novedad', 'index.html'), '<!doctype html><h1>Página nueva</h1>');
-  await sinConexion().hooks['astro:build:done']({
+  const integracion = sinConexion();
+  integracion.hooks['astro:config:done']({ config: { redirects: redirecciones } });
+  await integracion.hooks['astro:build:done']({
     dir: pathToFileURL(nueva),
     logger: { info() {} },
   });
   const trabajadorNuevo = await readFile(join(nueva, 'sw.js'), 'utf8');
   assert.ok(trabajadorNuevo.includes('"/novedad/"'));
+  assert.ok(!trabajadorNuevo.includes('"/en/the-party/"'));
   const versionNueva = trabajadorNuevo.match(/const VERSION = "([^"]+)"/)[1];
 
   let edicion = base;
@@ -107,11 +121,11 @@ test('instalación automática, uso sin señal y actualización completa despué
   await contexto.setOffline(true);
   pagina = await contexto.newPage();
   await pagina.goto(origen + '/?fecha=2027-02-05');
-  const ingreso = pagina.locator('[data-evento="ingreso"]');
-  await ingreso.getByRole('timer').getByText('día', { exact: true }).waitFor();
-  assert.equal(await ingreso.locator('[data-unidad="dias"]').textContent(), '1');
+  const carnaval = pagina.locator('[data-evento="carnaval"]');
+  await carnaval.getByRole('timer').getByText('día', { exact: true }).waitFor();
+  assert.equal(await carnaval.locator('[data-unidad="dias"]').textContent(), '1');
   await pagina.goto(origen + '/?fecha=2027-02-06');
-  await ingreso.getByText('Hoy', { exact: true }).waitFor();
+  await carnaval.getByText('Hoy', { exact: true }).waitFor();
   const banderolas = pagina.locator('[data-banderolas]');
   assert.equal(await banderolas.getByRole('listitem').count(), 5);
   await banderolas.getByRole('heading', { name: /Gran Corso/i }).waitFor();
@@ -177,10 +191,15 @@ test('instalación automática, uso sin señal y actualización completa despué
 
   // Versión en inglés sin señal: portada, guía, 2027 (.ics + bloqueo 3D), barrio y respaldo /en/offline/
   await pagina.goto(origen + '/en/?fecha=2027-02-05');
-  const ingresoEn = pagina.locator('[data-evento="ingreso"]');
-  await ingresoEn.getByRole('timer').getByText('day', { exact: true }).waitFor();
+  const carnavalEn = pagina.locator('[data-evento="carnaval"]');
+  await carnavalEn.getByRole('timer').getByText('day', { exact: true }).waitFor();
   await pagina.goto(origen + '/en/?fecha=2027-02-06');
-  await ingresoEn.getByText('Today', { exact: true }).waitFor();
+  await carnavalEn.getByText('Today', { exact: true }).waitFor();
+
+  // Dirección vieja, sin señal: el trabajador redirige a la nueva (que sí está guardada)
+  await pagina.goto(origen + '/en/the-party?fecha=2027-02-06');
+  assert.equal(pagina.url(), origen + '/en/the-festival/?fecha=2027-02-06');
+  await pagina.getByRole('heading', { level: 1, name: /The Festival/i }).waitFor();
 
   await pagina.goto(origen + '/en/guide/');
   await pagina.getByRole('heading', { level: 1, name: /Guide/i }).waitFor();
@@ -196,7 +215,7 @@ test('instalación automática, uso sin señal y actualización completa despué
 
   await pagina.goto(origen + '/en/no-existe-esta-ruta/');
   await pagina.getByRole('heading', { level: 1, name: /No signal/i }).waitFor();
-  t.diagnostic('Versión en inglés verificada sin red (/en/, /en/guide/, /en/2027/, .ics y /en/offline/).');
+  t.diagnostic('Versión en inglés verificada sin red (/en/, /en/the-party → /en/the-festival/, /en/guide/, /en/2027/, .ics y /en/offline/).');
 
   edicion = nueva;
   corteActualizacion = true;

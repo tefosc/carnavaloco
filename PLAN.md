@@ -150,7 +150,7 @@ La Municipalidad Provincial de Cajamarca presenta el afiche, el programa y la ca
   - `/` ↔ `/en/`
   - `/2027/` ↔ `/en/2027/`
   - `/guia/` ↔ `/en/guide/`
-  - `/la-fiesta/` ↔ `/en/the-festival/` (antes `/en/the-party/`, que ahora redirige)
+  - `/la-fiesta/` ↔ `/en/the-festival/` (antes `/en/the-party/`, que ahora redirige con un 301 de `vercel.json`)
   - `/ediciones/` ↔ `/en/editions/` (y `/en/editions/[anio]/`)
   - `/barrios/` ↔ `/en/neighborhoods/` (y `/en/neighborhoods/[id]/`)
   - `/coplas/` ↔ `/en/coplas/`

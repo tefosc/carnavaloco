@@ -15,8 +15,10 @@ const dominio =
 // https://astro.build/config
 export default defineConfig({
   site: dominio,
-  // Direcciones viejas que ya se compartieron. En un sitio estático, Astro escribe
-  // una página que redirige sola (meta refresh) en la dirección vieja.
+  // Direcciones viejas que ya se compartieron. En Vercel, el 301 real lo da vercel.json
+  // (cada una con y sin barra final; tests/sin-conexion.test.mjs revisa que estén todas).
+  // Astro escribe además una página que redirige sola (meta refresh), para `astro preview`,
+  // y el trabajador sin conexión responde con el mismo 301.
   redirects: {
     '/en/the-party': '/en/the-festival/',
   },

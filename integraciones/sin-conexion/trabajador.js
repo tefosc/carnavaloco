@@ -44,6 +44,12 @@ self.addEventListener('fetch', (evento) => {
 
 async function responder(request, url) {
   const ruta = url.pathname;
+  // Dirección vieja: la misma redirección 301 que da Vercel (vercel.json), también sin señal
+  const vieja = ruta.replace(/(.)\/+$/, '$1');
+  if (Object.hasOwn(REDIRECCIONES, vieja)) {
+    return Response.redirect(new URL(REDIRECCIONES[vieja] + url.search, self.location.origin).href, 301);
+  }
+
   const navegacion = request.mode === 'navigate';
   const guardado = await caches.match(ruta, BUSQUEDA)
     ?? (navegacion && !ruta.endsWith('/') ? await caches.match(ruta + '/', BUSQUEDA) : undefined);

@@ -37,13 +37,33 @@ async function archivos(carpeta, base = carpeta) {
 // Recursos excluidos del precache: imágenes para redes (/og/) y el mapa 3D (solo con internet).
 const SOLO_CON_RED = /^(?:og\/|(?:en\/)?mapa\/|_astro\/(?:mapa3d|maplibre-gl-worker)\b)/;
 
+const sinBarraFinal = (ruta) => ruta.replace(/(.)\/+$/, '$1');
+
+// Las direcciones viejas de `redirects` (astro.config.mjs) que son fijas y van al mismo sitio,
+// sin barra final: { '/en/the-party': '/en/the-festival/' }.
+function redireccionesFijas(redirects = {}) {
+  return Object.fromEntries(
+    Object.entries(redirects)
+      .map(([origen, destino]) => [sinBarraFinal(origen), typeof destino === 'string' ? destino : destino.destination])
+      .filter(([origen, destino]) => !origen.includes('[') && destino.startsWith('/')),
+  );
+}
+
 export default function sinConexion() {
+  let redirecciones = {};
   return {
     name: 'sin-conexion',
     hooks: {
+      'astro:config:done': ({ config }) => {
+        redirecciones = redireccionesFijas(config.redirects);
+      },
       'astro:build:done': async ({ dir, logger }) => {
         const raiz = fileURLToPath(dir);
-        const archivosLocales = (await archivos(raiz)).sort().filter((a) => a !== 'sw.js' && !SOLO_CON_RED.test(a));
+        // La página que Astro escribe en una dirección vieja no se guarda: el trabajador
+        // responde ahí con la misma redirección 301 que Vercel (vercel.json).
+        const esRedireccion = (archivo) => Object.hasOwn(redirecciones, sinBarraFinal(rutaPublica(archivo)));
+        const archivosLocales = (await archivos(raiz)).sort()
+          .filter((a) => a !== 'sw.js' && !SOLO_CON_RED.test(a) && !esRedireccion(a));
         const publicados = new Map(archivosLocales.map((a) => [rutaPublica(a), a]));
         if (!publicados.has('/sin-conexion/')) throw new Error('Falta la página /sin-conexion/');
         if (!publicados.has('/en/offline/')) throw new Error('Falta la página /en/offline/');
@@ -55,7 +75,7 @@ export default function sinConexion() {
         const lista = [...publicados.keys()].filter((url) => !Object.hasOwn(alternativas, url));
         const contenidos = await Promise.all(lista.map((url) => readFile(path.join(raiz, publicados.get(url)))));
         const plantilla = await readFile(new URL('./trabajador.js', import.meta.url), 'utf8');
-        const hash = createHash('sha256').update(plantilla).update(JSON.stringify({ lista, alternativas }));
+        const hash = createHash('sha256').update(plantilla).update(JSON.stringify({ lista, alternativas, redirecciones }));
         contenidos.forEach((contenido) => hash.update(contenido.length + ':').update(contenido));
         const version = hash.digest('hex').slice(0, 12);
 
@@ -63,6 +83,7 @@ export default function sinConexion() {
           'const VERSION = ' + JSON.stringify(version) + ';',
           'const GUARDAR_AL_INSTALAR = ' + JSON.stringify(lista, null, 2) + ';',
           'const FOTOS_LIGERAS = ' + JSON.stringify(alternativas, null, 2) + ';',
+          'const REDIRECCIONES = ' + JSON.stringify(redirecciones, null, 2) + ';',
         ];
         const codigo = [...cabecera, '', plantilla].join('\n');
         await writeFile(path.join(raiz, 'sw.js'), codigo);
