@@ -1,54 +1,152 @@
 ---
-import percusion from '../assets/bando/percusion.webp?url';
-import trompetas from '../assets/bando/trompetas.webp?url';
+import bandas from '../assets/bando/bandas-cajamarca.webp?url';
+import maza from '../assets/bando/maza-golpe.webp?url';
+import baquetas from '../assets/bando/baquetas-golpe.webp?url';
+import type { Idioma } from '../i18n';
+
+interface Props {
+  idioma: Idioma;
+  fecha: string;
+  fechaVisible: string;
+}
+
+const { idioma, fecha, fechaVisible } = Astro.props;
+const descripcion = idioma === 'es'
+  ? 'Una mujer toca el bombo junto a una niña con poncho de lluvia y redoblante. Detrás desfilan las bandas por las calles de Cajamarca.'
+  : 'A woman plays the bass drum beside a girl in a rain poncho playing the snare. The bands parade through the streets of Cajamarca behind them.';
+const instrumentos = [
+  { nombre: 'bombo', imagen: maza, x: 197, y: 421, ancho: 115, alto: 109 },
+  { nombre: 'redoblante', imagen: baquetas, x: 449, y: 455, ancho: 166, alto: 74 },
+];
 ---
 
-<div class="desfile" data-bandas-bando aria-hidden="true">
-  <div class="desfile__calle">
-    {[0, 1].map(() => (
-      <div class="desfile__grupos">
-        <img src={percusion} alt="" width="320" height="266" />
-        <img src={trompetas} alt="" width="320" height="266" />
-      </div>
+<div class="desfile" data-bandas-bando>
+  <div class="desfile__lamina">
+    <img class="desfile__imagen" src={bandas} width="1164" height="706" alt={descripcion} fetchpriority="high" />
+    {instrumentos.map(({ nombre, imagen, x, y, ancho, alto }) => (
+      <span class="desfile__instrumento" aria-hidden="true" style={{
+        left: x / 1164 * 100 + '%',
+        top: y / 706 * 100 + '%',
+        width: ancho / 1164 * 100 + '%',
+        aspectRatio: ancho + ' / ' + alto,
+      }}>
+        <img class={nombre} src={imagen} alt="" width={ancho * 7} height={alto} />
+      </span>
     ))}
   </div>
+  <div class="desfile__rotulo envoltura">
+    <time datetime={fecha}>{fechaVisible}</time>
+    <h1>Gran Bando <span>2026</span></h1>
+  </div>
+  <button class="desfile__pausa" type="button" hidden
+    aria-label={idioma === 'es' ? 'Pausar animación de la banda' : 'Pause band animation'}
+    aria-pressed="false">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+      <path class="pausa" d="M6 4h4v16H6zm8 0h4v16h-4z" />
+      <path class="reproducir" d="m7 3 13 9-13 9z" />
+    </svg>
+  </button>
 </div>
 
 <script>
   const desfile = document.querySelector<HTMLElement>('[data-bandas-bando]');
-  if (desfile && 'IntersectionObserver' in window) {
+  const pausa = desfile?.querySelector<HTMLButtonElement>('button');
+
+  if (desfile && pausa && 'IntersectionObserver' in window) {
+    const movimientoReducido = matchMedia('(prefers-reduced-motion: reduce)');
     let visible = false;
-    const actualizar = () => desfile.toggleAttribute('data-en-marcha', visible && !document.hidden);
+    let pausado = false;
+    desfile.style.setProperty('--compas', (4.2 + Math.random() * 1.4) + 's');
+
+    const actualizar = () => {
+      pausa.hidden = movimientoReducido.matches;
+      desfile.toggleAttribute('data-en-marcha', visible && !document.hidden && !pausado && !movimientoReducido.matches);
+    };
+
     new IntersectionObserver(([entrada]) => {
       visible = entrada.isIntersecting;
       actualizar();
     }).observe(desfile);
+    pausa.addEventListener('click', () => {
+      pausado = !pausado;
+      pausa.setAttribute('aria-pressed', String(pausado));
+      actualizar();
+    });
+    movimientoReducido.addEventListener('change', actualizar);
     document.addEventListener('visibilitychange', actualizar);
+    actualizar();
   }
 </script>
 
 <style>
   .desfile {
-    overflow: hidden;
-    width: 100%;
-    margin-block: .8rem .25rem;
-    mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+    display: flow-root;
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    background: #201e4d;
+    max-width: 84rem;
+    margin-inline: auto;
   }
-  .desfile__calle { width: 200%; display: flex; }
-  .desfile__grupos {
-    display: flex;
-    flex: 0 0 50%;
-    justify-content: space-around;
-    align-items: end;
-    padding-block: .25rem;
+  .desfile__lamina { position: relative; width: 100%; margin-top: -4%; }
+  .desfile__imagen { display: block; width: 100%; height: auto; }
+  .desfile__instrumento { position: absolute; overflow: hidden; }
+  .desfile__instrumento img { display: block; max-width: none; width: 700%; height: 100%; }
+  .desfile__rotulo { position: absolute; inset: max(3.1rem, 6%) 0 auto; pointer-events: none; }
+  time {
+    display: table;
+    padding: .18em .55em;
+    background: var(--amarillo);
+    color: var(--tinta);
+    font: 800 clamp(1rem, 1.7vw, 1.55rem) / 1.2 var(--display);
+    transform: rotate(-1.5deg);
   }
-  img { display: block; width: 44%; height: auto; max-width: 13rem; }
+  h1 {
+    margin-top: .12em;
+    color: #fff4d4;
+    text-transform: uppercase;
+    font: 900 clamp(3.4rem, 9.6vw, 9rem) / .95 var(--display);
+    letter-spacing: -.035em;
+  }
+  .desfile__pausa {
+    position: absolute;
+    inset: auto max(1rem, 3%) 3%;
+    left: auto;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid #fffc;
+    border-radius: 50%;
+    background: #201e4de8;
+    color: white;
+    cursor: pointer;
+  }
+  .desfile__pausa[hidden], .reproducir, [aria-pressed='true'] .pausa { display: none; }
+  [aria-pressed='true'] .reproducir { display: block; }
+
   @media (prefers-reduced-motion: no-preference) {
-    .desfile__calle { animation: avanzar 29s linear infinite paused; }
-    img { animation: paso 980ms ease-in-out infinite alternate paused; }
-    img + img { animation-delay: -620ms; }
-    [data-en-marcha] .desfile__calle, [data-en-marcha] img { animation-play-state: running; }
-    @keyframes avanzar { from { transform: translateX(-50%); } to { transform: translateX(0); } }
-    @keyframes paso { to { transform: translateY(-1.7px) rotate(.35deg); } }
+    .desfile__instrumento img { animation: var(--compas, 5s) steps(6, end) infinite paused; }
+    .desfile__instrumento .bombo { animation-name: tocar-bombo; }
+    .desfile__instrumento .redoblante { animation-name: contestar; }
+    [data-en-marcha] .desfile__instrumento img { animation-play-state: running; }
+    @keyframes tocar-bombo {
+      0%, 12%, 21%, 100% { transform: translateX(0); }
+      9%, 18% { transform: translateX(calc(-600% / 7)); }
+    }
+    @keyframes contestar {
+      0%, 22%, 32%, 41%, 50%, 100% { transform: translateX(0); }
+      29%, 38%, 47% { transform: translateX(calc(-600% / 7)); }
+    }
+  }
+  @media (max-width: 650px) {
+    .desfile { padding-top: 1.8rem; }
+    .desfile__lamina { width: max(172%, 43rem); margin-top: 0; left: 50%; transform: translateX(-35%); }
+    .desfile__rotulo { top: 3.15rem; }
+    h1 { font-size: clamp(3rem, 13vw, 5rem); }
+    h1 span { display: block; }
+  }
+  @media (min-width: 651px) and (max-width: 900px) {
+    .desfile__lamina { margin-top: 0; }
   }
 </style>
