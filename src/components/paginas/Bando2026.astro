@@ -2,8 +2,6 @@
 import Base from '../../layouts/Base.astro';
 import NavegacionCarnaval2026 from './NavegacionCarnaval2026.astro';
 import Icono from '../Icono.astro';
-import BandasBando from '../BandasBando.astro';
-import GruposBando from '../GruposBando.astro';
 import vistaRecorrido from '../../assets/bando/vista-recorrido.webp?url';
 import ParadaBando from '../ParadaBando.astro';
 import { bando2026, callesBando2026 } from '../../data/bando2026';
@@ -32,15 +30,15 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
 
 <Base idioma={idioma} title="Gran Bando 2026" description={guia.descripcion} og={idioma === 'en' ? 'en-bando-2026' : 'bando-2026'}>
   <header class="portada oscuro" data-sin-manchas>
-    <BandasBando {idioma} fecha={bando2026.fecha} fechaVisible={guia.fechaVisible} />
     <div class="envoltura portada__interior">
       <div class="portada__texto">
+        <time datetime={bando2026.fecha}>{guia.fechaVisible}</time>
+        <h1>Gran Bando <span>2026</span></h1>
         <p>{guia.descripcion}</p>
         <div class="portada__acciones">
           <a class="boton" href="#paradas">{guia.portada}</a>
           <a href="#mochila">{guia.preparar} <span aria-hidden="true">↓</span></a>
         </div>
-        <GruposBando {idioma} />
       </div>
 
       <figure class="recorrido claro" data-recorrido-bando data-ruta={rutaBando3d} data-geojson={JSON.stringify(recorridos3dBando)} aria-labelledby="titulo-mapa" aria-describedby="nota-mapa">
@@ -199,10 +197,26 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
 
   .portada__interior {
     display: grid;
-    grid-template-columns: 1fr minmax(0, 0.9fr);
-    align-items: start;
-    gap: clamp(2rem, 6vw, 6rem);
-    padding-top: clamp(1rem, 2.5vw, 2rem);
+    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+    align-items: center;
+    gap: clamp(2rem, 4vw, 4rem);
+    padding-top: clamp(3.5rem, 6vw, 5rem);
+  }
+
+  .portada time {
+    color: #fff4d4;
+    font-weight: 700;
+  }
+
+  .portada h1 {
+    margin-block: .15em .22em;
+    color: #fff4d4;
+    font: 900 clamp(3.3rem, 6vw, 6rem) / .98 var(--display);
+    text-transform: uppercase;
+  }
+
+  .portada h1 span {
+    color: var(--amarillo);
   }
 
   .portada__texto > p {
