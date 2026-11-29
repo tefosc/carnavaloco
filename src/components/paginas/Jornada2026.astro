@@ -1,0 +1,209 @@
+---
+import Base from '../../layouts/Base.astro';
+import MotivoJornada from '../MotivoJornada.astro';
+import EnlacesJornada2026 from './EnlacesJornada2026.astro';
+import LecturaCarnaval2026 from './LecturaCarnaval2026.astro';
+import MapaFicha2026 from './MapaFicha2026.astro';
+import NavegacionCarnaval2026 from './NavegacionCarnaval2026.astro';
+import SedeVelorio2026 from './SedeVelorio2026.astro';
+import { claveJornada, jornadas2026, type Jornada2026 } from '../../data/jornadas2026';
+import { trazadosJornadas2026 } from '../../data/trazadosJornadas2026';
+import { LOCALE_INTL, rutaDe, type Idioma } from '../../i18n';
+import { crearMapaDesfile } from '../../lib/mapa-desfile';
+
+interface Props {
+  dia: Jornada2026;
+  idioma: Idioma;
+}
+
+const { dia, idioma } = Astro.props;
+const jornada = jornadas2026[dia];
+const clave = claveJornada(dia);
+const titulo = `${jornada.titulo[idioma]} 2026`;
+const fecha = new Intl.DateTimeFormat(LOCALE_INTL[idioma], { dateStyle: 'full', timeZone: 'UTC' })
+  .format(new Date(`${jornada.fecha}T12:00:00Z`));
+const mapa = crearMapaDesfile({
+  ruta: clave,
+  color: jornada.color,
+  marco: jornada.marco,
+  sectores: trazadosJornadas2026[dia],
+  sectoresAproximados: jornada.aproximados,
+  lugares: jornada.lugares.map(({ id, punto }, orden) => ({ id, sector: orden + 1, punto, lado: 'derecha', color: jornada.color })),
+});
+const textos = idioma === 'es'
+  ? { lugares: 'Puntos del recorrido', lugar: 'El lugar del velorio', ruta: 'Calles del recorrido', acceso: 'Calles de acceso', fuentes: 'Fuentes de esta jornada' }
+  : { lugares: 'Stops along the route', lugar: 'The wake venue', ruta: 'Streets along the route', acceso: 'Approach streets', fuentes: 'Sources for this event' };
+const etiquetaEnlace = dia === 'velorio' ? textos.lugar : textos.lugares;
+const etiquetaMapa = idioma === 'es'
+  ? dia === 'velorio' ? 'Ver el acceso' : 'Ver el recorrido'
+  : dia === 'velorio' ? 'View the approach' : 'View the route';
+const paradas = mapa.paradas.map((parada, orden) => ({ ...parada, titulo: jornada.lugares[orden].nombre[idioma] }));
+const rotulos = { inicio: jornada.inicio[idioma], fin: jornada.fin[idioma] };
+const geojson = mapa.coleccion3d(Object.fromEntries(paradas.map((parada) => [parada.id, parada])), rotulos);
+const guiaMapa = {
+  mapa: jornada.mapa[idioma],
+  ruta: dia === 'velorio' ? textos.acceso : textos.ruta,
+  sectores: jornada.lugares.map(({ calles }) => calles[idioma]),
+  notaMapa: jornada.notaMapa[idioma],
+  ...rotulos,
+};
+---
+
+<Base {idioma} title={titulo} description={jornada.descripcion[idioma]} og={idioma === 'en' ? 'en-' + clave : clave}>
+  <div class="jornada" data-dia={dia} style={{ '--fondo': jornada.fondo, '--acento': jornada.acento }} data-sin-manchas>
+    <header class:list={['cartel', { oscuro: dia === 'velorio' }]}>
+      <div class="envoltura portada">
+        <div class="portada__texto">
+          <h1>{jornada.titulo[idioma]} <span>2026</span></h1>
+          <time datetime={jornada.fecha}>{fecha}</time>
+          <p>{jornada.descripcion[idioma]}</p>
+          <EnlacesJornada2026 {idioma} {etiquetaMapa} />
+        </div>
+        <div class="motivo" aria-hidden="true"><MotivoJornada {dia} /></div>
+      </div>
+    </header>
+
+    <div class="zona-recorrido">
+      <div class="envoltura referencias">
+        {dia === 'velorio' && <SedeVelorio2026 {idioma} />}
+        <MapaFicha2026
+          {idioma} {mapa} {geojson} {paradas} {etiquetaEnlace}
+          tema={dia} guia={guiaMapa} enlace="#lugares-jornada"
+          colores={{ activo: jornada.color, tenue: jornada.acento }}
+        />
+
+        {dia !== 'velorio' && <section id="lugares-jornada" class="guia" aria-labelledby="titulo-lugares-jornada">
+          <h2 id="titulo-lugares-jornada">{etiquetaEnlace}</h2>
+          <ol class="lugares" role="list">
+            {jornada.lugares.map(({ id, nombre, motivo, descripcion }, orden) => (
+              <li {id} data-parada data-sector={orden + 1} tabindex="-1">
+                <span class="numero" aria-hidden="true">{orden + 1}</span>
+                <div>
+                  <h3>{nombre[idioma]}</h3>
+                  <span class="motivo-parada">{motivo[idioma]}</span>
+                  <p>{descripcion[idioma]}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <div class="enlaces">
+            <a href={rutaDe('fuentes', idioma) + '#' + clave}>{textos.fuentes}</a>
+          </div>
+        </section>}
+      </div>
+    </div>
+    <LecturaCarnaval2026 {dia} {idioma} />
+    <NavegacionCarnaval2026 {idioma} actual={dia} />
+  </div>
+</Base>
+
+<style>
+  .jornada { --trazo-plano: var(--acento); --trazo-activo: var(--acento); background: var(--fondo); }
+
+  .portada {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.72fr);
+    align-items: center;
+    gap: clamp(1.1rem, 4.5vw, 4.25rem);
+    padding-block: clamp(3.1rem, 7vw, 6.6rem) clamp(2.1rem, 4.5vw, 4rem);
+  }
+
+  h1 { max-width: 16ch; font-size: clamp(3.1rem, 8vw, 6.7rem); line-height: 0.88; text-transform: uppercase; text-wrap: balance; }
+  h1 span { color: var(--acento); white-space: nowrap; }
+  time { display: block; margin-block: 0.85rem 0.32rem; font-weight: 780; }
+  time::first-letter { text-transform: uppercase; }
+  .portada p { max-width: 47ch; color: #50444a; }
+  .motivo {
+    display: grid;
+    place-items: center;
+    color: var(--acento);
+  }
+
+  [data-dia='entrada'] .cartel { background: #f4dce6; }
+  [data-dia='entrada'] .motivo { min-height: 13rem; color: #a24f76; }
+
+  [data-dia='entrada'] .motivo :global(svg) { width: min(100%, 27rem); }
+
+  [data-dia='velorio'] .cartel {
+    --enlace-portada: #f7d19c;
+    background: #171c35;
+    color: #fff5e6;
+  }
+  [data-dia='velorio'] .portada {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.82fr);
+    row-gap: clamp(1.3rem, 3vw, 2rem);
+  }
+
+  [data-dia='velorio'] h1 { font-size: clamp(3rem, 6.9vw, 5.4rem); }
+  [data-dia='velorio'] h1 span { color: #f7c776; }
+  [data-dia='velorio'] .portada p { color: #f0dedb; }
+  [data-dia='velorio'] .motivo {
+    min-height: 13rem;
+    background: radial-gradient(ellipse at 53% 54%, #77614860, transparent 69%);
+    color: #c7b6ad;
+  }
+
+  [data-dia='velorio'] .motivo :global(svg) { width: min(70%, 21rem); }
+
+  [data-dia='entierro'] .cartel { background: #f3e2c6; }
+  [data-dia='entierro'] .portada { grid-template-columns: 1fr; gap: 1.4rem; text-align: center; }
+  [data-dia='entierro'] .portada h1, [data-dia='entierro'] .portada p { margin-inline: auto; }
+  [data-dia='entierro'] .portada :global(.atajos) { justify-content: center; }
+  [data-dia='entierro'] .motivo {
+    min-height: 6rem;
+    border-top: 1px solid #c9a781;
+  }
+
+  [data-dia='entierro'] .motivo :global(svg) { width: clamp(6.6rem, 13vw, 10rem); }
+
+  .referencias {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: clamp(1.7rem, 4vw, 3.8rem);
+    align-items: start;
+    padding-block: clamp(1.7rem, 5vw, 4rem);
+  }
+  .referencias h2 { font-size: clamp(1.75rem, 3.5vw, 2.5rem); line-height: 1; }
+  .guia { scroll-margin-top: 5rem; }
+  [data-dia='entrada'] .zona-recorrido, [data-dia='entierro'] .zona-recorrido { background: var(--blanco); }
+  .lugares { margin-top: 0.7rem; border-top: 1px solid #d6cdbf; list-style: none; }
+  .lugares li {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: baseline;
+    padding-block: 1rem;
+    border-bottom: 1px solid #d6cdbf;
+  }
+  .numero { color: var(--acento); font: 750 1.55rem/1 var(--display); }
+  .lugares h3 { font-family: var(--texto); font-size: 1.15rem; line-height: 1.25; }
+  .lugares li:target h3 { text-decoration: underline; text-decoration-color: var(--acento); text-underline-offset: 0.18em; }
+  .motivo-parada { color: var(--acento); font-size: 0.85rem; font-weight: 730; }
+  .lugares p { max-width: 58ch; margin-top: 0.35rem; color: #50444a; font-size: 1rem; }
+  .enlaces { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-top: 1.15rem; font-size: 0.96rem; font-weight: 760; }
+
+  [data-dia='entierro'] .referencias { grid-template-columns: 1fr; }
+  [data-dia='entierro'] .lugares { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(0.9rem, 3vw, 3rem); }
+  [data-dia='entierro'] .lugares li { border-bottom-color: #c5a384; }
+  [data-dia='velorio'] .referencias { grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr); }
+
+  @media (max-width: 720px) {
+    .referencias, [data-dia='velorio'] .referencias { grid-template-columns: 1fr; }
+    .portada { grid-template-columns: 1fr; padding-top: max(3.35rem, 7vw); }
+    h1, [data-dia='velorio'] h1 { font-size: clamp(2.55rem, 10.3vw, 3.6rem); }
+    [data-dia='entrada'] .portada { position: relative; isolation: isolate; padding-bottom: 1.65rem; }
+    [data-dia='entrada'] .motivo {
+      position: absolute;
+      z-index: -1;
+      inset: 0.1rem 0 auto auto;
+      width: 55%;
+      min-height: auto;
+      opacity: 0.18;
+    }
+    [data-dia='velorio'] .portada { grid-template-columns: 1fr; position: relative; isolation: isolate; }
+    [data-dia='velorio'] .motivo { position: absolute; z-index: -1; inset: 1rem 0 auto auto; min-height: 0; width: 45%; opacity: 0.18; background: none; }
+    [data-dia='velorio'] .motivo :global(svg) { width: 100%; }
+    [data-dia='entierro'] .lugares { grid-template-columns: 1fr; gap: 0; }
+  }
+
+</style>

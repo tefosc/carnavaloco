@@ -45,6 +45,10 @@ Para actualizarlas a la última versión: `npx skills update -p` (cambia `skills
 - **Calendario** para agregar a Google Calendar o descargar (`.ics`).
 - **«Hoy en el carnaval»**: del 6 al 10 de febrero, el inicio y `/2027/` cambian solos la cuenta regresiva por lo que toca ese día. Muestran hora, lugar y lo que viene mañana; la agenda marca el día de hoy y el mapa abre con su ruta. Para verlo antes de tiempo: `/?fecha=2027-02-08`.
 - **Gran Corso 2026**: el archivo de la edición muestra los cinco sectores del croquis municipal, con mapa 3D, respaldo sin conexión y una ubicación sugerida por sector. También se puede abrir desde la banderola del lunes.
+- **Patrullas y Comparsas 2026**: la banderola del domingo enlaza al recorrido histórico desde el estadio hasta el jr. del Comercio, con mapa 3D, plano sin conexión y cuatro puntos sugeridos para verlo.
+- **Entrada, Velorio y Entierro 2026**: mapas 3D automáticos y planos disponibles sin conexión. La Entrada muestra las calles de referencia entre la av. Independencia y el acceso a la explanada del Qhapaq Ñan por La Cantuta. El Velorio muestra el acceso al complejo. El Entierro sigue el programa municipal hasta Los Baños del Inca.
+- **Navegación entre eventos de 2026**: enlaces con el nombre y la fecha para pasar del Gran Bando a cualquiera de los cinco días centrales en orden, en ambos idiomas y sin conexión.
+- **Guía de los cinco días centrales de 2026**: atajos desde la portada de cada ficha, composición propia por día y contenido bilingüe sobre los preparativos, el concurso de patrullas y comparsas, el Gran Corso, el resultado del Velorio y el cierre en Los Baños del Inca.
 - **Mapa de recorridos** sobre las calles reales de OpenStreetMap:
   - Plano en el estilo de la web: se elige un día y su ruta se dibuja desde donde sale.
   - Botón «Ver en 3D» con relieve y edificios (MapLibre), que se carga solo si alguien lo toca.

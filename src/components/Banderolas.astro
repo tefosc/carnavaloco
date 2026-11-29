@@ -5,8 +5,11 @@
  * script las corrige si el sitio se construyó hace tiempo.
  */
 import Mascara from './Mascara.astro';
+import CapaComparsa from './CapaComparsa.astro';
 import IlustracionCorso from './IlustracionCorso.astro';
 import { corso2026 } from '../data/corso2026';
+import { patrullas2026 } from '../data/patrullas2026';
+import { claveJornada, diasConFicha, jornadas2026 } from '../data/jornadas2026';
 import { programaDe } from '../data/carnaval';
 import { LOCALE_INTL, idiomaDesdeUrl, rutaDe, type Idioma } from '../i18n';
 import { anioProximoCarnaval, diaDeCarnaval } from '../lib/fechas';
@@ -23,9 +26,16 @@ const anio = anioProximoCarnaval();
 const formatoDia = new Intl.DateTimeFormat(locale, { day: 'numeric', timeZone: 'UTC' });
 const formatoMes = new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' });
 
+const guias2026 = [
+  ...diasConFicha.map((dia) => ({ offset: jornadas2026[dia].offset, href: rutaDe(claveJornada(dia), idioma), texto: jornadas2026[dia].enlace[idioma] })),
+  { offset: -3, href: rutaDe('patrullas-2026', idioma), texto: patrullas2026[idioma].enlace },
+  { offset: -2, href: rutaDe('corso-2026', idioma), texto: corso2026[idioma].enlace },
+];
+
 const dias = programaDe(idioma).map((d) => {
   const fecha = diaDeCarnaval(anio, d.offset);
-  return { ...d, numero: formatoDia.format(fecha), mes: formatoMes.format(fecha) };
+  const guia = guias2026.find(({ offset }) => offset === d.offset);
+  return { ...d, numero: formatoDia.format(fecha), mes: formatoMes.format(fecha), guia };
 });
 ---
 
@@ -41,10 +51,7 @@ const dias = programaDe(idioma).map((d) => {
           {portada && d.offset === -3 && (
             <span class="banderola__clon" aria-hidden="true">
               <Mascara class="banderola__cucurucho" cucuruchoAlto />
-              <svg class="banderola__aleteo" viewBox="0 0 185 160" focusable="false">
-                <path d="M12 16C39 27 54 25 75 39C92 49 115 51 148 39L122 78L132 122Q111 144 82 146Q51 138 35 105Z" fill="currentColor" opacity=".5" />
-                <path d="M16 24Q55 63 89 65Q115 62 140 46M26 45Q55 86 86 92Q107 87 122 78M35 69Q60 110 82 119Q105 113 126 99M44 97Q67 132 82 137Q107 134 128 116" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" />
-              </svg>
+              <CapaComparsa class="banderola__aleteo" />
             </span>
           )}
           {portada && d.offset === -2 && (
@@ -85,7 +92,7 @@ const dias = programaDe(idioma).map((d) => {
           </p>
           <h3>{d.titulo}</h3>
           <p class="banderola__texto">{d.texto}</p>
-          {portada && d.offset === -2 && <a class="banderola__enlace" href={rutaDe('corso-2026', idioma)}>{corso2026[idioma].enlace}</a>}
+          {portada && d.guia && <a class="banderola__enlace" href={d.guia.href}>{d.guia.texto}</a>}
         </li>
       ))
     }
@@ -220,7 +227,7 @@ const dias = programaDe(idioma).map((d) => {
     filter: grayscale(1) brightness(1.65) blur(0.4px);
   }
 
-  .banderola__aleteo {
+  .banderola__clon :global(.banderola__aleteo) {
     position: absolute;
     bottom: -20%;
     left: -22%;

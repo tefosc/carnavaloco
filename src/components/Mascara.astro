@@ -8,8 +8,9 @@ import { idiomaDesdeUrl, t } from '../i18n';
 interface Props {
   class?: string;
   cucuruchoAlto?: boolean;
+  id?: string;
 }
-const { class: clase, cucuruchoAlto = false } = Astro.props;
+const { class: clase, cucuruchoAlto = false, id = 'mascara' } = Astro.props;
 const idioma = idiomaDesdeUrl(Astro.url);
 
 // Golas (cuellos de vuelos) generadas con arcos.
@@ -28,18 +29,18 @@ const lentejuelas = Array.from({ length: 9 }, (_, i) => {
 });
 ---
 
-<svg class={clase} viewBox={cucuruchoAlto ? "0 -150 400 670" : "0 0 400 520"} role="img" aria-labelledby="mascara-titulo">
-  <title id="mascara-titulo">{t(idioma).sitio.mascara}</title>
+<svg class={clase} viewBox={cucuruchoAlto ? "0 -150 400 670" : "0 0 400 520"} role="img" aria-labelledby={`${id}-titulo`}>
+  <title id={`${id}-titulo`}>{t(idioma).sitio.mascara}</title>
   <defs>
-    <pattern id="malla" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <pattern id={`${id}-malla`} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
       <path d="M0 0H7M0 0V7" stroke="#1f1235" stroke-opacity="0.2" stroke-width="1"></path>
     </pattern>
-    <pattern id="rayas" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)">
+    <pattern id={`${id}-rayas`} width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)">
       <rect width="34" height="34" fill="var(--fucsia)"></rect>
       <rect width="11" height="34" fill="var(--amarillo)"></rect>
       <rect x="17" width="5" height="34" fill="var(--blanco)"></rect>
     </pattern>
-    <radialGradient id="piel" cx="0.45" cy="0.4" r="0.7">
+    <radialGradient id={`${id}-piel`} cx="0.45" cy="0.4" r="0.7">
       <stop offset="0" stop-color="#fbd9c2"></stop>
       <stop offset="1" stop-color="#eeb193"></stop>
     </radialGradient>
@@ -58,8 +59,8 @@ const lentejuelas = Array.from({ length: 9 }, (_, i) => {
   <path d={golaDelante} fill="var(--blanco)" stroke="var(--tinta)" stroke-width="4" stroke-linejoin="round"></path>
 
   <!-- Rostro de malla -->
-  <ellipse cx="200" cy="345" rx="102" ry="126" fill="url(#piel)"></ellipse>
-  <ellipse cx="200" cy="345" rx="102" ry="126" fill="url(#malla)" stroke="var(--tinta)" stroke-width="4"></ellipse>
+  <ellipse cx="200" cy="345" rx="102" ry="126" fill={`url(#${id}-piel)`}></ellipse>
+  <ellipse cx="200" cy="345" rx="102" ry="126" fill={`url(#${id}-malla)`} stroke="var(--tinta)" stroke-width="4"></ellipse>
 
   <!-- Mejillas -->
   <circle cx="146" cy="372" r="19" fill="var(--fucsia)" opacity="0.4"></circle>
@@ -97,7 +98,7 @@ const lentejuelas = Array.from({ length: 9 }, (_, i) => {
   <!-- Cucurucho -->
   <path
     d={cucuruchoAlto ? "M200 -110 L116 200 Q200 226 284 200 Z" : "M200 18 L116 200 Q200 226 284 200 Z"}
-    fill="url(#rayas)"
+    fill={`url(#${id}-rayas)`}
     stroke="var(--tinta)"
     stroke-width="4"
     stroke-linejoin="round"></path>

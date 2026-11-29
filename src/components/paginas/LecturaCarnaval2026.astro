@@ -1,0 +1,157 @@
+---
+import { lecturasCarnaval2026, type DiaCarnaval2026 } from '../../data/lecturasCarnaval2026';
+import type { Idioma } from '../../i18n';
+
+interface Props {
+  dia: DiaCarnaval2026;
+  idioma: Idioma;
+}
+
+const { dia, idioma } = Astro.props;
+const lectura = lecturasCarnaval2026[dia];
+---
+
+<section class="cronica-jornada" data-lectura={dia} id="historia-jornada" aria-labelledby="titulo-historia-jornada">
+  <div class="envoltura lectura__interior">
+    <header class="lectura__introduccion">
+      <h2 id="titulo-historia-jornada">{lectura.titulo[idioma]}</h2>
+      <p>{lectura.entrada[idioma]}</p>
+    </header>
+
+    {'notas' in lectura && (
+      <div class="lectura__detalle">
+        {'subtitulo' in lectura && <h3>{lectura.subtitulo[idioma]}</h3>}
+        <dl class="notas">
+          {lectura.notas.map(({ titulo, detalle }) => (
+            <div>
+              <dt>{titulo[idioma]}</dt>
+              <dd>{detalle[idioma]}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    )}
+
+    {'ganadoras' in lectura && (
+      <div class="lectura__detalle">
+        <h3>{lectura.subtitulo[idioma]}</h3>
+        <ol class="resultados" role="list">
+          {lectura.ganadoras.map(({ personaje, lugar }, orden) => (
+            <li>
+              <span class="puesto" aria-hidden="true">{orden + 1}</span>
+              <strong>{personaje}</strong>
+              <span>{lugar}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .cronica-jornada {
+    padding-block: clamp(2.6rem, 6vw, 5.5rem);
+    scroll-margin-top: 5rem;
+  }
+
+  .lectura__interior {
+    display: grid;
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+    align-items: start;
+    gap: clamp(1.7rem, 7vw, 7rem);
+  }
+
+  h2 {
+    max-width: 16ch;
+    font-size: clamp(2.25rem, 5.3vw, 4.65rem);
+    line-height: 0.97;
+    text-wrap: balance;
+  }
+
+  h3 {
+    margin-bottom: 0.7rem;
+    font-size: clamp(1.55rem, 2.7vw, 2.1rem);
+    line-height: 1.1;
+  }
+
+  .lectura__introduccion p {
+    max-width: 49ch;
+    margin-top: 0.9rem;
+    font-size: clamp(1rem, 1.6vw, 1.15rem);
+  }
+
+  .notas > div { padding-block: 0.83rem; border-top: 1px solid var(--linea-lectura, #cdbdb2); }
+  dt { margin-bottom: 0.2rem; color: var(--tono-lectura, var(--acento)); font-weight: 820; line-height: 1.3; }
+  dd { max-width: 54ch; margin: 0; }
+
+  [data-lectura='entrada'] {
+    --linea-lectura: #cd9ab1;
+    --tono-lectura: #76294d;
+    background: #f1d6e1;
+    color: #471d37;
+  }
+
+  [data-lectura='entrada'] .lectura__introduccion { align-self: center; }
+
+  [data-lectura='patrullas'] {
+    --linea-lectura: #9fb8a4;
+    background: #dde9d9;
+    color: #1c392b;
+  }
+
+  [data-lectura='patrullas'] .lectura__detalle { align-self: center; }
+  [data-lectura='patrullas'] dt { font-family: var(--display); font-size: 1.55rem; }
+
+  [data-lectura='corso'] {
+    --linea-lectura: #cab28a;
+    background: #f1e2c3;
+    color: #482b25;
+  }
+
+  [data-lectura='corso'] .lectura__interior { grid-template-columns: 1fr; gap: 1.6rem; }
+
+  [data-lectura='corso'] .lectura__introduccion {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 1rem clamp(1.5rem, 6vw, 5rem);
+  }
+
+  [data-lectura='corso'] .lectura__introduccion p { margin: 0; }
+  [data-lectura='corso'] .notas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem clamp(0.9rem, 3vw, 2.2rem); }
+
+  [data-lectura='velorio'] { background: #1c2034; color: #fbf2e4; }
+  [data-lectura='velorio'] h2, [data-lectura='velorio'] h3 { color: #f6ce89; }
+
+  .resultados { list-style: none; }
+  .resultados li {
+    display: grid;
+    grid-template-columns: 1.6rem minmax(0, 1fr) minmax(6.5rem, auto);
+    align-items: baseline;
+    gap: 0.25rem 0.65rem;
+    padding-block: 0.65rem;
+    border-top: 1px solid #686070;
+  }
+
+  .puesto { color: #f6ce89; font-variant-numeric: tabular-nums; font-weight: 800; }
+  .resultados li > :last-child { color: #eee1d8; font-size: 0.9rem; text-align: end; }
+
+  [data-lectura='entierro'] { --linea-lectura: #c4a47f; color: #4f3423; }
+  [data-lectura='entierro'] .lectura__interior { border-block: 1px solid var(--linea-lectura); padding-block: clamp(1.5rem, 4vw, 3rem); }
+  [data-lectura='entierro'] h2 { max-width: 10ch; }
+  [data-lectura='entierro'] .notas > div:first-child { border-top: 0; padding-top: 0; }
+
+  @media (max-width: 680px) {
+    .lectura__interior,
+    [data-lectura='corso'] .lectura__introduccion,
+    [data-lectura='corso'] .notas { grid-template-columns: 1fr; }
+    .lectura__introduccion p { margin-top: 0.75rem; }
+    [data-lectura='corso'] .notas { gap: 0; }
+  }
+
+  @media (max-width: 475px) {
+    .resultados li { grid-template-columns: 1.3rem minmax(0, 1fr); }
+    .resultados li > :last-child { grid-column: 2; text-align: start; }
+  }
+</style>

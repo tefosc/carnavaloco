@@ -1,11 +1,7 @@
-import mapa from '../data/mapa.json';
-import { lineasDeTrazo, type Punto } from '../data/recorridos';
-import type { ColeccionMapa3D } from './mapa3d';
+import type { Punto } from '../data/recorridos';
+import { crearMapaDesfile } from './mapa-desfile';
 
-export const rutaCorso3d = 'corso-2026';
 const dorado = '#ffdd73';
-const marco = { izquierda: 520, arriba: 330, ancho: 310, alto: 145 };
-const { lon0, lat0, cos, escala } = mapa.proyeccion;
 
 const sectores: Punto[][] = [
   [[-78.4837, -7.1652], [-78.48695, -7.16524], [-78.48945, -7.16532], [-78.49247, -7.16538], [-78.49456, -7.16541], [-78.49499, -7.16532]],
@@ -15,8 +11,6 @@ const sectores: Punto[][] = [
   [[-78.49604, -7.16542], [-78.49646, -7.16547], [-78.49734, -7.16548], [-78.49876, -7.16552], [-78.50023, -7.16555], [-78.50075, -7.16557]],
 ];
 
-const extremos = [sectores[0][0], sectores[sectores.length - 1].at(-1)!];
-
 const lugares = [
   { id: 'el-tecnologico', sector: 1, punto: [-78.48945, -7.16532], lado: 'izquierda', color: dorado },
   { id: 'qhapaq-nan', sector: 2, punto: [-78.49465, -7.16368], lado: 'derecha', color: '#a0e5d3' },
@@ -25,55 +19,10 @@ const lugares = [
   { id: 'atahualpa', sector: 5, punto: [-78.4984, -7.16551], lado: 'izquierda', color: '#ffc99b' },
 ] as const;
 
-function proyectar([longitud, latitud]: readonly [number, number]): Punto {
-  return [(longitud - lon0) * cos * escala, (lat0 - latitud) * escala];
-}
-
-function recortar(trazo: string) {
-  return lineasDeTrazo(trazo).filter((puntos) => {
-    const x = puntos.map(([horizontal]) => horizontal);
-    const y = puntos.map(([, vertical]) => vertical);
-    return Math.max(...x) >= marco.izquierda && Math.min(...x) <= marco.izquierda + marco.ancho
-      && Math.max(...y) >= marco.arriba && Math.min(...y) <= marco.arriba + marco.alto;
-  }).map((puntos) => 'M' + puntos.map((punto) => punto.join(' ')).join('L')).join('');
-}
-
-export const mapaCorso = {
-  marco,
-  vista: `${marco.izquierda} ${marco.arriba} ${marco.ancho} ${marco.alto}`,
-  calles: recortar(mapa.menores),
-  avenidas: recortar(mapa.mayores),
-  rios: recortar(mapa.rios),
-  tramos: sectores.map((puntos) => puntos.map(proyectar).map((punto) => punto.join(',')).join(' ')),
-  extremos: extremos.map(proyectar),
-  paradas: lugares.map((lugar) => {
-    const [x, y] = proyectar(lugar.punto);
-    return { ...lugar, x, y, izquierda: `${(x - marco.izquierda) / marco.ancho * 100}%`, arriba: `${(y - marco.arriba) / marco.alto * 100}%` };
-  }),
-};
-
-export function recorridos3dCorso(
-  nombres: Record<typeof lugares[number]['id'], { titulo: string }>,
-  rotulos: { inicio: string; fin: string },
-): ColeccionMapa3D {
-  return {
-    type: 'FeatureCollection',
-    features: [
-      ...sectores.map((coordinates, orden) => ({
-        type: 'Feature' as const,
-        properties: { dia: rutaCorso3d, tipo: 'exacta' as const, color: dorado, orden, sector: orden + 1 },
-        geometry: { type: 'LineString' as const, coordinates },
-      })),
-      ...lugares.map(({ id, punto, color, sector, lado }) => ({
-        type: 'Feature' as const,
-        properties: { dia: rutaCorso3d, corto: String(sector), color, titulo: nombres[id].titulo, etiqueta: nombres[id].titulo, lado, enlace: '#' + id },
-        geometry: { type: 'Point' as const, coordinates: [...punto] },
-      })),
-      ...extremos.map((coordinates, indice) => ({
-        type: 'Feature' as const,
-        properties: { dia: rutaCorso3d, nombre: indice === 0 ? rotulos.inicio : rotulos.fin, extremo: true },
-        geometry: { type: 'Point' as const, coordinates },
-      })),
-    ],
-  };
-}
+export const mapaCorso = crearMapaDesfile({
+  ruta: 'corso-2026',
+  color: dorado,
+  marco: { izquierda: 520, arriba: 330, ancho: 310, alto: 145 },
+  sectores,
+  lugares,
+});

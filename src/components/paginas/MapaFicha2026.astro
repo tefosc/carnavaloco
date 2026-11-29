@@ -1,0 +1,408 @@
+---
+import { t, type Idioma } from '../../i18n';
+import type { PlanoDesfile } from '../../lib/mapa-desfile';
+import type { ColeccionMapa3D, ColoresSector } from '../../lib/mapa3d';
+import Icono from '../Icono.astro';
+
+interface Props {
+  idioma: Idioma;
+  tema: string;
+  mapa: PlanoDesfile;
+  geojson: ColeccionMapa3D;
+  paradas: (PlanoDesfile['paradas'][number] & { titulo: string })[];
+  imagenBucle?: string;
+  colores?: ColoresSector;
+  enlace: string;
+  etiquetaEnlace: string;
+  guia: {
+    mapa: string;
+    ruta: string;
+    inicio: string;
+    fin: string;
+    sectores: string[];
+    notaMapa: string;
+  };
+}
+
+const { idioma, tema, mapa, geojson, paradas, imagenBucle, colores, enlace, etiquetaEnlace, guia } = Astro.props;
+const textosMapa = t(idioma).mapa;
+const tituloMapa = 'titulo-mapa-' + tema;
+const notaMapa = 'nota-mapa-' + tema;
+const parte = (nombre: string) => ({ [`data-${tema}-${nombre}`]: '' });
+---
+
+<figure id="mapa-jornada" class="recorrido" data-tema-mapa={tema} {...{ [`data-recorrido-${tema}`]: '' }} data-ruta={mapa.ruta} data-bucle={imagenBucle} data-color-activo={colores?.activo} data-color-tenue={colores?.tenue} data-geojson={JSON.stringify(geojson)} aria-labelledby={tituloMapa} aria-describedby={notaMapa}>
+  <div class="recorrido__cabecera">
+    <h2 id={tituloMapa}>{guia.mapa}</h2>
+    <a href={enlace}><Icono nombre="pin" />{etiquetaEnlace}</a>
+  </div>
+  <div class="visor" {...parte('visor')} data-modo="carga">
+    <div class="visor__carga" {...parte('carga')} role="status">
+      <span aria-hidden="true"></span>
+      {textosMapa.cargando3d}
+    </div>
+    <div class="visor__plano" {...parte('plano')}>
+      <div class="plano" style={{ '--proporcion-plano': mapa.marco.ancho / mapa.marco.alto }}>
+        <svg viewBox={mapa.vista} aria-hidden="true">
+          <path class="plano__rios" d={mapa.rios} />
+          <path class="plano__calles" d={mapa.calles} />
+          <path class="plano__avenidas" d={mapa.avenidas} />
+          {mapa.tramos.map((tramo) => <polyline class="plano__borde" points={tramo} />)}
+          {mapa.tramos.map((tramo, orden) => <polyline class="plano__tramo" data-sector={orden + 1} data-aproximado={mapa.sectoresAproximados.includes(orden + 1) || undefined} points={tramo} />)}
+        </svg>
+        {mapa.extremos.map(({ izquierda, arriba, conParada }, orden) => (
+          <div class="plano__extremo" data-con-parada={conParada || undefined} style={{ left: izquierda, top: arriba }} aria-hidden="true">
+            <span>{orden === 0 ? guia.inicio : guia.fin}</span>
+          </div>
+        ))}
+        <ol class="plano__puntos" role="list">
+          {paradas.map(({ id, titulo, sector, color, izquierda, arriba }) => (
+            <li style={{ '--pin': color, left: izquierda, top: arriba }}>
+              <a href={'#' + id} aria-label={titulo} data-abrir-parada>{sector}</a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+    <div class="visor__mapa" {...parte('3d')} inert hidden></div>
+  </div>
+  <noscript>
+    <style is:inline>
+      [data-tema-mapa] .visor__plano { display: grid !important; }
+      [data-tema-mapa] .visor__carga { display: none !important; }
+    </style>
+  </noscript>
+  <p class="recorrido__estado" role="status" {...parte('estado')}></p>
+  <figcaption>
+    <ol class="sectores" aria-label={guia.ruta} role="list">
+      {guia.sectores.map((nombre, orden) => (
+        <li><a href={'#' + paradas[orden].id} data-abrir-parada><span aria-hidden="true">{orden + 1}</span>{nombre}</a></li>
+      ))}
+    </ol>
+    <div class="recorrido__notas">
+      {mapa.sectoresAproximados.length > 0 && <span class="recorrido__discontinuo">{idioma === 'es' ? 'Tramo aproximado' : 'Approximate segment'}</span>}
+      <p id={notaMapa}>{guia.notaMapa}</p>
+      <div class="recorrido__creditos">
+        <a href="https://www.openstreetmap.org/copyright">{textosMapa.creditoOsm}</a>
+        <span {...parte('creditos-3d')} hidden>
+          <a href="https://openfreemap.org">OpenFreeMap</a>
+          <a href="https://www.openmaptiles.org/">© OpenMapTiles</a>
+          <a href="https://mapterhorn.com/attribution">© Mapterhorn</a>
+        </span>
+      </div>
+    </div>
+  </figcaption>
+</figure>
+
+<script>
+  import { iniciarFichaRecorrido } from '../../lib/ficha-recorrido';
+
+  const ficha = document.querySelector<HTMLElement>('[data-tema-mapa]');
+  if (ficha?.dataset.temaMapa) {
+    const { temaMapa, bucle, colorActivo, colorTenue } = ficha.dataset;
+    iniciarFichaRecorrido(temaMapa, {
+      bucle: { imagen: bucle, duracion: 24_000 },
+      destacarSectores: true,
+      inclinacion: 47,
+      coloresSector: colorActivo && colorTenue ? { activo: colorActivo, tenue: colorTenue } : undefined,
+    });
+  }
+</script>
+
+<style>
+  .recorrido {
+    container-type: inline-size;
+    min-width: 0;
+    scroll-margin-top: 5.25rem;
+  }
+
+  .recorrido__cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.65rem 1rem;
+    padding-block: 0 0.85rem;
+    border-bottom: 2px solid var(--acento);
+  }
+
+  h2 {
+    font-size: clamp(1.9rem, 4vw, 3.25rem);
+    line-height: 1;
+  }
+
+  .recorrido__cabecera a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.92rem;
+    font-weight: 770;
+    color: var(--acento);
+  }
+
+  .recorrido__cabecera a :global(svg) { flex: none; width: 1.05rem; }
+
+  .visor {
+    position: relative;
+    overflow: hidden;
+    height: clamp(18rem, 37vw, 28rem);
+    background: var(--fondo-mapa, #0a1a36);
+  }
+
+  .visor__carga,
+  .visor__plano { display: none; }
+
+  .visor[data-modo='carga'] .visor__carga {
+    display: grid;
+    height: 100%;
+    place-content: center;
+    justify-items: center;
+    gap: 0.65rem;
+    color: #f1eade;
+    font-weight: 690;
+  }
+
+  .visor__carga span {
+    width: 1.35rem;
+    aspect-ratio: 1;
+    border: 2px solid #69758c;
+    border-top-color: #ffdd73;
+    border-radius: 50%;
+  }
+
+  .visor__mapa {
+    width: 100%;
+    height: 100%;
+    container-type: inline-size;
+  }
+
+  .visor__mapa[data-cargando] {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+  }
+
+  .visor[data-modo='plano'] .visor__plano {
+    display: grid;
+    height: 100%;
+    place-items: center;
+    background: #f0e7d4;
+  }
+
+  .plano {
+    position: relative;
+    width: min(100%, 58rem, calc(var(--proporcion-plano) * clamp(18rem, 37vw, 28rem)));
+    aspect-ratio: var(--proporcion-plano);
+  }
+
+  .plano svg,
+  .plano__puntos {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .plano path,
+  .plano polyline {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .plano__rios { stroke: #8cb1b0; stroke-width: 1.3; }
+  .plano__calles { stroke: #d4c8ae; stroke-width: 1; }
+  .plano__avenidas { stroke: #bcae91; stroke-width: 1.8; }
+  .plano__borde { stroke: #fffaf0; stroke-width: 7; }
+  .plano__tramo { stroke: var(--trazo-plano, #714322); stroke-width: 4; }
+  .plano__tramo[data-aproximado] { stroke-dasharray: 5 5; }
+
+  [data-sector-activo] .plano__tramo { stroke: var(--trazo-tenue, #ae9a82); }
+
+  .plano__tramo[data-activo] {
+    stroke: var(--trazo-activo, #80305b);
+    stroke-width: 5;
+  }
+
+  .plano__extremo {
+    position: absolute;
+    width: 0.5rem;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border: 1.5px solid #fffaf0;
+    border-radius: 50%;
+    background: #714322;
+    pointer-events: none;
+  }
+
+  .plano__extremo[data-con-parada] { border-color: transparent; background: transparent; }
+
+  .plano__extremo span {
+    position: absolute;
+    top: calc(100% + 0.3rem);
+    left: 50%;
+    translate: -50% 0;
+    padding: 0.12rem 0.25rem;
+    border-radius: 0.25rem;
+    background: #fffaf0;
+    color: #4b382d;
+    font-size: 0.68rem;
+    font-weight: 760;
+    white-space: nowrap;
+  }
+
+  .plano__extremo[data-con-parada] span { top: calc(100% + 0.9rem); }
+
+  .plano__puntos { list-style: none; pointer-events: none; }
+  .plano__puntos li { position: absolute; translate: -50% -50%; }
+
+  .plano__puntos a {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 2px solid var(--tinta);
+    border-radius: 50%;
+    background: var(--pin);
+    color: var(--tinta);
+    font-weight: 800;
+    pointer-events: auto;
+    text-decoration: none;
+  }
+
+  .plano__puntos a[aria-current='location'] {
+    outline: 2px solid var(--tinta);
+    outline-offset: 2px;
+  }
+
+  .visor__mapa :global(.marca3d__etiqueta) { font-size: 0.72rem; }
+
+  @container (max-width: 540px) {
+    .visor__mapa :global(.marca3d__etiqueta) { display: none; }
+    .visor__mapa :global(.marca3d--enlace[aria-current='location'] .marca3d__etiqueta) {
+      display: block;
+      inset: auto auto calc(100% + 6px) 50%;
+      translate: -50% 0;
+      width: max-content;
+      max-width: 6rem;
+      white-space: normal;
+      text-align: center;
+    }
+
+    [data-tema-mapa='patrullas'] .visor__mapa :global(.lugar3d--extremo[data-extremo='fin'] span) {
+      top: auto;
+      bottom: calc(100% + 6px);
+    }
+
+    [data-tema-mapa='entierro'] .visor__mapa :global(.marca3d--enlace) { width: 25px; height: 25px; }
+
+    [data-tema-mapa='entierro'] .visor__mapa :global(.lugar3d--extremo span) {
+      top: auto;
+      bottom: calc(100% + 13px);
+    }
+
+    :is([data-tema-mapa='entrada'], [data-tema-mapa='entierro']) .visor__mapa :global([data-extremo='inicio'] span) { left: -1rem; translate: 0; }
+    :is([data-tema-mapa='entrada'], [data-tema-mapa='entierro']) .visor__mapa :global([data-extremo='fin'] span) { left: auto; right: -0.65rem; translate: 0; }
+  }
+
+  @container (max-width: 310px) {
+    .visor__mapa :global(.marca3d--enlace) { width: 27px; height: 27px; }
+  }
+
+  [data-tema-mapa='patrullas'] .visor__mapa :global(.marca3d--enlace) { z-index: 2; }
+
+  figcaption {
+    display: grid;
+    gap: 0.75rem 1.8rem;
+    padding-block: 0.95rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--acento) 35%, transparent);
+  }
+
+  .recorrido__estado:not(:empty) {
+    padding: 0.55rem 0.7rem;
+    background: #f8ebcd;
+    color: #4b382d;
+    font-size: 0.9rem;
+  }
+
+  .recorrido__notas { color: var(--texto-secundario, #55494c); }
+  .recorrido__notas p { font-size: 0.9rem; }
+
+  .sectores,
+  .recorrido__creditos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.1rem;
+  }
+
+  .sectores {
+    list-style: none;
+    font-size: 0.88rem;
+    font-weight: 760;
+  }
+
+  .sectores a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    text-decoration: none;
+  }
+
+  .sectores a:hover, .sectores a[aria-current='location'] { text-decoration: underline; }
+
+  .sectores span {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--acento) 17%, #fff7ea);
+    font-size: 0.75rem;
+  }
+
+  .recorrido__creditos {
+    margin-top: 0.5rem;
+    font-size: 0.76rem;
+  }
+
+  .recorrido__creditos span:not([hidden]) { display: contents; }
+
+
+  .recorrido__discontinuo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.2rem;
+    color: var(--texto-secundario, #55494c);
+    font-size: 0.82rem;
+    font-weight: 730;
+  }
+
+  .recorrido__discontinuo::before {
+    width: 1.45rem;
+    border-top: 2px dashed var(--trazo-plano, #714322);
+    content: '';
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .visor__carga span { animation: cargar-mapa 900ms linear infinite; }
+    @keyframes cargar-mapa { to { rotate: 1turn; } }
+  }
+
+  @container (min-width: 760px) {
+    figcaption { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+    .sectores { align-content: start; }
+  }
+
+  @media (max-width: 490px) {
+    .visor { height: 19rem; }
+    .visor[data-modo='plano'] { height: auto; }
+    .recorrido__cabecera { align-items: baseline; }
+    .recorrido__cabecera a :global(svg) { display: none; }
+    .recorrido__cabecera h2 { font-size: clamp(1.65rem, 5.6vw, 2rem); }
+    .recorrido__cabecera a { max-width: 13ch; font-size: 0.86rem; }
+    :is([data-tema-mapa='entrada'], [data-tema-mapa='entierro']) .plano__extremo:first-of-type span { translate: -0.3rem 0; }
+    :is([data-tema-mapa='entrada'], [data-tema-mapa='entierro']) .plano__extremo:last-of-type span { translate: calc(-100% + 0.5rem) 0; }
+  }
+</style>

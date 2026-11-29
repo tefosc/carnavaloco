@@ -1,0 +1,25 @@
+---
+import type { Idioma } from '../../i18n';
+
+interface Props {
+  idioma: Idioma;
+  etiquetaMapa: string;
+}
+
+const { idioma, etiquetaMapa } = Astro.props;
+---
+
+<div class="atajos">
+  <a href="#mapa-jornada">
+    {etiquetaMapa}
+    <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 2v13m-5-5 5 5 5-5" /></svg>
+  </a>
+  <a href="#historia-jornada">{idioma === 'es' ? 'Cómo se vivió' : 'How it unfolded'}</a>
+</div>
+
+<style>
+  .atajos { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 1.35rem; margin-top: 1rem; }
+  a { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.65rem; color: var(--enlace-portada, var(--acento)); font-weight: 790; text-underline-offset: 0.2em; }
+  a:first-child { text-decoration-thickness: 0.13em; }
+  svg { width: 1rem; flex: none; }
+</style>

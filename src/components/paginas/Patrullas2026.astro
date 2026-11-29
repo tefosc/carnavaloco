@@ -1,0 +1,32 @@
+---
+import FichaDesfile2026 from './FichaDesfile2026.astro';
+import IlustracionPatrullas from '../IlustracionPatrullas.astro';
+import { patrullas2026 } from '../../data/patrullas2026';
+import { mapaPatrullas } from '../../lib/mapa-patrullas';
+import type { Idioma } from '../../i18n';
+import patrulla from '../../assets/patrulla-mapa.svg?url';
+
+interface Props {
+  idioma: Idioma;
+}
+
+const { idioma } = Astro.props;
+const guia = patrullas2026[idioma];
+const paradas = mapaPatrullas.paradas.map((parada) => ({ ...parada, ...guia.paradas[parada.id] }));
+---
+
+<FichaDesfile2026
+  {idioma}
+  tema="patrullas"
+  titulo={patrullas2026.titulo}
+  fecha={patrullas2026.fecha}
+  mapa={mapaPatrullas}
+  geojson={mapaPatrullas.coleccion3d(guia.paradas, guia)}
+  {paradas}
+  destacado="plaza-de-armas"
+  imagenBucle={patrulla}
+  {guia}
+>
+  <IlustracionPatrullas slot="portada" id="patrullas-portada" />
+  <IlustracionPatrullas slot="ilustracion" id="patrullas-ilustracion" fondo />
+</FichaDesfile2026>

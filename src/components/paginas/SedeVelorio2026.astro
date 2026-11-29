@@ -1,0 +1,52 @@
+---
+import { jornadas2026 } from '../../data/jornadas2026';
+import { rutaDe, type Idioma } from '../../i18n';
+import Icono from '../Icono.astro';
+
+interface Props {
+  idioma: Idioma;
+}
+
+const { idioma } = Astro.props;
+const [sede] = jornadas2026.velorio.lugares;
+const es = idioma === 'es';
+---
+
+<section id="lugares-jornada" class="sede" aria-labelledby="titulo-sede">
+  <div id={sede.id} data-parada data-sector="1" tabindex="-1">
+    <h2 id="titulo-sede">{sede.nombre[idioma]}</h2>
+    <p class="direccion"><Icono nombre="pin" />{sede.calles[idioma]}</p>
+    <p>{sede.descripcion[idioma]}</p>
+  </div>
+
+  <h3>{es ? 'La noche del martes 17' : 'Tuesday night, February 17'}</h3>
+  <dl class="programa">
+    <div>
+      <dt><time datetime="2026-02-17T19:00:00-05:00">{es ? '7 p. m.' : '7 p.m.'}</time></dt>
+      <dd><strong>{es ? 'Velorio del Ño Carnavalón' : 'Wake of Ño Carnavalón'}</strong>
+        {es ? 'Hora anunciada para la despedida del Rey Momo.' : 'Scheduled start of the farewell to King Momo.'}</dd>
+    </div>
+    <div>
+      <dt><time datetime="2026-02-17T21:00:00-05:00">{es ? '9 p. m.' : '9 p.m.'}</time></dt>
+      <dd><strong>{es ? 'Concurso de viudas' : 'Widows’ contest'}</strong>
+        {es ? 'Los barrios despidieron al Ño con actuaciones junto al féretro.' : 'Neighborhood performers bid Ño farewell beside his coffin.'}</dd>
+    </div>
+  </dl>
+  <a href={rutaDe('fuentes', idioma) + '#velorio-2026'}>{es ? 'Fuentes de esta jornada' : 'Sources for this event'}</a>
+</section>
+
+<style>
+  .sede, [data-parada] { scroll-margin-top: 5.25rem; }
+  .sede { align-self: center; color: #192b35; }
+  h2 { font-size: clamp(2.4rem, 5vw, 4.2rem); line-height: 1; text-wrap: balance; }
+  .direccion { display: flex; align-items: baseline; gap: 0.4rem; margin-block: 0.7rem 1rem; color: var(--acento); font-weight: 750; }
+  .direccion :global(svg) { align-self: flex-start; flex: none; width: 1.1rem; margin-top: 0.2rem; }
+  p, dd { max-width: 45ch; }
+  h3 { margin-block: clamp(1.5rem, 3vw, 2.5rem) 0.6rem; font-size: clamp(1.55rem, 2.8vw, 2.1rem); }
+  .programa { border-bottom: 1px solid #a9c1bc; }
+  .programa div { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0.75rem; align-items: baseline; padding-block: 0.85rem; border-top: 1px solid #a9c1bc; }
+  dt { color: var(--acento); font: 800 1.7rem/1 var(--display); white-space: nowrap; }
+  dd { margin: 0; font-size: 0.95rem; }
+  dd strong { display: block; font-size: 1.05rem; }
+  .sede > a { display: inline-block; margin-top: 1rem; font-size: 0.9rem; font-weight: 730; }
+</style>

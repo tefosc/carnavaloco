@@ -5,6 +5,8 @@ import { fuentesBarrios } from '../../data/barrios';
 import { bando2026, fuentesBando2026 } from '../../data/bando2026';
 import { fuentes as fuentesHistoria } from '../../data/carnaval';
 import { corso2026, fuentesCorso2026 } from '../../data/corso2026';
+import { patrullas2026, fuentesPatrullas2026 } from '../../data/patrullas2026';
+import { claveJornada, diasConFicha, jornadas2026 } from '../../data/jornadas2026';
 import { previasDe } from '../../data/carnaval2027';
 import { creditoFotos, fotos } from '../../data/fotos';
 import { fuentesGuia } from '../../data/guia';
@@ -73,7 +75,14 @@ const secciones = [
     })),
   },
   { id: 'bando-2026', titulo: bando2026[idioma].fuentes, descripcion: bando2026[idioma].notaMapa, fuentes: enEspanol(fuentesBando2026) },
+  { id: 'patrullas-2026', titulo: patrullas2026[idioma].fuentes, descripcion: patrullas2026[idioma].notaMapa, fuentes: enEspanol(fuentesPatrullas2026) },
   { id: 'corso-2026', titulo: corso2026[idioma].fuentes, descripcion: corso2026[idioma].notaMapa, fuentes: enEspanol(fuentesCorso2026) },
+  ...diasConFicha.map((dia) => ({
+    id: claveJornada(dia),
+    titulo: `${jornadas2026[dia].titulo[idioma]} 2026`,
+    descripcion: jornadas2026[dia].notaMapa[idioma],
+    fuentes: enEspanol(jornadas2026[dia].fuentes),
+  })),
   {
     id: 'guia',
     ...p.secciones.guia,

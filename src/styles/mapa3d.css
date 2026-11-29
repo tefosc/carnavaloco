@@ -53,6 +53,9 @@
   background: #0a1a36;
 }
 
+.lugar3d--con-parada { border-color: transparent; background: transparent; }
+.lugar3d--con-parada span { top: calc(100% + 16px); }
+
 .marca3d--tenue {
   filter: opacity(0.3);
 }

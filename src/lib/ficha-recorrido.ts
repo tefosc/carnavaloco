@@ -1,19 +1,14 @@
 import { idiomaEnNavegador, t } from '../i18n';
-import type { BucleMapa3D, ColeccionMapa3D, Mapa3D } from './mapa3d';
+import type { BucleMapa3D, ColeccionMapa3D, ColoresSector, Mapa3D } from './mapa3d';
 
 interface OpcionesFicha {
   bucle?: BucleMapa3D;
   destacarSectores?: boolean;
   inclinacion?: number;
+  coloresSector?: ColoresSector;
 }
 
-function abrirParada(hash: string) {
-  const parada = document.getElementById(hash.slice(1));
-  const detalle = parada?.querySelector<HTMLDetailsElement>(':scope > [data-detalle-parada]');
-  if (detalle) detalle.open = true;
-}
-
-export function iniciarFichaRecorrido(nombre: string, { bucle, destacarSectores, inclinacion = 49 }: OpcionesFicha = {}) {
+export function iniciarFichaRecorrido(nombre: string, { bucle, destacarSectores, inclinacion = 49, coloresSector }: OpcionesFicha = {}) {
   const recorrido = document.querySelector<HTMLElement>(`[data-recorrido-${nombre}]`);
   if (!recorrido) return;
 
@@ -35,19 +30,19 @@ export function iniciarFichaRecorrido(nombre: string, { bucle, destacarSectores,
   let fallo = false;
 
   function destacarParada() {
-    const abierta = document.querySelector<HTMLElement>('[data-detalle-parada][open]')?.parentElement;
+    const paradaActual = document.querySelector<HTMLElement>('[data-parada]:target');
     recorrido.querySelectorAll<HTMLAnchorElement>(selectorMarcadores).forEach((marca) => {
-      if (abierta && marca.hash === '#' + abierta.id) marca.setAttribute('aria-current', 'location');
+      if (paradaActual && marca.hash === '#' + paradaActual.id) marca.setAttribute('aria-current', 'location');
       else marca.removeAttribute('aria-current');
     });
     if (destacarSectores) {
-      const sector = abierta?.dataset.sector;
+      const sector = paradaActual?.dataset.sector;
       if (sector) plano.dataset.sectorActivo = sector;
       else delete plano.dataset.sectorActivo;
       plano.querySelectorAll<SVGElement>('[data-sector]').forEach((tramo) => {
         tramo.toggleAttribute('data-activo', tramo.dataset.sector === sector);
       });
-      mapa?.destacarSector(sector ? Number(sector) : null);
+      mapa?.destacarSector(sector ? Number(sector) : null, coloresSector);
     }
   }
 
@@ -114,17 +109,10 @@ export function iniciarFichaRecorrido(nombre: string, { bucle, destacarSectores,
     void cargarMapa();
   }
 
-  abrirParada(window.location.hash);
   if (window.location.hash && window.scrollY === 0) {
     document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
   }
-  window.addEventListener('hashchange', () => abrirParada(window.location.hash));
-  document.querySelectorAll('[data-detalle-parada]').forEach((detalle) => detalle.addEventListener('toggle', destacarParada));
-  recorrido.addEventListener('click', (evento) => {
-    if (!(evento.target instanceof Element)) return;
-    const enlace = evento.target.closest<HTMLAnchorElement>(selectorMarcadores);
-    if (enlace) abrirParada(enlace.hash);
-  });
+  window.addEventListener('hashchange', destacarParada);
   destacarParada();
 
   if ('IntersectionObserver' in window) {

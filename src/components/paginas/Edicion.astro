@@ -8,6 +8,8 @@ import { diaDeCarnaval } from '../../lib/fechas';
 import { fotos } from '../../data/fotos';
 import { bando2026 } from '../../data/bando2026';
 import { corso2026 } from '../../data/corso2026';
+import { patrullas2026 } from '../../data/patrullas2026';
+import { claveJornada, jornadas2026 } from '../../data/jornadas2026';
 
 interface Props {
   edicion: CollectionEntry<'ediciones'>['data'];
@@ -121,8 +123,16 @@ const fotosDelAnio = edicion.anio === 2017
             </div>
           )
         }
-        {edicion.anio === 2026 && <p><a href={rutaDe('bando-2026', idioma)}>{bando2026[idioma].enlace}</a></p>}
-        {edicion.anio === 2026 && <p><a href={rutaDe('corso-2026', idioma)}>{corso2026[idioma].enlace}</a></p>}
+        {edicion.anio === 2026 && (
+          <>
+            <p><a href={rutaDe('bando-2026', idioma)}>{bando2026[idioma].enlace}</a></p>
+            <p><a href={rutaDe(claveJornada('entrada'), idioma)}>{jornadas2026.entrada.enlace[idioma]}</a></p>
+            <p><a href={rutaDe('patrullas-2026', idioma)}>{patrullas2026[idioma].enlace}</a></p>
+            <p><a href={rutaDe('corso-2026', idioma)}>{corso2026[idioma].enlace}</a></p>
+            <p><a href={rutaDe(claveJornada('velorio'), idioma)}>{jornadas2026.velorio.enlace[idioma]}</a></p>
+            <p><a href={rutaDe(claveJornada('entierro'), idioma)}>{jornadas2026.entierro.enlace[idioma]}</a></p>
+          </>
+        )}
         <p><a href={`${rutaDe('fuentes', idioma)}#edicion-${edicion.anio}`}>{p.fuentesDe(edicion.anio)}</a></p>
       </aside>
     </div>

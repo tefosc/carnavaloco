@@ -1,0 +1,110 @@
+---
+import { bando2026 } from '../../data/bando2026';
+import { corso2026 } from '../../data/corso2026';
+import { jornadas2026 } from '../../data/jornadas2026';
+import { patrullas2026 } from '../../data/patrullas2026';
+import { LOCALE_INTL, rutaDe, type Idioma } from '../../i18n';
+
+const eventos = [
+  { id: 'bando', es: 'Gran Bando', en: 'Gran Bando', fecha: bando2026.fecha },
+  { id: 'entrada', ...jornadas2026.entrada.titulo, fecha: jornadas2026.entrada.fecha },
+  { id: 'patrullas', es: 'Patrullas y Comparsas', en: 'Patrullas and Comparsas', fecha: patrullas2026.fecha },
+  { id: 'corso', es: 'Gran Corso', en: 'Gran Corso', fecha: corso2026.fecha },
+  { id: 'velorio', ...jornadas2026.velorio.titulo, fecha: jornadas2026.velorio.fecha },
+  { id: 'entierro', ...jornadas2026.entierro.titulo, fecha: jornadas2026.entierro.fecha },
+] as const;
+
+interface Props {
+  idioma: Idioma;
+  actual: typeof eventos[number]['id'];
+}
+
+const { idioma, actual } = Astro.props;
+const indice = eventos.findIndex(({ id }) => id === actual);
+const enlaces = [
+  { evento: eventos[indice - 1], direccion: 'prev', etiqueta: idioma === 'es' ? 'Evento anterior' : 'Previous event' },
+  { evento: eventos[indice + 1], direccion: 'next', etiqueta: idioma === 'es' ? 'Siguiente evento' : 'Next event' },
+] as const;
+const dia = new Intl.DateTimeFormat(LOCALE_INTL[idioma], { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' });
+---
+
+<nav class="envoltura jornadas" aria-label={idioma === 'es' ? 'Jornadas del Carnaval 2026' : 'Carnival 2026 events'}>
+  {enlaces.map(({ evento, direccion, etiqueta }) => evento && (
+    <a class={direccion} href={rutaDe(`${evento.id}-2026`, idioma)} rel={direccion}>
+      <span class="flecha" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6" /></svg>
+      </span>
+      <span class="evento">
+        <span class="direccion">{etiqueta}</span>
+        <strong>{evento[idioma]}</strong>
+        <time datetime={evento.fecha}>{dia.format(new Date(evento.fecha + 'T12:00:00Z'))}</time>
+      </span>
+    </a>
+  ))}
+</nav>
+
+<style>
+  .jornadas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(0.6rem, 2vw, 1.4rem);
+    padding-block: clamp(1.8rem, 4vw, 3.25rem) clamp(2.6rem, 5vw, 4.2rem);
+  }
+
+  a {
+    --tono: var(--acento, #584268);
+    display: flex;
+    align-items: center;
+    gap: clamp(0.45rem, 1.8vw, 0.85rem);
+    padding: clamp(0.7rem, 2vw, 1.15rem);
+    border-block: 1px solid color-mix(in srgb, var(--tono) 35%, transparent);
+    color: var(--tono);
+    text-decoration: none;
+  }
+
+  .next {
+    grid-column: 2;
+    justify-content: space-between;
+    background: var(--tono);
+    color: #fffaf1;
+    border-block-color: var(--tono);
+  }
+
+  .next .flecha { order: 1; background: #fffaf1; color: var(--tono); }
+  .prev .flecha svg { rotate: 180deg; }
+
+  .flecha {
+    display: grid;
+    flex: none;
+    width: clamp(1.6rem, 4.5vw, 2.55rem);
+    aspect-ratio: 1;
+    place-items: center;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--tono) 13%, #fffaf1);
+    color: var(--tono);
+  }
+
+  .flecha svg { width: 62%; }
+  .evento { display: grid; gap: 0.2rem; min-width: 0; }
+  .direccion { font-size: 0.78rem; font-weight: 740; }
+  strong { font-family: var(--display); font-size: clamp(1.13rem, 3vw, 1.85rem); line-height: 1.06; text-wrap: balance; }
+  time { font-size: 0.78rem; font-weight: 550; }
+  time::first-letter { text-transform: uppercase; }
+
+  @media (max-width: 380px) {
+    a { align-items: start; }
+    .flecha { margin-top: 0.12rem; }
+    .jornadas { grid-template-columns: 1fr; gap: 0.55rem; }
+    .next { grid-column: 1; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    a { transition: translate 170ms cubic-bezier(0.23, 1, 0.32, 1), background-color 170ms ease-out; }
+    a:active { translate: 0 1px; }
+  }
+
+  @media (hover: hover) {
+    .prev:hover { background: color-mix(in srgb, var(--tono) 8%, #fffaf1); }
+    .next:hover { background: color-mix(in srgb, var(--tono) 86%, #201524); }
+  }
+</style>

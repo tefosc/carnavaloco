@@ -5,6 +5,10 @@
 import type { DatosOg } from '../lib/og';
 import { mapaBando } from '../lib/mapa-bando';
 import { mapaCorso } from '../lib/mapa-corso';
+import type { PlanoDesfile } from '../lib/mapa-desfile';
+import { mapaPatrullas } from '../lib/mapa-patrullas';
+import { claveJornada, diasConFicha, jornadas2026 } from './jornadas2026';
+import type { Idioma } from '../i18n';
 
 const paradas = mapaBando.paradas.map(({ x, y, hex }) =>
   `<circle cx="${x}" cy="${y}" r="4.6" fill="${hex}" stroke="#13185a" stroke-width="1.3"/>`,
@@ -19,15 +23,30 @@ const imagenBando = `<svg xmlns="http://www.w3.org/2000/svg" width="417" height=
   ${paradas}
 </svg>`;
 
-const imagenCorso = `<svg xmlns="http://www.w3.org/2000/svg" width="465" height="218" viewBox="${mapaCorso.vista}">
-  <rect x="${mapaCorso.marco.izquierda}" y="${mapaCorso.marco.arriba}" width="${mapaCorso.marco.ancho}" height="${mapaCorso.marco.alto}" fill="#f1ead8"/>
-  <path d="${mapaCorso.calles}" fill="none" stroke="#cdc1a7" stroke-width=".65"/>
-  <path d="${mapaCorso.avenidas}" fill="none" stroke="#b5a489" stroke-width="1.1"/>
-  ${mapaCorso.tramos.map((tramo) => `<polyline points="${tramo}" fill="none" stroke="#714322" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
-  ${mapaCorso.paradas.map(({ x, y, color }) => `<circle cx="${x}" cy="${y}" r="4.5" fill="${color}" stroke="#13185a" stroke-width="1.3"/>`).join('')}
-</svg>`;
+function imagenDesfile(mapa: PlanoDesfile, color: string) {
+  const { izquierda, arriba, ancho, alto } = mapa.marco;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="465" height="${Math.round(465 * alto / ancho)}" viewBox="${mapa.vista}">
+    <rect x="${izquierda}" y="${arriba}" width="${ancho}" height="${alto}" fill="#f1ead8"/>
+    <path d="${mapa.calles}" fill="none" stroke="#cdc1a7" stroke-width=".65"/>
+    <path d="${mapa.avenidas}" fill="none" stroke="#b5a489" stroke-width="1.1"/>
+    ${mapa.tramos.map((tramo) => `<polyline points="${tramo}" fill="none" stroke="${color}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
+    ${mapa.paradas.map(({ x, y, color }) => `<circle cx="${x}" cy="${y}" r="4.5" fill="${color}" stroke="#13185a" stroke-width="1.3"/>`).join('')}
+  </svg>`;
+}
+
+const imagenCorso = imagenDesfile(mapaCorso, '#714322');
+const imagenPatrullas = imagenDesfile(mapaPatrullas, '#276249');
+const ogJornadas = Object.fromEntries(diasConFicha.flatMap((dia) => {
+  const jornada = jornadas2026[dia];
+  const idiomas: Idioma[] = ['es', 'en'];
+  return idiomas.map((idioma) => [
+    `${idioma === 'en' ? 'en-' : ''}${claveJornada(dia)}`,
+    { titulo: jornada.titulo[idioma], bajada: jornada.descripcion[idioma], fondo: 'tinta' } satisfies DatosOg,
+  ] as const);
+}));
 
 export const ogPaginas: Record<string, DatosOg> = {
+  ...ogJornadas,
   inicio: {
     titulo: 'Carnaval',
     bajada: 'Cinco días de agua, pintura y coplas. Aquí nadie se salva.',
@@ -51,6 +70,12 @@ export const ogPaginas: Record<string, DatosOg> = {
     bajada: 'Los cinco sectores y dónde ver el desfile',
     fondo: 'tinta',
     ilustracion: { svg: imagenCorso, credito: 'Recorrido orientativo · © OpenStreetMap' },
+  },
+  'patrullas-2026': {
+    titulo: 'Patrullas y Comparsas 2026',
+    bajada: 'Del estadio a la Plaza de Armas y Del Comercio',
+    fondo: 'tinta',
+    ilustracion: { svg: imagenPatrullas, credito: 'Recorrido orientativo · © OpenStreetMap' },
   },
   'la-fiesta': {
     titulo: 'La fiesta',
@@ -120,6 +145,12 @@ export const ogPaginas: Record<string, DatosOg> = {
     bajada: 'The five sections and where to watch the parade',
     fondo: 'tinta',
     ilustracion: { svg: imagenCorso, credito: 'Approximate route · © OpenStreetMap' },
+  },
+  'en-patrullas-2026': {
+    titulo: 'Patrullas y Comparsas 2026',
+    bajada: 'From the stadium to Plaza de Armas and Del Comercio',
+    fondo: 'tinta',
+    ilustracion: { svg: imagenPatrullas, credito: 'Approximate route · © OpenStreetMap' },
   },
   'en-la-fiesta': {
     titulo: 'The Festival',

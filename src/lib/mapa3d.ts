@@ -46,7 +46,8 @@ interface Propiedades {
   nombre?: string;
   enlace?: string;
   etiqueta?: string;
-  extremo?: boolean;
+  extremo?: 'inicio' | 'fin';
+  conParada?: boolean;
   lado?: 'izquierda' | 'derecha';
 }
 type Rasgo = GeoJSON.Feature<GeoJSON.Geometry, Propiedades>;
@@ -203,13 +204,18 @@ export interface Mapa3D {
   /** Vuelve a mostrar todas las rutas. */
   vistaGeneral: () => void;
   repetir: (dia: string) => () => void;
-  destacarSector: (sector: number | null) => void;
+  destacarSector: (sector: number | null, colores?: ColoresSector) => void;
   cerrar: () => void;
 }
 
 export interface BucleMapa3D {
-  imagen: string;
+  imagen?: string;
   duracion: number;
+}
+
+export interface ColoresSector {
+  activo: string;
+  tenue: string;
 }
 
 interface OpcionesMapa3D {
@@ -384,6 +390,8 @@ export async function abrirMapa3D(
       sellos.push({ dia: f.properties.dia ?? '', el });
     } else if (extremo) {
       el.className = 'lugar3d lugar3d--extremo';
+      el.dataset.extremo = extremo;
+      el.classList.toggle('lugar3d--con-parada', Boolean(f.properties.conParada));
       const rotulo = document.createElement('span');
       rotulo.textContent = f.properties.nombre ?? '';
       el.append(rotulo);
@@ -410,7 +418,7 @@ export async function abrirMapa3D(
   marcas.unshift(marcaSalida);
   const elCabeza = document.createElement('div');
   elCabeza.className = 'cabeza3d';
-  if (bucle) {
+  if (bucle?.imagen) {
     const imagen = document.createElement('img');
     imagen.src = bucle.imagen;
     imagen.alt = '';
@@ -552,10 +560,12 @@ export async function abrirMapa3D(
       detenerBucle = parar;
       return parar;
     },
-    destacarSector(sector) {
-      mapa.setPaintProperty('rutas', 'line-color', sector === null
-        ? ['get', 'color']
-        : ['case', ['==', ['get', 'sector'], sector], '#fff4b4', '#a3823d']);
+    destacarSector(sector, { activo, tenue } = { activo: '#fff4b4', tenue: '#a3823d' }) {
+      for (const capa of ['rutas', 'rutas-aprox']) {
+        mapa.setPaintProperty(capa, 'line-color', sector === null
+          ? ['get', 'color']
+          : ['case', ['==', ['get', 'sector'], sector], activo, tenue]);
+      }
     },
     cerrar() {
       detenerBucle?.();

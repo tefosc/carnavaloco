@@ -1,0 +1,45 @@
+---
+import type { Jornada2026 } from '../data/jornadas2026';
+
+interface Props {
+  dia: Jornada2026;
+}
+
+const { dia } = Astro.props;
+---
+
+{dia === 'entrada' && (
+  <svg viewBox="0 0 230 185" aria-hidden="true" focusable="false">
+    <g fill="currentColor" transform="translate(22 16) rotate(-16 60 60)">
+      <path d="M48 117c-18-2-30-19-27-37 3-14 15-24 31-25 21-3 40 8 42 28 2 20-15 38-34 37z" opacity=".75" />
+      <path d="M32 69 20 39M47 59 41 19M63 58 66 17M77 63 88 28M28 93 8 75" stroke="currentColor" stroke-width="12" stroke-linecap="round" opacity=".75" />
+      <circle cx="11" cy="28" r="4" opacity=".65" />
+      <circle cx="105" cy="48" r="3.5" opacity=".65" />
+    </g>
+    <g fill="#d28b36" transform="translate(113 44) scale(.78) rotate(16 60 60)">
+      <path d="M47 117c-17-3-29-19-27-36 4-15 17-24 34-26 20-3 37 10 39 29 2 20-15 36-34 36z" opacity=".64" />
+      <path d="M32 69 20 39M47 59 41 19M63 58 66 17M77 63 88 28M28 93 8 75" stroke="#d28b36" stroke-width="12" stroke-linecap="round" opacity=".64" />
+      <circle cx="109" cy="67" r="5" opacity=".65" />
+      <circle cx="75" cy="132" r="4" opacity=".65" />
+    </g>
+  </svg>
+)}
+
+{dia === 'velorio' && (
+  <svg viewBox="0 0 230 190" aria-hidden="true" focusable="false">
+    <path d="M78 133L104 108L186 103L215 122L187 151L102 158Z" fill="currentColor" opacity=".5" />
+    <path d="M78 119L104 94L186 89L215 108L187 137L102 144ZM104 126L118 108L181 101M137 119L171 114M156 106L151 128" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M47 101H63V150H47ZM187 39H203V82H187Z" fill="currentColor" opacity=".72" />
+    <path d="M54 91C40 87 49 77 55 66C56 76 67 86 54 91ZM194 30C180 26 189 16 195 5C196 15 207 25 194 30Z" fill="#d59749" />
+    <path d="M27 164Q98 166 137 156Q178 146 217 155" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".55" />
+  </svg>
+)}
+
+{dia === 'entierro' && (
+  <svg viewBox="0 0 250 205" aria-hidden="true" focusable="false">
+    <path d="M32 52Q42 33 64 39L152 57Q172 62 160 81L122 154L42 137Q26 133 32 119L57 65Q40 68 32 61Z" fill="currentColor" opacity=".52" />
+    <path d="M68 71L138 86M62 88L130 103M55 105L99 115M122 154Q108 149 119 135L146 141Q151 149 146 144L122 154Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+    <path d="M164 175C143 157 142 141 151 125Q155 141 166 139C160 118 181 99 181 74C198 88 200 107 199 124Q213 119 215 108C231 129 233 154 221 169C206 188 181 188 164 175Z" fill="currentColor" />
+    <path d="M179 177C167 163 175 150 183 144Q185 153 191 153C190 142 200 134 202 124C214 138 213 160 205 171Q194 184 179 177Z" fill="#f1b960" />
+  </svg>
+)}

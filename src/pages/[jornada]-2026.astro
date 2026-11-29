@@ -1,0 +1,12 @@
+---
+import Jornada2026 from '../components/paginas/Jornada2026.astro';
+import { diasConFicha, type Jornada2026 as Dia } from '../data/jornadas2026';
+
+export function getStaticPaths() {
+  return diasConFicha.map((dia) => ({ params: { jornada: dia }, props: { dia } }));
+}
+
+const { dia } = Astro.props as { dia: Dia };
+---
+
+<Jornada2026 {dia} idioma="es" />

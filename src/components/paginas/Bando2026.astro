@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import NavegacionCarnaval2026 from './NavegacionCarnaval2026.astro';
 import Icono from '../Icono.astro';
 import Mascara from '../Mascara.astro';
 import ParadaBando from '../ParadaBando.astro';
@@ -104,43 +105,30 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
     </div>
   </header>
 
-  <div class="contenido">
-    <section class="envoltura itinerario" id="paradas" aria-labelledby="titulo-paradas">
-      <div class="itinerario__intro">
-        <h2 id="titulo-paradas">{guia.tituloParadas}</h2>
-        <p>{guia.detalleFecha}</p>
-      </div>
-      <ol class="paradas" role="list">
-        {paradas.map(({ id, nombre, color, numero, etapa, hora, resumen, historia }) => (
-          <li class="parada" id={id} data-color={color} tabindex="-1">
-            <details name="paradas-bando" data-detalle-parada>
-              <summary>
-                <span class="parada__ilustracion">
-                  <span class="parada__numero" aria-hidden="true">{numero}</span>
-                  <ParadaBando lugar={id} />
-                </span>
-                <span class="parada__texto">
-                  <span class="parada__etapa">
-                    {hora && <Icono nombre="reloj" />}
-                    {hora ?? etapa}
-                  </span>
-                  <span class="parada__nombre">{nombre}</span>
-                  <span class="parada__resumen">{resumen}</span>
-                </span>
-                <span class="parada__control" aria-hidden="true">
-                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-                    <path d="M4 8h8" />
-                    <path class="parada__mas" d="M8 4v8" />
-                  </svg>
-                </span>
-              </summary>
-              <p class="parada__detalle">{historia}</p>
-            </details>
-          </li>
-        ))}
-      </ol>
-    </section>
+  <section class="envoltura itinerario" id="paradas" aria-labelledby="titulo-paradas">
+    <div class="itinerario__intro">
+      <h2 id="titulo-paradas">{guia.tituloParadas}</h2>
+      <p>{guia.detalleFecha}</p>
+    </div>
+    <ol class="paradas" role="list">
+      {paradas.map(({ id, nombre, numero, etapa, hora, resumen, historia }) => (
+        <li class="parada" {id} data-parada tabindex="-1">
+          <div class="parada__ilustracion" aria-hidden="true">
+            <span class="parada__numero">{numero}</span>
+            <ParadaBando lugar={id} />
+          </div>
+          <div class="parada__texto">
+            <span class="parada__etapa">{hora && <Icono nombre="reloj" />}{hora ?? etapa}</span>
+            <h3 class="parada__nombre">{nombre}</h3>
+            <p class="parada__resumen">{resumen}</p>
+            <p class="parada__detalle">{historia}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
 
+  <div class="contenido">
     <section class="experiencia" aria-labelledby="titulo-experiencia">
       <div class="envoltura experiencia__interior">
         <div>
@@ -189,6 +177,7 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
       <a href={rutaDe('fuentes', idioma) + '#bando-2026'}>{guia.fuentes}</a>
     </div>
   </div>
+  <NavegacionCarnaval2026 {idioma} actual="bando" />
 </Base>
 
 <script>
@@ -567,6 +556,7 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
     padding-block: clamp(2.35rem, 5vw, 4.3rem);
   }
 
+  .itinerario h2,
   .contenido h2 {
     font-size: clamp(2.25rem, 5vw, 4rem);
     line-height: 0.98;
@@ -599,39 +589,25 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
   }
 
   .parada {
-    border-block-end: 1px solid #d4c9b3;
     min-width: 0;
-  }
-
-  .parada details[open] {
-    background: #f7f1e5;
-  }
-
-  .parada summary {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 0.7rem 0.45rem;
-    padding-block-end: 0.85rem;
-    list-style: none;
-    cursor: pointer;
+    gap: 0.75rem;
+    padding-block: 0.75rem 1rem;
+    border-block-start: 1px solid #d4c9b3;
   }
 
-  .parada summary::-webkit-details-marker {
-    display: none;
+  .parada:target h3 {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
   }
 
   .parada__ilustracion {
     position: relative;
     display: grid;
     place-items: center;
-    grid-column: 1 / -1;
     aspect-ratio: 2.35;
     color: var(--tinta);
     overflow: clip;
-    border: 1px solid #e0d7c6;
-    border-radius: 0.35rem;
-    background: #f5efe2;
   }
 
   .parada__ilustracion > :global(svg) {
@@ -640,17 +616,8 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
 
   .parada__numero {
     position: absolute;
-    inset: 0.55rem auto auto 0.62rem;
-    display: grid;
-    place-items: center;
-    width: 1.45rem;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: var(--parada-color);
-    font-size: 0.78rem;
-    line-height: 1;
-    font-weight: 850;
-    font-variant-numeric: tabular-nums;
+    inset: 0 auto auto 0;
+    font: 750 1.55rem/1 var(--display);
   }
 
   .parada__texto {
@@ -685,58 +652,13 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
       animation: entrada-parada 420ms cubic-bezier(0.23, 1, 0.32, 1);
     }
 
-    .parada details[open]:not(:has(summary:focus-visible)) .parada__detalle {
-      animation: abrir-detalle 180ms cubic-bezier(0.23, 1, 0.32, 1);
-    }
-
     @keyframes entrada-parada {
       from { transform: translateY(0.35rem); opacity: 0.7; }
     }
 
-    @keyframes abrir-detalle {
-      from { transform: translateY(-0.2rem); opacity: 0.55; }
-    }
   }
 
-  .parada__control {
-    display: grid;
-    place-items: center;
-    align-self: center;
-    width: 1.75rem;
-    aspect-ratio: 1;
-    border: 1px solid #c7c0af;
-    border-radius: 50%;
-  }
-
-  .parada__control svg {
-    width: 1rem;
-  }
-
-  .parada summary:hover .parada__control,
-  .parada details[open] .parada__control {
-    border-color: var(--tinta);
-    background: var(--tinta);
-    color: white;
-  }
-
-  .parada details[open] .parada__mas {
-    visibility: hidden;
-  }
-
-  .parada__detalle {
-    padding-block: 0.2rem 0.9rem;
-    max-width: 38ch;
-  }
-
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .parada__ilustracion > :global(svg) {
-      transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
-    }
-
-    .parada summary:hover .parada__ilustracion > :global(svg) {
-      transform: translateY(-0.2rem);
-    }
-  }
+  .parada__detalle { color: #50444a; }
 
   .experiencia {
     background: #eef2ff;
@@ -849,42 +771,16 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
       gap: 0;
     }
 
-    .parada summary {
-      grid-template-columns: 4.95rem minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 0.65rem;
-      min-height: 5.15rem;
-      padding-block: 0.5rem;
+    .parada {
+      grid-template-columns: clamp(3rem, 15vw, 5rem) minmax(0, 1fr);
+      gap: 0.85rem;
+      padding-block: 1rem;
     }
 
-    .parada__ilustracion {
-      grid-column: auto;
-      width: 100%;
-      aspect-ratio: 1.2;
-    }
+    .parada__ilustracion { align-self: start; aspect-ratio: auto; gap: 0.35rem; }
+    .parada__ilustracion > :global(svg) { width: 100%; }
+    .parada__numero { position: static; justify-self: start; }
 
-    .parada__ilustracion > :global(svg) {
-      width: 80%;
-    }
-
-    .parada__numero {
-      inset: 0.36rem auto auto 0.42rem;
-      width: 1.1rem;
-      font-size: 0.67rem;
-    }
-
-    .parada__texto {
-      gap: 0.22rem;
-    }
-
-    .parada__resumen,
-    .parada__detalle {
-      font-size: 0.88rem;
-    }
-
-    .parada__detalle {
-      padding-inline-start: 5.6rem;
-    }
     .portada__interior,
     .itinerario__intro,
     .experiencia__interior,

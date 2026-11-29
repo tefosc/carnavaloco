@@ -1,0 +1,62 @@
+---
+import CapaComparsa from './CapaComparsa.astro';
+import Mascara from './Mascara.astro';
+
+interface Props {
+  id: string;
+  fondo?: boolean;
+}
+
+const { id, fondo = false } = Astro.props;
+---
+
+<div class:list={['traje', { 'traje--fondo': fondo }]}>
+  <CapaComparsa class="traje__capa" />
+  <Mascara id={id} class="traje__mascara" cucuruchoAlto />
+</div>
+
+<style>
+  .traje {
+    position: relative;
+    height: 100%;
+    min-height: 6rem;
+    --fucsia: #d45b96;
+    --azul: #674ca1;
+    --turquesa: #4fac97;
+    --verde: #457d58;
+    --amarillo: #ffca72;
+    --tinta: #26345c;
+  }
+
+  .traje :global(svg) { position: absolute; }
+
+  .traje :global(.traje__capa) {
+    inset: auto 0 1% auto;
+    width: 68%;
+    max-height: 83%;
+    color: #558d70;
+    rotate: -14deg;
+    transform-origin: 30% 65%;
+  }
+
+  .traje :global(.traje__mascara) {
+    inset: 0 auto auto 0;
+    width: 57%;
+    height: 100%;
+    rotate: 6deg;
+  }
+
+  .traje--fondo {
+    height: auto;
+    aspect-ratio: 1.55;
+    --fucsia: #a46c84;
+    --azul: #6e628b;
+    --turquesa: #649278;
+    --verde: #627e63;
+    --amarillo: #ba9667;
+    --tinta: #4f635d;
+  }
+
+  .traje--fondo :global(.traje__capa) { inset: auto auto 3% 0; }
+  .traje--fondo :global(.traje__mascara) { inset: 0 0 auto auto; }
+</style>

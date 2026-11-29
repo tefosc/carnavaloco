@@ -6,6 +6,10 @@ export type ClaveRuta =
   | 'guia'
   | 'bando-2026'
   | 'corso-2026'
+  | 'patrullas-2026'
+  | 'entrada-2026'
+  | 'velorio-2026'
+  | 'entierro-2026'
   | 'la-fiesta'
   | 'ediciones'
   | 'barrios'
@@ -21,6 +25,10 @@ export const RUTAS: Record<ClaveRuta, Record<Idioma, string>> = {
   guia: { es: '/guia/', en: '/en/guide/' },
   'bando-2026': { es: '/bando-2026/', en: '/en/bando-2026/' },
   'corso-2026': { es: '/corso-2026/', en: '/en/corso-2026/' },
+  'patrullas-2026': { es: '/patrullas-2026/', en: '/en/patrullas-2026/' },
+  'entrada-2026': { es: '/entrada-2026/', en: '/en/entrada-2026/' },
+  'velorio-2026': { es: '/velorio-2026/', en: '/en/velorio-2026/' },
+  'entierro-2026': { es: '/entierro-2026/', en: '/en/entierro-2026/' },
   'la-fiesta': { es: '/la-fiesta/', en: '/en/the-festival/' },
   ediciones: { es: '/ediciones/', en: '/en/editions/' },
   barrios: { es: '/barrios/', en: '/en/neighborhoods/' },
@@ -41,6 +49,10 @@ export const RUTAS_EN_LISTAS = new Set<ClaveRuta>([
   'guia',
   'bando-2026',
   'corso-2026',
+  'patrullas-2026',
+  'entrada-2026',
+  'velorio-2026',
+  'entierro-2026',
   'la-fiesta',
   'historia',
   'ediciones',
