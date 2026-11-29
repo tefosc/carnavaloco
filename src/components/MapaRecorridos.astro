@@ -1,13 +1,4 @@
 ---
-/**
- * Mapa de recorridos del carnaval sobre las calles reales de Cajamarca
- * (datos de OpenStreetMap procesados en src/data/mapa.json).
- * Las avenidas de cada ruta son las reales; los tramos punteados son aproximados.
- *
- * Al elegir un día, su ruta se dibuja desde donde sale y las demás se atenúan.
- * El botón «Ver en 3D» carga MapLibre solo cuando se pide (src/lib/mapa3d.ts);
- * el día elegido sirve para los dos mapas.
- */
 import mapa from '../data/mapa.json';
 import { diasMapaDe, etiquetasMapaDe, trazoDe } from '../data/recorridos';
 import { idiomaDesdeUrl, t, type Idioma } from '../i18n';
@@ -488,6 +479,10 @@ const etiquetas = etiquetasMapa.map((e) => ({
 
     let activo: string | null = null;
     let mapa3d: Mapa3D | null = null;
+    let cargando3d = false;
+    let fallo3d = false;
+    let mapaALaVista = !('IntersectionObserver' in window);
+    let planoElegido = false;
     /** Turno del dibujo de cada ruta: empezar otro corta el anterior. */
     const turnos = new Map<string, number>();
 
@@ -598,14 +593,19 @@ const etiquetas = etiquetasMapa.map((e) => ({
       elegir(null);
     });
 
-    botonVer3d.addEventListener('click', async () => {
+    async function mostrar3d() {
       if (!navigator.onLine) {
         estado.textContent = txt.necesitaInternet;
         return;
       }
+      if (mapa3d || cargando3d) return;
+      cargando3d = true;
       botonVer3d.disabled = true;
       botonVer3d.textContent = txt.cargando3d;
       estado.textContent = '';
+      completarTodo();
+      contenedor.hidden = false;
+      plano.hidden = true;
       try {
         const [{ abrirMapa3D }, rutas] = await Promise.all([
           import('../lib/mapa3d'),
@@ -614,22 +614,35 @@ const etiquetas = etiquetasMapa.map((e) => ({
             return r.json();
           }),
         ]);
-        completarTodo();
+        mapa3d = await abrirMapa3D(contenedor, rutas, tranquilo, idioma);
+        if (!navigator.onLine) {
+          mostrarPlano();
+          estado.textContent = txt.necesitaInternet;
+          return;
+        }
         contenedor.hidden = false;
         plano.hidden = true;
-        mapa3d = await abrirMapa3D(contenedor, rutas, tranquilo, idioma);
         botonVer3d.hidden = true;
         botonPlano.hidden = false;
         estado.textContent = txt.listo3d;
         if (activo) mapa3d.recorrer(activo);
       } catch (error) {
         console.error(error);
+        fallo3d = navigator.onLine;
         mostrarPlano();
         estado.textContent = !navigator.onLine ? txt.necesitaInternet : txt.error3d;
+      } finally {
+        cargando3d = false;
       }
+    }
+
+    botonVer3d.addEventListener('click', () => {
+      planoElegido = false;
+      void mostrar3d();
     });
 
     botonPlano.addEventListener('click', () => {
+      planoElegido = true;
       mostrarPlano();
       estado.textContent = '';
       botonVer3d.focus();
@@ -643,9 +656,30 @@ const etiquetas = etiquetasMapa.map((e) => ({
     const inicial = botonesDia.some((b) => b.dataset.dia === pedido) ? pedido : (diaDeHoy()?.id ?? null);
     if (inicial) elegir(inicial, false);
 
-    // Al entrar en pantalla, las rutas se trazan desde donde salen: todas, una tras otra,
-    // o solo la del día marcado
-    if (!tranquilo && 'IntersectionObserver' in window) {
+    if ('IntersectionObserver' in window) {
+      const observador = new IntersectionObserver(([entrada]) => {
+        mapaALaVista = entrada.isIntersecting;
+        if (mapaALaVista && navigator.onLine && !planoElegido && !fallo3d) void mostrar3d();
+      });
+      observador.observe(figura);
+    } else if (navigator.onLine) {
+      void mostrar3d();
+    }
+
+    window.addEventListener('online', () => {
+      fallo3d = false;
+      if (mapaALaVista && !planoElegido) void mostrar3d();
+    });
+    window.addEventListener('offline', () => {
+      if (mapa3d) mostrarPlano();
+      if (cargando3d) {
+        contenedor.hidden = true;
+        plano.hidden = false;
+      }
+      estado.textContent = txt.necesitaInternet;
+    });
+
+    if (!navigator.onLine && !tranquilo && 'IntersectionObserver' in window) {
       const porDibujar = inicial ? [inicial] : botonesDia.map((b) => b.dataset.dia!);
       for (const dia of porDibujar) {
         const trazos = trazosDe(dia);

@@ -49,9 +49,10 @@ Para actualizarlas a la última versión: `npx skills update -p` (cambia `skills
 - **Entrada, Velorio y Entierro 2026**: mapas 3D automáticos y planos disponibles sin conexión. La Entrada muestra las calles de referencia entre la av. Independencia y el acceso a la explanada del Qhapaq Ñan por La Cantuta. El Velorio muestra el acceso al complejo. El Entierro sigue el programa municipal hasta Los Baños del Inca.
 - **Navegación entre eventos de 2026**: enlaces con el nombre y la fecha para pasar del Gran Bando a cualquiera de los cinco días centrales en orden, en ambos idiomas y sin conexión.
 - **Guía de los cinco días centrales de 2026**: atajos desde la portada de cada ficha, composición propia por día y contenido bilingüe sobre los preparativos, el concurso de patrullas y comparsas, el Gran Corso, el resultado del Velorio y el cierre en Los Baños del Inca.
+- **Mapa general de 2027**: abre en 3D al entrar en pantalla si hay conexión. El plano y el selector de jornadas siguen disponibles sin conexión.
 - **Mapa de recorridos** sobre las calles reales de OpenStreetMap:
   - Plano en el estilo de la web: se elige un día y su ruta se dibuja desde donde sale.
-  - Botón «Ver en 3D» con relieve y edificios (MapLibre), que se carga solo si alguien lo toca.
+  - Se puede alternar entre el plano y la vista 3D con relieve y edificios de MapLibre.
 
 ### Coplas
 
