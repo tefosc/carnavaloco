@@ -40,11 +40,13 @@ interface Propiedades {
   tipo?: 'exacta' | 'aprox';
   color?: string;
   orden?: number;
+  sector?: number;
   corto?: string;
   titulo?: string;
   nombre?: string;
   enlace?: string;
   etiqueta?: string;
+  extremo?: boolean;
   lado?: 'izquierda' | 'derecha';
 }
 type Rasgo = GeoJSON.Feature<GeoJSON.Geometry, Propiedades>;
@@ -201,12 +203,19 @@ export interface Mapa3D {
   /** Vuelve a mostrar todas las rutas. */
   vistaGeneral: () => void;
   repetir: (dia: string) => () => void;
+  destacarSector: (sector: number | null) => void;
   cerrar: () => void;
+}
+
+export interface BucleMapa3D {
+  imagen: string;
+  duracion: number;
 }
 
 interface OpcionesMapa3D {
   encuadre?: Pick<FitBoundsOptions, 'padding' | 'pitch' | 'bearing'>;
   controles?: boolean;
+  bucle?: BucleMapa3D;
 }
 
 /** Encuadre de las rutas de un día (o de todas, con dia = null), incluidos sus sellos. */
@@ -314,7 +323,7 @@ export async function abrirMapa3D(
   rutas: Coleccion,
   tranquilo: boolean,
   idioma: Idioma = 'es',
-  { encuadre, controles = true }: OpcionesMapa3D = {},
+  { encuadre, controles = true, bucle }: OpcionesMapa3D = {},
 ): Promise<Mapa3D> {
   const txt = t(idioma).mapa;
   const rasgos = rutas.features;
@@ -350,11 +359,11 @@ export async function abrirMapa3D(
   const marcas: Marca[] = [];
   const sellos: { dia: string; el: HTMLElement }[] = [];
   for (const f of ordenados) {
-    const { enlace, titulo, etiqueta, lado } = f.properties;
+    const { enlace, titulo, etiqueta, lado, extremo } = f.properties;
     const el = enlace ? document.createElement('a') : document.createElement('div');
     const lngLat = (f.geometry as GeoJSON.Point).coordinates as Coordenada;
     // El nombre va encima del punto, sin taparlo
-    const dy = f.properties.corto ? 0 : -40;
+    const dy = f.properties.corto || extremo ? 0 : -40;
     if (f.properties.corto) {
       el.className = 'sello3d';
       el.textContent = f.properties.corto;
@@ -373,6 +382,11 @@ export async function abrirMapa3D(
         }
       }
       sellos.push({ dia: f.properties.dia ?? '', el });
+    } else if (extremo) {
+      el.className = 'lugar3d lugar3d--extremo';
+      const rotulo = document.createElement('span');
+      rotulo.textContent = f.properties.nombre ?? '';
+      el.append(rotulo);
     } else {
       el.className = 'lugar3d';
       el.textContent = f.properties.nombre ?? '';
@@ -396,6 +410,13 @@ export async function abrirMapa3D(
   marcas.unshift(marcaSalida);
   const elCabeza = document.createElement('div');
   elCabeza.className = 'cabeza3d';
+  if (bucle) {
+    const imagen = document.createElement('img');
+    imagen.src = bucle.imagen;
+    imagen.alt = '';
+    elCabeza.classList.add('cabeza3d--carro');
+    elCabeza.append(imagen);
+  }
   elCabeza.hidden = true;
   const cabeza = new Marker({ element: elCabeza }).setLngLat(salida.getLngLat()).addTo(mapa);
 
@@ -491,7 +512,7 @@ export async function abrirMapa3D(
       const tramos = medirDia(dia);
       if (sinMovimiento() || !tramos.length) return () => {};
       const total = tramos.reduce((suma, tramo) => suma + tramo.largo, 0);
-      const duracion = 3700;
+      const duracion = bucle?.duracion ?? 3700;
       let cuadro = 0;
       let espera = 0;
 
@@ -530,6 +551,11 @@ export async function abrirMapa3D(
       };
       detenerBucle = parar;
       return parar;
+    },
+    destacarSector(sector) {
+      mapa.setPaintProperty('rutas', 'line-color', sector === null
+        ? ['get', 'color']
+        : ['case', ['==', ['get', 'sector'], sector], '#fff4b4', '#a3823d']);
     },
     cerrar() {
       detenerBucle?.();

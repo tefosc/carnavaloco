@@ -1,0 +1,34 @@
+---
+interface Props {
+  reina?: string;
+  carro: string;
+  adornos?: boolean;
+}
+
+const { reina, carro, adornos = false } = Astro.props;
+---
+
+{reina && (
+  <svg class={reina} viewBox="15 20 108 145" focusable="false">
+    <path d="M62 50L58 33L68 39L75 29L82 39L93 33L89 50Z" fill="currentColor" />
+    <path d="M63 57C63 41 88 41 88 57C88 70 83 77 75 77C67 77 63 70 63 57Z" fill="currentColor" />
+    <path d="M69 75L79 75L83 83Q94 90 102 110L114 150Q76 163 39 149L51 111Q56 92 65 83Z" fill="currentColor" />
+    <path d="M82 84L65 111L59 106L75 81Z" fill="#ffe600" />
+    <path d="M63 87L41 105L23 85M86 87L102 103" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+)}
+<svg class={carro} viewBox="0 0 270 200" focusable="false">
+  {adornos && (
+    <path d="M41 53c-11 12 5 12 4 23S27 88 28 101M229 72c8 7 18 1 22 8s-6 12-3 20M12 113l8 4m27-82 4-7M252 109l8 5" fill="none" stroke="#ae5976" stroke-width="3.5" stroke-linecap="round" />
+  )}
+  <path d="M41 131C72 129 96 113 113 94L76 87 49 67C82 76 113 78 146 82C158 68 158 48 172 33C184 19 209 22 225 37L254 44L224 53C215 60 212 78 204 94C192 122 160 140 132 146C100 153 69 148 41 131Z" fill="currentColor" opacity=".66" />
+  <path d="M66 114Q110 129 156 102Q175 91 187 74M90 120Q121 126 153 112M52 143Q120 162 180 138" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+  <path d="M12 151Q134 166 261 150V187Q135 201 12 185Z" fill="currentColor" opacity=".62" />
+  <path d="M20 175Q34 156 49 175T78 175T107 175T136 175T165 175T194 175T223 175T252 175" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+  <circle cx="204" cy="39" r="3" fill="currentColor" />
+  <circle cx="224" cy="135" r="10" fill="currentColor" opacity=".65" />
+  <circle cx="246" cy="126" r="7" fill="currentColor" opacity=".48" />
+  {adornos && (
+    <path d="M22 188v8m20-7v9m21-7v7m21-6v8m21-7v7m21-7v7m21-7v7m21-8v8m21-9v8m21-9v8m21-10v8m21-10v8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+  )}
+</svg>

@@ -44,6 +44,7 @@ Para actualizarlas a la última versión: `npx skills update -p` (cambia `skills
 - **Programa día por día** con hora y lugar. Las horas dicen «Por confirmar» hasta que salga el programa oficial.
 - **Calendario** para agregar a Google Calendar o descargar (`.ics`).
 - **«Hoy en el carnaval»**: del 6 al 10 de febrero, el inicio y `/2027/` cambian solos la cuenta regresiva por lo que toca ese día. Muestran hora, lugar y lo que viene mañana; la agenda marca el día de hoy y el mapa abre con su ruta. Para verlo antes de tiempo: `/?fecha=2027-02-08`.
+- **Gran Corso 2026**: el archivo de la edición muestra los cinco sectores del croquis municipal, con mapa 3D, respaldo sin conexión y una ubicación sugerida por sector. También se puede abrir desde la banderola del lunes.
 - **Mapa de recorridos** sobre las calles reales de OpenStreetMap:
   - Plano en el estilo de la web: se elige un día y su ruta se dibuja desde donde sale.
   - Botón «Ver en 3D» con relieve y edificios (MapLibre), que se carga solo si alguien lo toca.

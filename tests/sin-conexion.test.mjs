@@ -32,6 +32,8 @@ test('instalación automática, uso sin señal y actualización completa despué
   assert.ok(guardados.includes('/en/offline/'));
   assert.ok(guardados.includes('/bando-2026/'));
   assert.ok(guardados.includes('/en/bando-2026/'));
+  assert.ok(guardados.includes('/corso-2026/'));
+  assert.ok(guardados.includes('/en/corso-2026/'));
   const fotosLigeras = JSON.parse(trabajador.match(/const FOTOS_LIGERAS = (\{[\s\S]*?\});/)[1]);
   const fotoGrande = Object.keys(fotosLigeras)[0];
   assert.ok(fotoGrande);
@@ -66,6 +68,7 @@ test('instalación automática, uso sin señal y actualización completa despué
   let edicion = base;
   let sinRed = false;
   let corteActualizacion = false;
+  let actualizacionFallida = false;
   const actualizacionInterrumpida = Promise.withResolvers();
   const servidor = createServer(async (peticion, respuesta) => {
     if (sinRed) {
@@ -78,13 +81,15 @@ test('instalación automática, uso sin señal y actualización completa despué
       return;
     }
     if (ruta === '/novedad.json' && corteActualizacion) {
+      actualizacionFallida = true;
       actualizacionInterrumpida.resolve();
       respuesta.writeHead(503).end();
       return;
     }
     const archivo = extname(ruta) ? ruta : join(ruta, 'index.html');
+    const edicionServida = ruta === '/sw.js' && corteActualizacion && actualizacionFallida ? base : edicion;
     try {
-      const cuerpo = await readFile(join(edicion, archivo));
+      const cuerpo = await readFile(join(edicionServida, archivo));
       respuesta.writeHead(200, {
         'cache-control': 'no-store',
         'content-type': tipos[extname(archivo)] ?? 'application/octet-stream',
@@ -170,6 +175,37 @@ test('instalación automática, uso sin señal y actualización completa despué
   const banderolas = pagina.locator('[data-banderolas]');
   assert.equal(await banderolas.getByRole('listitem').count(), 5);
   await banderolas.getByRole('heading', { name: /Gran Corso/i }).waitFor();
+  await banderolas.getByRole('link', { name: 'Así fue el Corso 2026' }).click();
+  await pagina.getByRole('heading', { level: 1, name: 'Gran Corso 2026' }).waitFor();
+  const corso = pagina.getByRole('figure', { name: 'Recorrido del Corso' });
+  await corso.getByRole('status').getByText('El mapa 3D necesita internet. Aquí tienes el mapa plano.').waitFor();
+  await corso.locator('[data-corso-plano]').waitFor();
+  await corso.locator('[data-corso-3d]').waitFor({ state: 'hidden' });
+  assert.equal(await corso.getByRole('list', { name: 'Los cinco sectores' }).getByRole('listitem').count(), 5);
+  const lugaresCorso = pagina.getByRole('region', { name: 'Dónde ver el Corso' }).getByRole('listitem');
+  assert.deepEqual(await lugaresCorso.evaluateAll((lugares) => lugares.map((lugar) => lugar.value)), [1, 2, 3, 4, 5]);
+  assert.equal(await corso.locator('[data-corso-plano] [data-abrir-parada]').count(), 5);
+  assert.equal(await pagina.evaluate(() => document.documentElement.scrollWidth), 390);
+  await corso.getByRole('link', { name: 'Qhapaq Ñan' }).click();
+  await pagina.locator('#qhapaq-nan details[open]').waitFor();
+  await corso.locator('[data-sector-activo="2"] a[aria-current="location"]').waitFor();
+  await pagina.locator('#la-cantuta summary').focus();
+  await pagina.keyboard.press('Enter');
+  await pagina.locator('#la-cantuta details[open]').waitFor();
+  assert.equal(await pagina.locator('#qhapaq-nan details[open]').count(), 0);
+  await corso.locator('[data-sector-activo="4"] a[href="#la-cantuta"][aria-current="location"]').waitFor();
+  await corso.getByRole('link', { name: 'Jr. El Inca' }).click();
+  await pagina.locator('#jiron-el-inca details[open]').waitFor();
+  await corso.locator('svg [data-sector="3"][data-activo]').waitFor();
+  await corso.getByRole('link', { name: 'Av. Atahualpa' }).click();
+  await pagina.locator('#atahualpa details[open]').waitFor();
+  await corso.locator('svg [data-sector="5"][data-activo]').waitFor();
+  await pagina.getByRole('link', { name: 'Fuentes del Corso 2026' }).click();
+  await pagina.getByRole('heading', { level: 2, name: 'Fuentes del Corso 2026' }).waitFor();
+  await pagina.goto(origen + '/en/corso-2026/');
+  await pagina.getByRole('heading', { name: 'Where to watch the parade' }).waitFor();
+  await pagina.getByRole('link', { name: 'Turn onto La Cantuta' }).click();
+  await pagina.locator('#la-cantuta details[open]').waitFor();
   await pagina.goto(origen + '/ediciones/2025/');
   await pagina.getByRole('link', { name: 'Fuentes de la edición 2025' }).click();
   await pagina.getByRole('heading', { name: 'Fuentes y créditos', level: 1 }).waitFor();

@@ -4,6 +4,7 @@
  */
 import type { DatosOg } from '../lib/og';
 import { mapaBando } from '../lib/mapa-bando';
+import { mapaCorso } from '../lib/mapa-corso';
 
 const paradas = mapaBando.paradas.map(({ x, y, hex }) =>
   `<circle cx="${x}" cy="${y}" r="4.6" fill="${hex}" stroke="#13185a" stroke-width="1.3"/>`,
@@ -16,6 +17,14 @@ const imagenBando = `<svg xmlns="http://www.w3.org/2000/svg" width="417" height=
   <polyline points="${mapaBando.linea}" fill="none" stroke="#fbf2db" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
   <polyline points="${mapaBando.linea}" fill="none" stroke="#302c91" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
   ${paradas}
+</svg>`;
+
+const imagenCorso = `<svg xmlns="http://www.w3.org/2000/svg" width="465" height="218" viewBox="${mapaCorso.vista}">
+  <rect x="${mapaCorso.marco.izquierda}" y="${mapaCorso.marco.arriba}" width="${mapaCorso.marco.ancho}" height="${mapaCorso.marco.alto}" fill="#f1ead8"/>
+  <path d="${mapaCorso.calles}" fill="none" stroke="#cdc1a7" stroke-width=".65"/>
+  <path d="${mapaCorso.avenidas}" fill="none" stroke="#b5a489" stroke-width="1.1"/>
+  ${mapaCorso.tramos.map((tramo) => `<polyline points="${tramo}" fill="none" stroke="#714322" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
+  ${mapaCorso.paradas.map(({ x, y, color }) => `<circle cx="${x}" cy="${y}" r="4.5" fill="${color}" stroke="#13185a" stroke-width="1.3"/>`).join('')}
 </svg>`;
 
 export const ogPaginas: Record<string, DatosOg> = {
@@ -36,6 +45,12 @@ export const ogPaginas: Record<string, DatosOg> = {
     bajada: 'De la Casona Espinach a La Recoleta',
     fondo: 'tinta',
     ilustracion: { svg: imagenBando, credito: 'Recorrido orientativo · © OpenStreetMap' },
+  },
+  'corso-2026': {
+    titulo: 'Gran Corso 2026',
+    bajada: 'Los cinco sectores y dónde ver el desfile',
+    fondo: 'tinta',
+    ilustracion: { svg: imagenCorso, credito: 'Recorrido orientativo · © OpenStreetMap' },
   },
   'la-fiesta': {
     titulo: 'La fiesta',
@@ -99,6 +114,12 @@ export const ogPaginas: Record<string, DatosOg> = {
     bajada: 'From Casona Espinach to La Recoleta',
     fondo: 'tinta',
     ilustracion: { svg: imagenBando, credito: 'Approximate route · © OpenStreetMap' },
+  },
+  'en-corso-2026': {
+    titulo: 'Gran Corso 2026',
+    bajada: 'The five sections and where to watch the parade',
+    fondo: 'tinta',
+    ilustracion: { svg: imagenCorso, credito: 'Approximate route · © OpenStreetMap' },
   },
   'en-la-fiesta': {
     titulo: 'The Festival',
