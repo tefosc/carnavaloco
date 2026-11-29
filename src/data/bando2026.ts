@@ -22,10 +22,10 @@ export const fuentesBando2026 = [
 ];
 
 const puntos = [
-  { id: 'espinach', nombre: 'Casona Espinach', color: 'amarillo', latitud: -7.15761, longitud: -78.51914 },
-  { id: 'plaza', nombre: 'Plaza de Armas', color: 'turquesa', latitud: -7.15703, longitud: -78.51748 },
-  { id: 'ovalo', nombre: 'Óvalo El Inca', color: 'lila', latitud: -7.1585, longitud: -78.51085 },
-  { id: 'recoleta', nombre: 'Plazuela La Recoleta', color: 'rosa', latitud: -7.16122, longitud: -78.51313 },
+  { id: 'espinach', nombre: 'Casona Espinach', etiqueta: 'Espinach', lado: 'izquierda', color: 'amarillo', latitud: -7.15761, longitud: -78.51914 },
+  { id: 'plaza', nombre: 'Plaza de Armas', etiqueta: 'Plaza de Armas', lado: 'derecha', color: 'turquesa', latitud: -7.15703, longitud: -78.51748 },
+  { id: 'ovalo', nombre: 'Óvalo El Inca', etiqueta: 'El Inca', lado: 'izquierda', color: 'lila', latitud: -7.1585, longitud: -78.51085 },
+  { id: 'recoleta', nombre: 'Plazuela La Recoleta', etiqueta: 'La Recoleta', lado: 'izquierda', color: 'rosa', latitud: -7.16122, longitud: -78.51313 },
 ] as const;
 
 export const callesBando2026 = [
@@ -48,7 +48,6 @@ export const bando2026 = {
     portada: 'Ver las paradas',
     preparar: 'Qué llevar',
     tituloMapa: 'Recorrido del Bando',
-    animar: 'Animar recorrido',
     notaMapa: 'Trazado orientativo de la edición 2026, reconstruido sobre las calles del centro.',
     norte: 'Norte',
     osm: '© OpenStreetMap y sus colaboradores',
@@ -59,26 +58,26 @@ export const bando2026 = {
       {
         etapa: 'Salida',
         hora: 'Hacia las 10 a. m.',
-        resumen: 'Aquí se reúnen los barrios.',
+        resumen: 'Para ver salir a los barrios.',
         historia: 'Las delegaciones salieron hacia José Gálvez y el jirón del Comercio. Llega temprano para ver los trajes y la partida.',
       },
       {
         etapa: 'Paso por el centro',
         hora: null,
-        resumen: 'Música y baile en la plaza.',
-        historia: 'Puedes esperar aquí si tienes poco tiempo. El desfile sigue por Dos de Mayo y gira hacia José Sabogal.',
+        resumen: 'Si tienes poco tiempo.',
+        historia: 'Espera aquí para ver bailar a las comparsas. El desfile sigue por Dos de Mayo y gira hacia José Sabogal.',
       },
       {
         etapa: 'Último giro',
         hora: null,
-        resumen: 'Rumbo a La Recoleta.',
+        resumen: 'Si llegas para el tramo final.',
         historia: 'Desde José Sabogal, el desfile toma el jirón El Inca y la avenida El Maestro. Puedes verlo desde un costado del óvalo.',
       },
       {
         etapa: 'Llegada',
         hora: 'Pasada la 1 p. m.',
-        resumen: 'Chicha, pan y música en vivo.',
-        historia: 'San Sebastián recibió al desfile con el Festival de la Chicha y el Pan. Hubo frito cajamarquino en los puestos.',
+        resumen: 'Para almorzar y escuchar música.',
+        historia: 'San Sebastián recibió al desfile con el Festival de la Chicha y el Pan. Hubo frito cajamarquino y música en vivo.',
       },
     ],
     planes: [
@@ -110,7 +109,6 @@ export const bando2026 = {
     portada: 'See the stops',
     preparar: 'What to bring',
     tituloMapa: 'Bando parade route',
-    animar: 'Animate the route',
     notaMapa: 'Approximate route for the 2026 edition, reconstructed on the streets of the city center.',
     norte: 'North',
     osm: '© OpenStreetMap contributors',
@@ -121,26 +119,26 @@ export const bando2026 = {
       {
         etapa: 'Start',
         hora: 'Around 10 a.m.',
-        resumen: 'The neighborhoods gather here.',
+        resumen: 'To watch the groups set off.',
         historia: 'Groups set off toward José Gálvez and Del Comercio streets. Arrive early to see the costumes and the start.',
       },
       {
         etapa: 'Through the center',
         hora: null,
-        resumen: 'Music and dancing in the square.',
-        historia: 'Wait here if you’re short on time. The parade continues along Dos de Mayo and turns onto José Sabogal.',
+        resumen: 'If you’re short on time.',
+        historia: 'Wait here for music and dancing. The parade continues along Dos de Mayo and turns onto José Sabogal.',
       },
       {
         etapa: 'Final turn',
         hora: null,
-        resumen: 'On to La Recoleta.',
+        resumen: 'If you’re catching the last stretch.',
         historia: 'From José Sabogal, the parade takes El Inca Street and El Maestro Avenue. Watch from the side of the roundabout.',
       },
       {
         etapa: 'Finish',
         hora: 'After 1 p.m.',
-        resumen: 'Chicha, bread and live music.',
-        historia: 'San Sebastián welcomed the parade with the Chicha and Bread Festival. Stalls served Cajamarca-style frito.',
+        resumen: 'For lunch and live music.',
+        historia: 'San Sebastián welcomed the parade with the Chicha and Bread Festival. There was Cajamarca-style frito and live music.',
       },
     ],
     planes: [

@@ -4,16 +4,22 @@ import {
   NavigationControl,
   LngLatBounds,
   setWorkerUrl,
+  type FitBoundsOptions,
   type GeoJSONSource,
   type LayerSpecification,
   type StyleSpecification,
 } from 'maplibre-gl';
-import 'maplibre-gl/dist/maplibre-gl.css';
+import estilosMapLibre from 'maplibre-gl/dist/maplibre-gl.css?inline';
+import estilosMarcadores from '../styles/mapa3d.css?inline';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 
 import { t, type Idioma } from '../i18n';
 
 setWorkerUrl(workerUrl);
+
+const estilos = document.createElement('style');
+estilos.textContent = `${estilosMapLibre}\n${estilosMarcadores}`;
+document.head.append(estilos);
 
 const C = {
   tinta: '#13185a',
@@ -37,9 +43,13 @@ interface Propiedades {
   corto?: string;
   titulo?: string;
   nombre?: string;
+  enlace?: string;
+  etiqueta?: string;
+  lado?: 'izquierda' | 'derecha';
 }
 type Rasgo = GeoJSON.Feature<GeoJSON.Geometry, Propiedades>;
-type Coleccion = GeoJSON.FeatureCollection<GeoJSON.Geometry, Propiedades>;
+export type ColeccionMapa3D = GeoJSON.FeatureCollection<GeoJSON.Geometry, Propiedades>;
+type Coleccion = ColeccionMapa3D;
 type Coordenada = [number, number];
 
 const RELIEVE = {
@@ -190,7 +200,13 @@ export interface Mapa3D {
   recorrer: (dia: string) => void;
   /** Vuelve a mostrar todas las rutas. */
   vistaGeneral: () => void;
+  repetir: (dia: string) => () => void;
   cerrar: () => void;
+}
+
+interface OpcionesMapa3D {
+  encuadre?: Pick<FitBoundsOptions, 'padding' | 'pitch' | 'bearing'>;
+  controles?: boolean;
 }
 
 /** Encuadre de las rutas de un día (o de todas, con dia = null), incluidos sus sellos. */
@@ -227,7 +243,7 @@ function evitarChoques(mapa: Map, marcas: Marca[]) {
   const ocupado: { x0: number; x1: number; y0: number; y1: number }[] = [];
   for (const m of marcas) {
     // Un marcador escondido no ocupa lugar
-    if (m.el.hidden) continue;
+    if (m.el.hidden || m.el instanceof HTMLAnchorElement) continue;
     m.ancho ??= m.el.offsetWidth;
     m.alto ??= m.el.offsetHeight;
     const p = mapa.project(m.lngLat);
@@ -298,17 +314,20 @@ export async function abrirMapa3D(
   rutas: Coleccion,
   tranquilo: boolean,
   idioma: Idioma = 'es',
+  { encuadre, controles = true }: OpcionesMapa3D = {},
 ): Promise<Mapa3D> {
   const txt = t(idioma).mapa;
   const rasgos = rutas.features;
   const lineas = rasgos.filter((f) => f.geometry.type === 'LineString');
   const todo = limitesDe(rasgos, null);
   const datos: Coleccion = { type: 'FeatureCollection', features: lineas };
+  const vista = encuadre ?? VISTA_GENERAL;
+  const sinMovimiento = () => tranquilo || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mapa = new Map({
     container: contenedor,
     style: estilo(datos, txt.creditoOsm),
     bounds: todo,
-    fitBoundsOptions: VISTA_GENERAL,
+    fitBoundsOptions: vista,
     maxPitch: 80,
     minZoom: 10,
     maxBounds: [
@@ -317,12 +336,12 @@ export async function abrirMapa3D(
     ],
     // En el teléfono se mueve con dos dedos: con uno se sigue bajando por la página
     cooperativeGestures: true,
-    attributionControl: { compact: true },
+    attributionControl: controles ? { compact: true } : false,
     locale: txt.maplibre,
   });
   // Sin visualizePitch: con esa opción, la brújula también aplana el mapa (vista desde arriba)
   // y no hay botón para volver a inclinarlo. Así solo lo endereza hacia el norte.
-  mapa.addControl(new NavigationControl({ visualizePitch: false }), 'top-right');
+  if (controles) mapa.addControl(new NavigationControl({ visualizePitch: false }), 'top-right');
 
   // Sellos de cada día y nombres de lugares, como marcadores HTML (no necesitan fuentes de mapa).
   // Los sellos van primero: tienen prioridad cuando algo se encima.
@@ -331,7 +350,8 @@ export async function abrirMapa3D(
   const marcas: Marca[] = [];
   const sellos: { dia: string; el: HTMLElement }[] = [];
   for (const f of ordenados) {
-    const el = document.createElement('div');
+    const { enlace, titulo, etiqueta, lado } = f.properties;
+    const el = enlace ? document.createElement('a') : document.createElement('div');
     const lngLat = (f.geometry as GeoJSON.Point).coordinates as Coordenada;
     // El nombre va encima del punto, sin taparlo
     const dy = f.properties.corto ? 0 : -40;
@@ -340,6 +360,18 @@ export async function abrirMapa3D(
       el.textContent = f.properties.corto;
       el.style.setProperty('--color', f.properties.color ?? C.blanco);
       el.title = f.properties.titulo ?? '';
+      if (el instanceof HTMLAnchorElement && enlace && titulo) {
+        el.href = enlace;
+        el.setAttribute('aria-label', titulo);
+        el.classList.add('marca3d--enlace');
+        if (etiqueta) {
+          const rotulo = document.createElement('span');
+          rotulo.className = 'marca3d__etiqueta';
+          rotulo.textContent = etiqueta;
+          el.dataset.lado = lado ?? 'izquierda';
+          el.append(rotulo);
+        }
+      }
       sellos.push({ dia: f.properties.dia ?? '', el });
     } else {
       el.className = 'lugar3d';
@@ -383,6 +415,12 @@ export async function abrirMapa3D(
   const elegida = mapa.getSource('elegida') as GeoJSONSource;
   // Cada elección nueva corta el dibujo de la anterior
   let turno = 0;
+  let detenerBucle: (() => void) | undefined;
+
+  function medirDia(dia: string) {
+    return medir(lineas.filter((f) => f.properties.dia === dia)
+      .sort((a, b) => (a.properties.orden ?? 0) - (b.properties.orden ?? 0)));
+  }
 
   /** Atenúa las demás rutas; la elegida se esconde de la capa general porque se dibuja aparte. */
   function resaltar(dia: string | null) {
@@ -398,7 +436,7 @@ export async function abrirMapa3D(
     const total = tramos.reduce((s, t) => s + t.largo, 0);
     // Las rutas cortas no pasan volando y las largas no se hacen eternas
     const duracion = Math.min(4000, Math.max(1600, 1200 + total / 2));
-    if (tranquilo) {
+    if (sinMovimiento()) {
       elegida.setData({ type: 'FeatureCollection', features: tramos.map((t) => t.rasgo) });
       return;
     }
@@ -418,10 +456,9 @@ export async function abrirMapa3D(
 
   return {
     recorrer(dia) {
+      detenerBucle?.();
       const mio = ++turno;
-      const tramos = medir(
-        lineas.filter((f) => f.properties.dia === dia).sort((a, b) => (a.properties.orden ?? 0) - (b.properties.orden ?? 0)),
-      );
+      const tramos = medirDia(dia);
       if (!tramos.length) return;
       resaltar(dia);
       salida.setLngLat(tramos[0].puntos[0]);
@@ -436,18 +473,66 @@ export async function abrirMapa3D(
         empezado = true;
         dibujar(tramos, mio);
       };
-      mapa.fitBounds(limitesDe(rasgos, dia), { ...VISTA_DIA, duration: tranquilo ? 0 : VUELO });
+      const duracion = sinMovimiento() ? 0 : VUELO;
+      mapa.fitBounds(limitesDe(rasgos, dia), { ...VISTA_DIA, ...encuadre, duration: duracion });
       // Se escucha después de arrancar el vuelo: si había otro en curso, su «moveend» ya pasó
       mapa.once('moveend', empezar);
-      window.setTimeout(empezar, (tranquilo ? 0 : VUELO) + 400);
+      window.setTimeout(empezar, duracion + 400);
     },
     vistaGeneral() {
+      detenerBucle?.();
       turno++;
       resaltar(null);
       evitarChoques(mapa, marcas);
-      mapa.fitBounds(todo, { ...VISTA_GENERAL, duration: tranquilo ? 0 : VUELO });
+      mapa.fitBounds(todo, { ...vista, duration: sinMovimiento() ? 0 : VUELO });
+    },
+    repetir(dia) {
+      detenerBucle?.();
+      const tramos = medirDia(dia);
+      if (sinMovimiento() || !tramos.length) return () => {};
+      const total = tramos.reduce((suma, tramo) => suma + tramo.largo, 0);
+      const duracion = 3700;
+      let cuadro = 0;
+      let espera = 0;
+
+      function iniciar() {
+        if (mapa.isMoving()) {
+          espera = window.setTimeout(iniciar, 300);
+          return;
+        }
+        const inicio = performance.now();
+        let ultimo = 0;
+        const paso = (ahora: number) => {
+          const progreso = Math.min((ahora - inicio) / duracion, 1);
+          if (ahora - ultimo >= 33 || progreso === 1) {
+            ultimo = ahora;
+            cabeza.setLngLat(cortar(tramos, progreso * total).cabeza);
+            elCabeza.hidden = false;
+          }
+          if (progreso < 1 && !mapa.isMoving()) {
+            cuadro = requestAnimationFrame(paso);
+          } else {
+            elCabeza.hidden = true;
+            espera = window.setTimeout(iniciar, 1800);
+          }
+        };
+        cuadro = requestAnimationFrame(paso);
+      }
+
+      elCabeza.classList.add('cabeza3d--bucle');
+      iniciar();
+      const parar = () => {
+        cancelAnimationFrame(cuadro);
+        window.clearTimeout(espera);
+        elCabeza.hidden = true;
+        elCabeza.classList.remove('cabeza3d--bucle');
+        detenerBucle = undefined;
+      };
+      detenerBucle = parar;
+      return parar;
     },
     cerrar() {
+      detenerBucle?.();
       turno++;
       mapa.remove();
     },

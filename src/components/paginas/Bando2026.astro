@@ -4,8 +4,8 @@ import Icono from '../Icono.astro';
 import Mascara from '../Mascara.astro';
 import ParadaBando from '../ParadaBando.astro';
 import { bando2026, callesBando2026 } from '../../data/bando2026';
-import { rutaBarrio, rutaDe, rutaEdicion, type Idioma } from '../../i18n';
-import { mapaBando } from '../../lib/mapa-bando';
+import { rutaBarrio, rutaDe, rutaEdicion, t, type Idioma } from '../../i18n';
+import { mapaBando, recorridos3dBando, rutaBando3d } from '../../lib/mapa-bando';
 
 interface Props {
   idioma: Idioma;
@@ -46,42 +46,59 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
         </div>
       </div>
 
-      <figure class="recorrido claro" aria-labelledby="titulo-mapa" aria-describedby="nota-mapa">
+      <figure class="recorrido claro" data-recorrido-bando data-ruta={rutaBando3d} data-geojson={JSON.stringify(recorridos3dBando)} aria-labelledby="titulo-mapa" aria-describedby="nota-mapa">
         <div class="recorrido__cabecera">
           <h2 id="titulo-mapa">{guia.tituloMapa}</h2>
-          <button class="recorrido__animar" type="button" data-animar-bando hidden>
-            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M5 3v10l8-5z" fill="currentColor" /></svg>
-            {guia.animar}
-          </button>
         </div>
-        <div class="recorrido__plano" style={`--proporcion: ${marco.ancho} / ${marco.alto}`}>
-          <svg class="recorrido__mapa" viewBox={mapaBando.vista} aria-hidden="true">
-            <path class="recorrido__calles" d={mapaBando.calles} />
-            <path class="recorrido__avenidas" d={mapaBando.avenidas} />
-            <path class="recorrido__plaza" d={mapaBando.plaza} />
-            <polyline class="recorrido__borde" points={mapaBando.linea} />
-            <polyline class="recorrido__linea" points={mapaBando.linea} />
-            <polyline class="recorrido__avance" points={mapaBando.linea} pathLength="100" data-avance-bando />
-          </svg>
-          <span class="recorrido__norte">↑ {guia.norte}</span>
-          <ol class="recorrido__puntos" role="list">
-            {paradas.map(({ id, nombre, color, numero, x, y }) => (
-              <li data-color={color} data-parada={id} style={{
-                left: `${(x - marco.izquierda) / marco.ancho * 100}%`,
-                top: `${(y - marco.arriba) / marco.alto * 100}%`,
-              }}>
-                <a href={'#' + id} aria-label={nombre} data-abrir-parada>
-                  <span class="marcador">{numero}</span>
-                  <strong class="recorrido__etiqueta">{nombre}</strong>
-                </a>
-              </li>
-            ))}
-          </ol>
+        <div class="recorrido__visor" data-bando-visor data-modo="carga" style={`--proporcion: ${marco.ancho} / ${marco.alto}`}>
+          <div class="recorrido__carga" data-bando-carga role="status">
+            <span aria-hidden="true"></span>
+            {t(idioma).mapa.cargando3d}
+          </div>
+          <div class="recorrido__plano" data-bando-plano>
+            <svg class="recorrido__mapa" viewBox={mapaBando.vista} aria-hidden="true">
+              <path class="recorrido__calles" d={mapaBando.calles} />
+              <path class="recorrido__avenidas" d={mapaBando.avenidas} />
+              <path class="recorrido__plaza" d={mapaBando.plaza} />
+              <polyline class="recorrido__borde" points={mapaBando.linea} />
+              <polyline class="recorrido__linea" points={mapaBando.linea} />
+              <polyline class="recorrido__avance" points={mapaBando.linea} pathLength="100" data-avance-bando />
+            </svg>
+            <span class="recorrido__norte">↑ {guia.norte}</span>
+            <ol class="recorrido__puntos" role="list">
+              {paradas.map(({ id, nombre, etiqueta, color, numero, x, y }) => (
+                <li data-color={color} data-parada={id} style={{
+                  left: `${(x - marco.izquierda) / marco.ancho * 100}%`,
+                  top: `${(y - marco.arriba) / marco.alto * 100}%`,
+                }}>
+                  <a href={'#' + id} aria-label={nombre} data-abrir-parada>
+                    <span class="marcador">{numero}</span>
+                    <strong class="recorrido__etiqueta">{etiqueta}</strong>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div class="recorrido__3d" data-bando-3d inert hidden></div>
         </div>
+        <noscript>
+          <style is:inline>
+            [data-bando-visor] [data-bando-plano] { display: block !important; }
+            [data-bando-visor] [data-bando-carga] { display: none !important; }
+          </style>
+        </noscript>
+        <p class="recorrido__estado" role="status" data-bando-estado></p>
         <figcaption>
           <p class="recorrido__nombres">{callesBando2026.map(({ nombre }) => nombre).join(' → ')}</p>
           <p id="nota-mapa">{guia.notaMapa}</p>
-          <a class="recorrido__credito" href="https://www.openstreetmap.org/copyright">{guia.osm}</a>
+          <p class="recorrido__credito">
+            <a href="https://www.openstreetmap.org/copyright">{guia.osm}</a>
+            <span data-bando-creditos-3d hidden>
+              <span aria-hidden="true">·</span> <a href="https://openfreemap.org">OpenFreeMap</a>
+              <span aria-hidden="true">·</span> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a>
+              <span aria-hidden="true">·</span> <a href="https://mapterhorn.com/attribution">© Mapterhorn</a>
+            </span>
+          </p>
         </figcaption>
       </figure>
     </div>
@@ -175,6 +192,9 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
 </Base>
 
 <script>
+  import { idiomaEnNavegador, t } from '../../i18n';
+  import type { ColeccionMapa3D, Mapa3D } from '../../lib/mapa3d';
+
   function abrirParada(hash: string) {
     const parada = document.getElementById(hash.slice(1));
     const detalle = parada?.querySelector<HTMLDetailsElement>(':scope > [data-detalle-parada]');
@@ -182,32 +202,150 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
   }
 
   abrirParada(window.location.hash);
+  if (window.location.hash && window.scrollY === 0) {
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+  }
   window.addEventListener('hashchange', () => abrirParada(window.location.hash));
-  document.querySelectorAll<HTMLAnchorElement>('[data-abrir-parada]').forEach((enlace) => {
-    enlace.addEventListener('click', () => abrirParada(enlace.hash));
-  });
+  const reducir = matchMedia('(prefers-reduced-motion: reduce)');
+  const ilustraciones = document.querySelectorAll('.parada__ilustracion');
+  if (!reducir.matches && 'IntersectionObserver' in window) {
+    const entrada = new IntersectionObserver((cambios) => {
+      for (const cambio of cambios) {
+        if (!cambio.isIntersecting) continue;
+        cambio.target.classList.add('parada__ilustracion--visible');
+        entrada.unobserve(cambio.target);
+      }
+    }, { threshold: 0.35 });
+    ilustraciones.forEach((ilustracion) => entrada.observe(ilustracion));
+  }
 
-  const boton = document.querySelector<HTMLButtonElement>('[data-animar-bando]');
-  const avance = document.querySelector<SVGPolylineElement>('[data-avance-bando]');
+  const recorrido = document.querySelector<HTMLElement>('[data-recorrido-bando]');
+  if (recorrido) {
+    const visor = recorrido.querySelector<HTMLElement>('[data-bando-visor]')!;
+    const plano = recorrido.querySelector<HTMLElement>('[data-bando-plano]')!;
+    const contenedor = recorrido.querySelector<HTMLElement>('[data-bando-3d]')!;
+    const estado = recorrido.querySelector<HTMLElement>('[data-bando-estado]')!;
+    const creditos = recorrido.querySelector<HTMLElement>('[data-bando-creditos-3d]')!;
+    const idioma = idiomaEnNavegador();
+    const textos = t(idioma).mapa;
+    const idRuta = recorrido.dataset.ruta!;
+    let mapa: Mapa3D | undefined;
+    let detener: (() => void) | undefined;
+    let aLaVista = !('IntersectionObserver' in window);
+    let cargando = false;
+    let fallo = false;
 
-  if (boton && avance) {
-    const reducir = matchMedia('(prefers-reduced-motion: reduce)');
-    let paseo: Animation | undefined;
+    const selectorMarcadores = '[data-abrir-parada], .marca3d--enlace';
 
-    const respetarPreferencia = () => {
-      boton.hidden = reducir.matches;
-      if (reducir.matches) paseo?.cancel();
+    const destacarParada = () => {
+      const abierta = document.querySelector('[data-detalle-parada][open]')?.parentElement;
+      recorrido.querySelectorAll<HTMLAnchorElement>(selectorMarcadores).forEach((marca) => {
+        if (abierta && marca.hash === '#' + abierta.id) marca.setAttribute('aria-current', 'location');
+        else marca.removeAttribute('aria-current');
+      });
     };
 
-    respetarPreferencia();
-    reducir.addEventListener('change', respetarPreferencia);
-    boton.addEventListener('click', () => {
-      paseo?.cancel();
-      paseo = avance.animate(
-        [{ strokeDashoffset: 100 }, { strokeDashoffset: 0 }],
-        { duration: 2300, fill: 'forwards' },
-      );
+    document.querySelectorAll('[data-detalle-parada]').forEach((detalle) => {
+      detalle.addEventListener('toggle', destacarParada);
     });
+    destacarParada();
+
+    recorrido.addEventListener('click', (evento) => {
+      if (!(evento.target instanceof Element)) return;
+      const enlace = evento.target.closest<HTMLAnchorElement>(selectorMarcadores);
+      if (enlace) abrirParada(enlace.hash);
+    });
+
+    function actualizarAnimacion() {
+      const reproducir = aLaVista && !document.hidden && !reducir.matches;
+      plano.toggleAttribute('data-animando', reproducir && visor.dataset.modo === 'plano');
+      if (reproducir && mapa) {
+        detener ??= mapa.repetir(idRuta);
+      } else {
+        detener?.();
+        detener = undefined;
+      }
+    }
+
+    function mostrarPlano() {
+      mapa?.cerrar();
+      mapa = undefined;
+      detener = undefined;
+      contenedor.replaceChildren();
+      contenedor.hidden = true;
+      contenedor.inert = true;
+      delete contenedor.dataset.cargando;
+      visor.dataset.modo = 'plano';
+      creditos.hidden = true;
+      actualizarAnimacion();
+    }
+
+    async function cargarMapa() {
+      if (!aLaVista || document.hidden || !navigator.onLine || mapa || cargando || fallo) return;
+      cargando = true;
+      try {
+        const { abrirMapa3D } = await import('../../lib/mapa3d');
+        if (!navigator.onLine) return;
+        const rutas: ColeccionMapa3D = JSON.parse(recorrido.dataset.geojson!);
+        contenedor.dataset.cargando = '';
+        contenedor.hidden = false;
+        mapa = await abrirMapa3D(contenedor, rutas, false, idioma, {
+          controles: false,
+          encuadre: { padding: contenedor.clientWidth < 400 ? 22 : 40, pitch: 49, bearing: -16 },
+        });
+        if (!navigator.onLine) {
+          mostrarPlano();
+          return;
+        }
+        delete contenedor.dataset.cargando;
+        contenedor.inert = false;
+        visor.dataset.modo = '3d';
+        creditos.hidden = false;
+        estado.textContent = '';
+        destacarParada();
+        actualizarAnimacion();
+      } catch {
+        fallo = navigator.onLine;
+        mostrarPlano();
+        estado.textContent = fallo ? textos.error3d : textos.necesitaInternet;
+      } finally {
+        cargando = false;
+      }
+    }
+
+    function actualizarMapa() {
+      actualizarAnimacion();
+      void cargarMapa();
+    }
+
+    if ('IntersectionObserver' in window) {
+      const observador = new IntersectionObserver(([entrada]) => {
+        aLaVista = entrada.intersectionRatio >= 0.15;
+        actualizarMapa();
+      }, { threshold: 0.15 });
+      observador.observe(visor);
+    }
+    reducir.addEventListener('change', actualizarAnimacion);
+    document.addEventListener('visibilitychange', actualizarMapa);
+    window.addEventListener('online', () => {
+      fallo = false;
+      estado.textContent = '';
+      actualizarMapa();
+    });
+    window.addEventListener('offline', () => {
+      if (mapa || !cargando) {
+        mostrarPlano();
+      } else {
+        visor.dataset.modo = 'plano';
+        actualizarAnimacion();
+      }
+      estado.textContent = textos.necesitaInternet;
+    });
+    if (!navigator.onLine) {
+      mostrarPlano();
+      estado.textContent = textos.necesitaInternet;
+    }
+    actualizarMapa();
   }
 </script>
 
@@ -315,14 +453,8 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
   }
 
   .recorrido__cabecera {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.4rem 0.85rem;
-    padding: 0.65rem clamp(0.85rem, 3vw, 1.35rem);
+    padding: 0.9rem clamp(0.85rem, 3vw, 1.35rem);
     border-bottom: 1px solid #d8cfb8;
-    min-height: 3.75rem;
   }
 
   .recorrido h2 {
@@ -330,36 +462,82 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
     line-height: 1;
   }
 
-  .recorrido__animar {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.3rem 0.55rem;
-    min-height: 44px;
-    font-size: 0.84rem;
-    font-weight: 800;
-    border: 1px solid #a5a3c3;
-    background: #f0efff;
-    cursor: pointer;
-  }
-
-  .recorrido__animar[hidden] {
+  .recorrido__3d[hidden] {
     display: none;
   }
 
-  .recorrido__animar:hover {
-    background: #e1dfff;
+  .recorrido__carga {
+    display: none;
+    height: 100%;
+    place-content: center;
+    justify-items: center;
+    gap: 0.65rem;
+    background: radial-gradient(ellipse at 50% 20%, #1b3051, #0a1a36 76%);
+    color: #e5ebfa;
+    font-size: 0.88rem;
+    font-weight: 700;
   }
 
-  .recorrido__animar:active {
-    translate: 0 1px;
+  [data-modo='carga'] .recorrido__carga {
+    display: grid;
+  }
+
+  .recorrido__carga span {
+    width: 1.5rem;
+    aspect-ratio: 1;
+    border: 2px solid #526281;
+    border-block-start-color: #ffe15c;
+    border-radius: 50%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .recorrido__carga span {
+      animation: cargar-bando 900ms linear infinite;
+    }
+  }
+
+  @keyframes cargar-bando {
+    to { transform: rotate(360deg); }
   }
 
   .recorrido__plano {
+    display: none;
     position: relative;
-    aspect-ratio: var(--proporcion);
+    height: 100%;
     background: #f1ead8;
     overflow: clip;
+  }
+
+  [data-modo='plano'] .recorrido__plano {
+    display: block;
+  }
+
+  .recorrido__visor {
+    position: relative;
+    aspect-ratio: var(--proporcion);
+  }
+
+  .recorrido__3d {
+    width: 100%;
+    height: 100%;
+    background: #0a1a36;
+    container-type: inline-size;
+  }
+
+  .recorrido__3d[data-cargando] {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+  }
+
+  .recorrido__estado {
+    font-size: 0.83rem;
+    padding-inline: clamp(0.85rem, 3vw, 1.35rem);
+  }
+
+  .recorrido__estado:not(:empty) {
+    padding-block: 0.5rem;
+    border-top: 1px solid #d8cfb8;
   }
 
   .recorrido__mapa {
@@ -412,6 +590,18 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
     stroke-dashoffset: 100;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    [data-animando] .recorrido__avance {
+      animation: avanzar-bando 5.5s linear infinite;
+    }
+
+    @keyframes avanzar-bando {
+      0% { stroke-dashoffset: 100; opacity: 1; }
+      65%, 80% { stroke-dashoffset: 0; opacity: 1; }
+      96%, 100% { stroke-dashoffset: 0; opacity: 0; }
+    }
+  }
+
   .recorrido__norte {
     position: absolute;
     inset: 0.5rem 0.7rem auto auto;
@@ -442,6 +632,15 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
   .recorrido__puntos a:is(:hover, :focus-visible) strong {
     text-decoration: underline;
     text-underline-offset: 0.16em;
+  }
+
+  .recorrido__puntos a[aria-current='location'] .marcador {
+    outline: 2px solid var(--azul);
+    outline-offset: 2px;
+  }
+
+  .recorrido__puntos a[aria-current='location'] .recorrido__etiqueta {
+    background: var(--parada-color);
   }
 
   .recorrido__etiqueta {
@@ -543,8 +742,8 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
     min-width: 0;
   }
 
-  .parada:target details[open] {
-    background: color-mix(in srgb, var(--parada-color) 13%, #fffcf4);
+  .parada details[open] {
+    background: #f7f1e5;
   }
 
   .parada summary {
@@ -569,8 +768,9 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
     aspect-ratio: 2.35;
     color: var(--tinta);
     overflow: clip;
+    border: 1px solid #e0d7c6;
     border-radius: 0.35rem;
-    background: color-mix(in srgb, var(--parada-color) 67%, #fffcf4);
+    background: #f5efe2;
   }
 
   .parada__ilustracion > :global(svg) {
@@ -580,7 +780,13 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
   .parada__numero {
     position: absolute;
     inset: 0.55rem auto auto 0.62rem;
-    font-size: 0.88rem;
+    display: grid;
+    place-items: center;
+    width: 1.45rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--parada-color);
+    font-size: 0.78rem;
     line-height: 1;
     font-weight: 850;
     font-variant-numeric: tabular-nums;
@@ -611,6 +817,24 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
   .parada__detalle {
     font-size: 0.96rem;
     line-height: 1.4;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .parada__ilustracion--visible {
+      animation: entrada-parada 420ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .parada details[open]:not(:has(summary:focus-visible)) .parada__detalle {
+      animation: abrir-detalle 180ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    @keyframes entrada-parada {
+      from { transform: translateY(0.35rem); opacity: 0.7; }
+    }
+
+    @keyframes abrir-detalle {
+      from { transform: translateY(-0.2rem); opacity: 0.55; }
+    }
   }
 
   .parada__control {
@@ -784,7 +1008,8 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
 
     .parada__numero {
       inset: 0.36rem auto auto 0.42rem;
-      font-size: 0.74rem;
+      width: 1.1rem;
+      font-size: 0.67rem;
     }
 
     .parada__texto {
@@ -822,10 +1047,5 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
       font-size: 1.3rem;
     }
 
-    .recorrido__animar {
-      gap: 0.25rem;
-      padding-inline: 0.4rem;
-      font-size: 0.78rem;
-    }
   }
 </style>

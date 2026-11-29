@@ -5,9 +5,8 @@
 import type { DatosOg } from '../lib/og';
 import { mapaBando } from '../lib/mapa-bando';
 
-const coloresParadas = { amarillo: '#ffe15c', turquesa: '#8ef0df', lila: '#cec2ff', rosa: '#ffb1da' };
-const paradas = mapaBando.paradas.map(({ x, y, color }) =>
-  `<circle cx="${x}" cy="${y}" r="4.6" fill="${coloresParadas[color]}" stroke="#13185a" stroke-width="1.3"/>`,
+const paradas = mapaBando.paradas.map(({ x, y, hex }) =>
+  `<circle cx="${x}" cy="${y}" r="4.6" fill="${hex}" stroke="#13185a" stroke-width="1.3"/>`,
 ).join('');
 const imagenBando = `<svg xmlns="http://www.w3.org/2000/svg" width="417" height="265" viewBox="${mapaBando.vista}">
   <rect x="${mapaBando.marco.izquierda}" y="${mapaBando.marco.arriba}" width="${mapaBando.marco.ancho}" height="${mapaBando.marco.alto}" fill="#f1ead8"/>
