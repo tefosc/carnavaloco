@@ -1,7 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { fuentesBarrios } from '../../data/barrios';
+import { estampasBarrios, referenciasEstampas } from '../../data/estampas-barrios';
+import { barrios, fuentesBarrios } from '../../data/barrios';
 import { bando2026, fuentesBando2026 } from '../../data/bando2026';
 import { fuentes as fuentesHistoria } from '../../data/carnaval';
 import { corso2026, fuentesCorso2026 } from '../../data/corso2026';
@@ -137,6 +138,22 @@ const archivo = secciones.map((seccion) => ({
         <section id={seccion.id} aria-labelledby={'titulo-' + seccion.id} data-sin-manchas>
           <h2 id={'titulo-' + seccion.id}>{seccion.titulo}</h2>
           <p class="descripcion">{seccion.descripcion}</p>
+          {seccion.id === 'barrios' && (
+            <details id="estampas-barrios">
+              <summary>{idioma === 'es' ? 'Las 26 estampas de barrio' : 'The 26 neighborhood prints'}</summary>
+              <p>{idioma === 'es' ? 'Ilustraciones creadas con IA para esta colección. Los motivos interpretan lemas, lugares y participaciones concretas de los barrios.' : 'AI-generated illustrations for this collection. The subjects draw on neighborhood mottos, places and Carnival activities.'}</p>
+              <ul class="referencias">
+                {barrios.map(b => {
+                  const estampa = estampasBarrios[b.id];
+                  const fuente = referenciasEstampas[estampa.fuente];
+                  const testimonio = estampa.relato && referenciasEstampas[estampa.relato.fuente];
+                  return <li id={'estampa-' + b.id}><strong>{b.nombre} · {estampa.titulo[idioma]}</strong><p>{estampa.origen[idioma]}. <a href={fuente.url}>{fuente.medio}</a></p>
+                    {testimonio && <p>{estampa.relato?.[idioma]} <a href={testimonio.url}>{testimonio.medio}</a></p>}
+                  </li>;
+                })}
+              </ul>
+            </details>
+          )}
           {seccion.id === 'creditos' && (
             <p class="licencia">{p.licenciaAntes}<a href={licenciaUrl}>{p.licenciaTexto} {creditoFotos.licencia}</a>.</p>
           )}

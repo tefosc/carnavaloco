@@ -29,6 +29,7 @@ const licenciaUrl = idioma === 'en' ? creditoFotos.licenciaUrl.replace('/deed.es
       <SelectorIdioma idioma={idioma} lugar="pie" />
     </div>
     <nav aria-label={txt.pie.navAria} class="pie__nav">
+      <a href={rutaDe('mi-perfil', idioma)}>{idioma === 'es' ? 'Mi perfil' : 'My profile'}</a>
       <a href={rutaDe('2027', idioma)}>{txt.pie.carnaval2027}</a>
       <a href={rutaDe('guia', idioma)}>{txt.nav.items.guia}</a>
       <a href={rutaDe('la-fiesta', idioma)}>{txt.nav.items['la-fiesta']}</a>

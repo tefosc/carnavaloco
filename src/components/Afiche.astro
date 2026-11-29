@@ -8,7 +8,7 @@ import type { Foto } from '../data/fotos';
 import { idiomaDesdeUrl, type Idioma } from '../i18n';
 
 interface Props {
-  foto: Foto;
+  foto?: Foto;
   giro?: number;
   cinta?: boolean;
   /** Ancho en que se muestra, para elegir el tamaño de imagen. */
@@ -33,7 +33,8 @@ const idioma: Idioma = idiomaProp ?? idiomaDesdeUrl(Astro.url);
 ---
 
 <div class:list={['afiche', clase]} style={`--giro:${giro}deg;--marco:${marco}`}>
-  <div class="afiche__foto trama">
+  <div class:list={['afiche__foto', { trama: foto }]}>
+    {foto ? (
     <Image
       src={foto.src}
       alt={idioma === 'en' ? foto.altEn : foto.alt}
@@ -42,6 +43,7 @@ const idioma: Idioma = idiomaProp ?? idiomaDesdeUrl(Astro.url);
       loading={carga}
       fetchpriority={carga === 'eager' ? 'high' : 'auto'}
     />
+    ) : <slot />}
   </div>
   {
     cinta && (

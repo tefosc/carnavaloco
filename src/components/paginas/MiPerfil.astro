@@ -1,0 +1,147 @@
+---
+import Base from '../../layouts/Base.astro';
+import { build } from 'rolldown';
+import Afiche from '../Afiche.astro';
+import EditorPerfil from '../EditorPerfil.astro';
+import HistoriaDeEstampa from '../HistoriaDeEstampa.astro';
+import Mascara from '../Mascara.astro';
+import PostalCarnaval from '../PostalCarnaval.astro';
+import { estampasBarrios } from '../../data/estampas-barrios';
+import { barrios } from '../../data/barrios';
+import { rutaDe } from '../../i18n/rutas';
+import type { Idioma } from '../../i18n';
+import '../../styles/mi-carnaval.css';
+
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const t = (es: string, en: string) => idioma === 'es' ? es : en;
+const titulo = t('Mi perfil', 'My profile');
+const editor = rutaDe('mi-carnaval', idioma);
+const coleccion = t('Mis credenciales', 'My passes');
+const ediciones = t('Mis ediciones','My editions');
+const compras = t('Mis compras','My purchases');
+const general = t('Mi credencial del Carnaval','My Carnival pass');
+const barrial = t('Mi credencial de barrio','My neighborhood pass');
+const directorio = barrios.map(({id,nombre,lema,apodo,color}) => ({
+  id, nombre, lema, apodo, color, estampa: estampasBarrios[id].titulo[idioma],
+}));
+const { output: [inicio] } = await build({
+  input: 'src/lib/mi-perfil.ts',
+  write: false,
+  output: { format: 'iife', minify: true },
+});
+---
+<Base {idioma} title={titulo} description={t('Tu barrio, tus credenciales y tus ediciones del Carnaval de Cajamarca.', 'Your neighborhood, passes and editions of Cajamarca Carnival.')} indexable={false}>
+  <div class="mi-carnaval" data-mi-perfil data-barrios={JSON.stringify(directorio)} data-sin-manchas>
+    <template id="modelo-mascara"><Mascara cucuruchoAlto id="pase-mascara" /></template>
+    <div class="envoltura">
+      <p id="aviso-pases" role="status"></p>
+      <noscript><h1>{titulo}</h1><p>{t('Activa JavaScript para abrir tu perfil local.','Enable JavaScript to open your local profile.')}</p></noscript>
+      <section id="perfil-pases" class="perfil-pases" aria-labelledby="alias-perfil" hidden>
+        <header class="perfil-cabecera" id="cabecera-perfil" data-modo="bienvenida">
+          <div class="contenido-portada">
+            <div class="identidad-perfil">
+              <p class="nombre-pagina" id="nombre-pagina" hidden>{t('Mi perfil carnavalero','My Carnival profile')}</p>
+              <h1 id="alias-perfil" tabindex="-1"></h1>
+              <p id="procedencia-perfil" hidden></p>
+              <time id="fecha-perfil" hidden></time>
+            </div>
+            <div class="invitacion-eleccion" id="invitacion-eleccion">
+              <h2 id="titulo-invitacion">{t('¿De qué barrio eres?', 'Which neighborhood is yours?')}</h2>
+              <p>{t('Elige un barrio para llevar su estampa y sus colores en tu perfil.', 'Choose a neighborhood to bring its print and colors to your profile.')}</p>
+              <div class="acciones-portada">
+                <button class="accion-barrio" type="button" id="elegir-barrio">{t('Elegir mi barrio','Choose my neighborhood')}</button>
+                <button class="accion-luego" type="button" id="barrio-luego">{t('En otro momento','Maybe later')}</button>
+              </div>
+            </div>
+            <button type="button" id="editar-datos" class="editar-datos" hidden>{t('Editar perfil','Edit profile')}</button>
+          </div>
+          <figure class="referencia-barrio" id="referencia-barrio" aria-live="polite" aria-atomic="true">
+            <Afiche class="lamina-barrio" giro={2} cinta marco="#fff3db">
+              <img id="imagen-barrio" width="418" height="418" alt="" />
+            </Afiche>
+            <figcaption>
+              <small>{t('Mi barrio','My neighborhood')}</small>
+              <strong id="nombre-muestra"></strong>
+              <p id="lema-perfil" lang="es"></p>
+              <button type="button" class="leer-estampa" popovertarget="historia-estampa">
+                <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 5c-2-2-5-2-8-1v11c3-1 6-1 8 1 2-2 5-2 8-1V4c-3-1-6-1-8 1Zm0 0v11"/></svg>
+                {t('La historia de esta estampa','The story behind this print')}
+              </button>
+            </figcaption>
+          </figure>
+          <PostalCarnaval {idioma} />
+          <HistoriaDeEstampa {idioma} />
+          <EditorPerfil {idioma} />
+        </header>
+        <div class="perfil-cuerpo" id="coleccion-perfil" hidden>
+          <section class="cartera" id="mis-pases" aria-labelledby="titulo-cartera">
+            <div class="encabezado-edicion">
+              <h2 id="estado-edicion">{t('Sé parte del Carnaval 2027','Join Carnival 2027')}</h2>
+              <div class="resumen-cartera">
+                <h3 id="titulo-cartera" tabindex="-1">{coleccion}</h3>
+                <span id="total-cartera"></span>
+              </div>
+            </div>
+            <div class="pases-juntos">
+              {(['general','barrio'] as const).map(tipo=>(
+                <div class="lugar-pase">
+                <article data-pieza={tipo} class="pieza" hidden>
+                  <a data-abrir class="miniatura-pase" tabindex="-1" aria-hidden="true" referrerpolicy="same-origin">
+                    <canvas role="img" width="660" height="860"></canvas>
+                  </a>
+                  <div class="detalle-pieza">
+                    <div class="titulo-pieza">
+                      <h3>{tipo === 'general' ? general : barrial}</h3>
+                        <a href={editor + '#' + tipo} aria-label={tipo === 'general' ? t('Editar mi credencial', 'Edit my pass') : t('Editar credencial de barrio','Edit neighborhood pass')} title={t('Editar','Edit')}>
+                          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="m4 12 9-9 4 4-9 9-5 1z M11 5l4 4"/></svg>
+                        </a>
+                    </div>
+                    <p data-estampa></p>
+                    <div class="acciones-pieza">
+                      <a data-vista referrerpolicy="same-origin">
+                        <svg aria-hidden="true" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M2 2h6v6H2z M12 2h6v6h-6z M2 12h6v6H2z M12 11v4h3v3h3v-4 M16 11h2"/></svg>
+                        {t('Ver QR','View QR')}
+                      </a>
+                      <button type="button" data-historia>
+                        <svg aria-hidden="true" viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>
+                        {t('Descargar historia','Download story')}
+                      </button>
+                    </div>
+                  </div>
+                </article>
+                <article id={'invita-' + tipo} class="pieza pieza-pendiente">
+                  <svg class="silueta-pase" aria-hidden="true" viewBox="0 0 86 112" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round">
+                    <rect x="3" y="3" width="80" height="106" rx="4" stroke-dasharray="3 3"/>
+                    <path d="M5 86h76M14 97h31"/>
+                    {tipo === 'general' ? (
+                      <g><path d="m30 43 10-26 12 26M28 46q14-6 27 0l-3 13-11 8-11-9z"/><path d="M34 50l4 1m7 0 4-1M37 58q4 3 8 0"/></g>
+                    ) : (
+                      <g><path d="M14 62h58M18 62V43l11-10 12 10v19m0-14 11-10 15 11v13M27 61V52h6v9M50 52h7v6h-7z"/><path d="M14 29q22 6 54-7m-46 10 4 5 3-5m12-2 5 4 2-6"/></g>
+                    )}
+                  </svg>
+                  <div class="detalle-pieza">
+                    <h3>{tipo === 'general' ? general : barrial}</h3>
+                    <p id={'detalle-' + tipo}>{tipo === 'general' ? t('Elige tu estampa de la edición 2027.','Choose your print for the 2027 edition.') : t('Lleva tu barrio en la edición 2027.','Represent your neighborhood in the 2027 edition.')}</p>
+                    <a class="crear-pieza" href={editor + '#' + tipo}>{tipo === 'general' ? t('Crear mi primera credencial','Create my first pass') : t('Crear mi credencial de barrio','Create my neighborhood pass')}</a>
+                  </div>
+                </article>
+                </div>
+              ))}
+            </div>
+          </section>
+          <aside class="registro">
+            <section id="mis-ediciones" aria-labelledby="titulo-ediciones"><h2 id="titulo-ediciones">{ediciones}</h2><p id="edicion-vacia" hidden>{t('Tus ediciones aparecerán al crear una credencial.','Your editions appear when you create a pass.')}</p><p class="registro-edicion" id="edicion-activa"><strong>2027</strong><span id="cuenta-pases"></span></p></section>
+            <section id="mis-compras" aria-labelledby="titulo-compras"><h2 id="titulo-compras">{compras}</h2><p>{t('Todavía no tienes compras.','You have no purchases yet.')}</p></section>
+            <p class="nota-local">{t('Tu colección se guarda en este navegador.','Your collection is saved in this browser.')}</p>
+          </aside>
+        </div>
+      </section>
+      <script is:inline set:html={inicio.code} />
+    </div>
+  </div>
+</Base>
+<script>
+  import * as impresion from '../../lib/arte-credencial';
+  document.dispatchEvent(new CustomEvent('perfil:impresion', { detail: impresion }));
+</script>

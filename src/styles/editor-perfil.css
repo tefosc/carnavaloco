@@ -1,0 +1,141 @@
+.editor-perfil {
+  --fondo-barrio: #f4d7b0;
+  --tinta-barrio: #483625;
+  --acento-barrio: #d58d54;
+  --papel-editor: #fffaf0;
+  color: #302d29;
+  background: var(--papel-editor);
+  border: 0;
+  border-radius: 1rem;
+  padding: 0;
+  margin: auto;
+  width: min(48rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 1rem 4rem #21172838;
+}
+.editor-perfil::backdrop { background: rgb(25 20 31 / 50%); }
+html:has(.editor-perfil[open]) { overflow: hidden; }
+.editor-perfil form { display: grid; }
+.editor-perfil__barra, .editor-perfil__acciones {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  padding: .75rem 1.5rem;
+  background: var(--papel-editor);
+}
+.editor-perfil__barra { justify-content: space-between; border-bottom: 1px solid #ddd4c5; }
+.editor-perfil .editor-perfil__barra h2 { font: 720 1.6rem/1.15 var(--texto); }
+.editor-perfil__barra button {
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  width: 44px;
+}
+.editor-perfil__interior { display: grid; grid-template-columns: minmax(0, .87fr) minmax(0, 1.13fr); }
+.prueba-identidad {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1.2rem;
+  padding: 1.6rem;
+  background: var(--fondo-barrio);
+  color: var(--tinta-barrio);
+}
+.prueba-identidad__papel {
+  position: relative;
+  width: min(100%, 13.5rem);
+  padding: .8rem .9rem 1.1rem;
+  background: #fff6e4;
+  box-shadow: 0 .3rem .8rem #56402524;
+  transform: rotate(-3deg);
+  text-align: center;
+}
+.prueba-identidad__papel::before {
+  content: '';
+  position: absolute;
+  top: -.45rem;
+  left: 35%;
+  width: 30%;
+  height: 1rem;
+  background: rgb(246 224 172 / 78%);
+  rotate: 3deg;
+}
+#arte-borrador {
+  display: grid;
+  grid-template: 1fr / 1fr;
+  aspect-ratio: 1;
+  align-items: center;
+  mix-blend-mode: multiply;
+  overflow: hidden;
+}
+#arte-borrador img { grid-area: 1 / 1; width: 100%; max-height: 100%; object-fit: contain; }
+#alias-borrador, #barrio-borrador { display: block; overflow-wrap: anywhere; }
+#alias-borrador { font: 750 clamp(1.6rem, 3vw, 2.3rem)/1.03 var(--display); margin-top: .5rem; }
+#barrio-borrador { font: italic 1rem/1.4 Georgia, serif; margin-top: .3rem; }
+.leer-borrador, #cancelar-editor {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  cursor: pointer;
+}
+.editor-perfil__campos { min-width: 0; padding: 1.4rem 1.5rem 1rem; }
+.editor-perfil__campos > label, .editor-perfil legend { font-weight: 730; }
+.editor-perfil fieldset { min-width: 0; border: 0; margin: 1rem 0 0; padding: 0; }
+#nombre-perfil, .buscador-barrios {
+  width: 100%;
+  background: #fffcf5;
+  color: #302d29;
+  border: 1px solid #948878;
+  border-radius: .4rem;
+  margin-top: .35rem;
+}
+#nombre-perfil { padding: .65rem .8rem; min-height: 46px; font-size: 1rem; }
+.buscador-barrios { display: flex; gap: .5rem; align-items: center; padding-inline: .75rem; }
+.buscador-barrios:focus-within, #nombre-perfil:focus-visible { outline: 2px solid #315a48; outline-offset: 2px; }
+.buscador-barrios input { width: 100%; min-width: 0; min-height: 44px; border: 0; background: transparent; color: inherit; outline: 0; font-size: 1rem; }
+.lista-estampas { position: relative; max-height: 12rem; overflow-y: auto; overscroll-behavior: contain; margin-top: .55rem; }
+.lista-estampas label, .sin-barrio { display: flex; align-items: center; gap: .6rem; min-height: 44px; cursor: pointer; }
+.lista-estampas label { padding: .35rem .55rem; border-bottom: 1px solid #dfd7c9; }
+.lista-estampas label:has(:checked) { background: var(--fondo-barrio); color: var(--tinta-barrio); font-weight: 700; }
+.lista-estampas input { order: 1; margin-left: auto; }
+.lista-estampas img { mix-blend-mode: multiply; border-radius: .2rem; }
+.editor-perfil input[type=radio] { width: 1rem; height: 1rem; accent-color: #325942; }
+.sin-barrio { font-size: .92rem; }
+#sin-coincidencias { margin-block: .75rem; }
+.editor-perfil__acciones { justify-content: flex-end; border-top: 1px solid #ddd4c5; }
+#error-editor { color: #842739; }
+.editor-perfil #guardar-datos { min-height: 46px; color: #fffaf0; background: #284a39; border: 0; border-radius: .45rem; padding: .65rem 1.2rem; cursor: pointer; }
+@media (max-width: 600px) {
+  .editor-perfil { margin: auto 0 0; width: 100%; max-width: none; max-height: calc(100dvh - .7rem); border-radius: 1rem 1rem 0 0; }
+  .editor-perfil__interior { grid-template-columns: 1fr; }
+  .editor-perfil__barra, .editor-perfil__acciones { padding: .55rem 1rem; }
+  .editor-perfil__acciones { position: sticky; bottom: 0; padding-bottom: max(.55rem, env(safe-area-inset-bottom)); }
+  .prueba-identidad { display: flex; align-items: center; justify-content: space-between; padding: .85rem 1rem; gap: .8rem; }
+  .prueba-identidad__papel { width: min(100%, 15rem); display: grid; grid-template-columns: 3.4rem 1fr; align-items: center; column-gap: .65rem; padding: .5rem .65rem; transform: rotate(-2deg); text-align: left; }
+  #arte-borrador { grid-row: span 2; }
+  #alias-borrador { align-self: end; font-size: 1.4rem; margin: 0; }
+  #barrio-borrador { align-self: start; font-size: .88rem; margin: .15rem 0 0; }
+  .prueba-identidad .leer-borrador { max-width: 8rem; line-height: 1.25; }
+  .editor-perfil__campos { padding: .85rem 1rem .4rem; }
+  .lista-estampas { max-height: clamp(6rem, 21dvh, 11rem); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .editor-perfil { opacity: 0; transform: translateY(12px) scale(.985); transition: opacity 150ms ease-out, transform 190ms cubic-bezier(.23,1,.32,1), display 190ms allow-discrete, overlay 190ms allow-discrete; }
+  .editor-perfil[open] { opacity: 1; transform: none; }
+  .editor-perfil::backdrop { opacity: 0; transition: opacity 150ms ease-out, display 190ms allow-discrete, overlay 190ms allow-discrete; }
+  .editor-perfil[open]::backdrop { opacity: 1; }
+  .prueba-identidad { transition: background-color 160ms ease-out, color 160ms ease-out; }
+  @starting-style {
+    .editor-perfil[open] { opacity: 0; transform: translateY(12px) scale(.985); }
+    .editor-perfil[open]::backdrop { opacity: 0; }
+  }
+}

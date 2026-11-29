@@ -12,6 +12,14 @@ Manage the background server with `astro dev stop`, `astro dev status`, and `ast
 
 The production build automatically precaches local pages and assets. When adding a feature that depends on network data, include a local fallback for its offline flow. Extend the browser tests when adding or changing an offline flow, and run pnpm test:offline.
 
+## Scrolling
+
+Keep native scrollbars hidden on both axes throughout the app, including pages, dialogs, lists, and horizontal galleries. Use the shared rule in `src/styles/global.css` for new components. Preserve native scrolling with touch, mouse wheel, trackpad, and keyboard.
+
+## Design and release
+
+For visitor-facing features, reuse the carnival’s illustrated neighborhood prints, lettering and colors where they help people recognize the place or the action. Check the flow on both mobile and desktop. When publishing an approved change, group the feature in one clearly named commit on `main`.
+
 ## Documentation
 
 Full documentation: https://docs.astro.build

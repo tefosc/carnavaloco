@@ -1,0 +1,87 @@
+---
+import Base from '../../layouts/Base.astro';
+import Mascara from '../Mascara.astro';
+import { catalogo, series } from '../../data/series-credencial';
+import { barrios } from '../../data/barrios';
+import { build } from 'rolldown';
+import { rutaDe } from '../../i18n/rutas';
+import type { Idioma } from '../../i18n';
+import '../../styles/mi-carnaval.css';
+
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const t = (es: string, en: string) => idioma === 'es' ? es : en;
+const titulo = t('Mi Carnaval', 'My Carnival');
+const barriosImpresos = barrios.map(({id,nombre,lema})=>({id,nombre,lema}));
+const { output: [inicio] } = await build({
+  input: 'src/lib/mi-carnaval.ts', write: false, output: { format: 'iife', minify: true },
+});
+---
+<Base {idioma} title={titulo} description={t('Tu colección de credenciales del Carnaval de Cajamarca.', 'Your collection of Cajamarca Carnival passes.')} indexable={false}>
+  <div class="mi-carnaval" data-mi-carnaval hidden data-barrios={JSON.stringify(barriosImpresos)} data-sin-manchas>
+    <template id="modelo-mascara"><Mascara cucuruchoAlto id="pase-mascara" /></template>
+    <div class="envoltura">
+      <header class="coleccion-nav">
+        <a href={rutaDe('mi-perfil', idioma)}>{t('Mi perfil', 'My profile')}</a>
+        <span>{t('Colección','Collection')} <strong>2027</strong></span>
+        <img src="/credenciales/caja-ilustrada.png" alt="" width="160" height="154" />
+      </header>
+
+
+      <p id="aviso-pases" role="status" aria-live="polite"></p>
+
+      <section id="taller-pase" class="taller" aria-labelledby="titulo-taller">
+        <div class="mesa-formulario">
+          <h1 id="titulo-taller" tabindex="-1">{t('Mi credencial 2027','My 2027 pass')}</h1>
+          <p id="intro-taller" class="entradilla">{t('Doce estampas de Cajamarca. Elige la tuya y fírmala con tu nombre.','Twelve Cajamarca prints. Choose yours and sign it with your name.')}</p>
+          <form id="form-pase">
+            <div id="campo-alias">
+              <label for="alias-pase">{t('Nombre en tu credencial','Name on your pass')}</label>
+              <input id="alias-pase" name="alias" maxlength="32" placeholder={t('Tu nombre o alias','Your name or alias')} autocomplete="nickname" required />
+            </div>
+            <div id="campo-barrio" hidden>
+              <label for="barrio-pase">{t('Elige tu barrio','Choose your neighborhood')}</label>
+              <select id="barrio-pase" name="barrio">
+                <option value="">{t('Selecciona un barrio','Select a neighborhood')}</option>
+                {barrios.map(b=><option value={b.id}>{b.nombre}</option>)}
+              </select>
+            </div>
+            <p id="lema-barrio" lang="es" hidden></p>
+            <fieldset class="series">
+              <legend>{t('Diseño de tu credencial','Pass design')}</legend>
+              <div class="muestrario">
+                {series.map(id => (
+                  <label class="selector-serie">
+                    <input type="radio" name="serie" value={id} checked={id === 'malla'} />
+                    <img id={'muestra-' + id} src={'/credenciales/estampas/' + id + '.webp'} alt="" width="160" height="72" decoding="async" />
+                    <strong>{catalogo[id][idioma === 'es' ? 0 : 1]}</strong>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <button class="ver-prueba" id="ver-prueba" type="button">{t('Ver este diseño','Preview this design')}</button>
+            <div class="acciones-pase">
+              <button class="accion-principal" id="guardar-pase" type="submit" disabled>{t('Crear mi credencial 2027','Create my 2027 pass')}</button>
+              <a href={rutaDe('mi-perfil', idioma)} id="cancelar-pase" hidden>{t('Volver al perfil','Back to profile')}</a>
+            </div>
+            <p class="nota-local">{t('Al compartir tu QR, los demás podrán ver el nombre que elijas y el diseño de tu credencial.','Anyone you share your QR with can see your chosen name and pass design.')}</p>
+          </form>
+        </div>
+        <figure class="mesa-impresion">
+
+          <canvas class="impresion" role="img" id="prueba-pase" width="660" height="860"></canvas>
+          <figcaption><strong id="serie-activa">{t('Medallón','Medallion')}</strong><span id="detalle-serie">{t('Orla de filigrana','Filigree border')}</span></figcaption>
+        </figure>
+      </section>
+
+    </div>
+  </div>
+  <noscript>
+    <div class="envoltura">
+      <h1>{t('Mi credencial 2027','My 2027 pass')}</h1>
+      <p>{t('Activa JavaScript para abrir tus credenciales.', 'Enable JavaScript to open your passes.')}</p>
+      <img id="muestra-inicial" class="impresion" src={'/credenciales/medallon-' + idioma + '.webp'} alt={t('Medallón con máscara de malla y cucurucho', 'Medallion with mesh mask and tall carnival hat')} width="440" height="573" fetchpriority="high" />
+    </div>
+  </noscript>
+  <script is:inline set:html={inicio.code} />
+</Base>

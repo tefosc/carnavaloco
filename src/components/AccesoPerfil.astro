@@ -1,0 +1,63 @@
+---
+import { barrios } from '../data/barrios';
+import { rutaDe, type Idioma } from '../i18n/rutas';
+
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const es = idioma === 'es';
+const perfil = rutaDe('mi-perfil', idioma);
+---
+<a class="boleto-perfil" id="acceso-perfil" href={perfil + '#crear'} data-perfil={perfil} data-barrios={JSON.stringify(barrios.map(b => b.id))}>
+  <img src="/credenciales/clon-ilustrado.png" width="64" height="72" alt="" />
+  <span class="boleto-perfil__texto">
+    <strong data-nuevo>{es ? 'Crear mi perfil' : 'Create my profile'}</strong>
+    <strong data-con-perfil hidden>{es ? 'Abrir mi perfil' : 'Open my profile'}</strong>
+    <span>{es ? 'Mi barrio y mis credenciales 2027' : 'My neighborhood and my 2027 passes'}</span>
+  </span>
+  <span class="boleto-perfil__flecha" aria-hidden="true">→</span>
+</a>
+
+<script>
+  import { cargarPerfil, clavePerfil } from '../lib/credenciales-locales';
+
+  const acceso = document.querySelector<HTMLAnchorElement>('#acceso-perfil')!;
+  const barrios = new Set<string>(JSON.parse(acceso.dataset.barrios!));
+  function actualizarAcceso() {
+    let existe = false;
+    try { existe = Boolean(cargarPerfil(barrios)); } catch {}
+    acceso.href = acceso.dataset.perfil + (existe ? '' : '#crear');
+    acceso.querySelector<HTMLElement>('[data-nuevo]')!.hidden = existe;
+    acceso.querySelector<HTMLElement>('[data-con-perfil]')!.hidden = !existe;
+  }
+  actualizarAcceso();
+  window.addEventListener('pageshow', actualizarAcceso);
+  window.addEventListener('storage', evento => {
+    if (!evento.key || evento.key === clavePerfil) actualizarAcceso();
+  });
+</script>
+
+<style>
+  .boleto-perfil {
+    display: inline-grid;
+    grid-template-columns: 3.7rem minmax(0, 1fr) 2.7rem;
+    align-items: center;
+    gap: .75rem;
+    order: 1;
+    width: fit-content;
+    max-width: 100%;
+    margin-block: 0 1.2rem;
+    padding: .45rem .7rem .45rem .85rem;
+    background: #fff2cd;
+    color: #452046;
+    border-radius: .25rem;
+    box-shadow: 0 .25rem .5rem #4a14222b;
+    text-decoration: none;
+  }
+  .boleto-perfil img { width: 100%; height: 3.8rem; object-fit: contain; }
+  .boleto-perfil__texto { display: grid; gap: .15rem; }
+  .boleto-perfil__texto strong { font: 800 1.65rem/1 var(--display); }
+  .boleto-perfil__texto span { font-size: .85rem; line-height: 1.25; }
+  .boleto-perfil__flecha { display: grid; align-items: center; align-self: stretch; justify-content: end; border-left: 2px dashed #a88868; font-size: 1.65rem; }
+  .boleto-perfil:is(:hover,:focus-visible) strong { text-decoration: underline; text-underline-offset: .12em; }
+  @media (max-width: 900px) { .boleto-perfil { margin-block: 0; } }
+</style>

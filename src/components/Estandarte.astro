@@ -1,4 +1,5 @@
 ---
+import { estampasBarrios, imagenDeBarrio } from '../data/estampas-barrios';
 import type { Barrio } from '../data/barrios';
 import { idiomaDesdeUrl, rutaBarrio, t, type Idioma } from '../i18n';
 import { formatearAniversario } from '../lib/barrios';
@@ -17,7 +18,8 @@ const palabraMasLarga = Math.max(...nombre.split(' ').map((palabra) => palabra.l
 ---
 
 <a class="estandarte flecos" href={rutaBarrio(id, idioma)} data-color={color}>
-  <span class="estandarte__sector" aria-hidden="true">{sector ?? '✶'}</span>
+  <img class="estandarte__estampa" src={imagenDeBarrio(id)} alt={estampasBarrios[id].titulo[idioma]} width="418" height="418" loading="lazy" />
+  {sector && <span class="estandarte__sector">Sector {sector}</span>}
   <span class="estandarte__nombre" style={`--largo:${palabraMasLarga}`} translate="no">{nombre}</span>
   {apodo && <span class="estandarte__apodo">{apodo}</span>}
   {aniversario && <span class="estandarte__aniversario">{p.estandarteCumple(formatearAniversario(aniversario, idioma))}</span>}
@@ -50,14 +52,8 @@ const palabraMasLarga = Math.max(...nombre.split(' ').map((palabra) => palabra.l
     translate: 0 -5px;
   }
 
-  .estandarte__sector {
-    font-family: var(--display);
-    font-weight: 900;
-    font-size: clamp(3.6rem, 17vw, 5.4rem);
-    line-height: 0.8;
-    opacity: 0.9;
-  }
-
+  .estandarte__estampa { width: 100%; height: clamp(7.5rem, 15vw, 12rem); object-fit: contain; background: #fff4dc; border-radius: .12rem; }
+  .estandarte__sector { font: 650 .85rem/1.2 var(--texto); }
   .estandarte__nombre {
     font-family: var(--display);
     font-weight: 900;

@@ -1,0 +1,73 @@
+---
+import Mascara from './Mascara.astro';
+import { rutaDe, type Idioma } from '../i18n/rutas';
+
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const en = idioma === 'en';
+---
+<a id="postal-carnaval" class="postal-carnaval" href={rutaDe('2027', idioma)} hidden>
+  <span class="postal-carnaval__tipo">
+    <span class="postal-carnaval__titulo" lang="es">Carnaval<br/>de Cajamarca</span>
+    <span class="postal-carnaval__anio">2027</span>
+    <span class="postal-carnaval__enlace">
+      {en ? 'Explore the edition' : 'Explorar la edición'}
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg>
+    </span>
+  </span>
+  <span class="postal-carnaval__dibujo" aria-hidden="true">
+    <Mascara id="clon-postal-perfil" cucuruchoAlto />
+  </span>
+</a>
+
+<style>
+  .postal-carnaval {
+    width: min(100%, 30rem);
+    justify-self: center;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    container-type: inline-size;
+    align-items: center;
+    padding: clamp(1rem, 2.3vw, 2rem);
+    background: #302258;
+    border: .38rem solid #fff8e7;
+    outline: 1px solid #b59b80;
+    box-shadow: 0 .4rem .85rem #623d2724;
+    rotate: 2deg;
+    text-decoration: none;
+  }
+  .postal-carnaval::before {
+    content: '';
+    position: absolute;
+    width: 20%;
+    height: 1rem;
+    background: #ffedcaca;
+    top: -.58rem;
+    left: 38%;
+    rotate: -5deg;
+  }
+  .postal-carnaval__tipo { display: grid; justify-items: start; color: #fff6db; }
+  .postal-carnaval__titulo { font: 760 clamp(1.45rem, 10.5cqi, 3rem)/.97 var(--display); white-space: nowrap; }
+  .postal-carnaval__anio { color: #ffce57; font: 850 clamp(2.65rem, 5.8vw, 5.3rem)/1 var(--display); }
+  .postal-carnaval__enlace { display: flex; align-items: center; gap: .4rem; margin-top: 1rem; font: 640 .9rem/1.25 var(--texto); }
+  .postal-carnaval:is(:hover, :focus-visible) .postal-carnaval__enlace { text-decoration: underline; text-underline-offset: .2em; }
+  .postal-carnaval__dibujo { display: grid; justify-items: center; position: relative; }
+  .postal-carnaval__dibujo :global(svg) { width: 87%; height: auto; rotate: 8deg; }
+  .postal-carnaval__dibujo::after {
+    content: '';
+    position: absolute;
+    bottom: -1%;
+    right: -3%;
+    width: 96%;
+    aspect-ratio: 3;
+    background: url('/credenciales/serpentinas.png') center / contain no-repeat;
+    rotate: -9deg;
+  }
+  @media (max-width: 600px) {
+    .postal-carnaval { width: min(97%, 23rem); grid-template-columns: 1.4fr 1fr; }
+    .postal-carnaval__dibujo :global(svg) { width: min(90%, 5rem); }
+    .postal-carnaval__enlace { margin-top: .55rem; }
+  }
+</style>

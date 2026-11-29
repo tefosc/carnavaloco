@@ -1,4 +1,5 @@
 ---
+import { estampasBarrios, imagenDeBarrio } from '../../data/estampas-barrios';
 import Base from '../../layouts/Base.astro';
 import CabezaPagina from '../CabezaPagina.astro';
 import AniversarioBarrio from '../AniversarioBarrio.astro';
@@ -59,9 +60,11 @@ const mensajeCompartir = `${nombre}${apodo ? `, ${apodo.toLowerCase()}` : ''}: $
     {lema && <p class="cabecera__lema" lang={idioma === 'en' ? 'es' : undefined}>«{lema}»</p>}
     {lemaGlosa && <p class="cabecera__glosa">{lemaGlosa}</p>}
     {fechaAniversario && <p class="cabecera__aniversario">{p.fichaAniversario(fechaAniversario)}</p>}
-    <p slot="lado" class="cabecera__sector">
-      {sector ? p.fichaSector(sector) : p.fichaBarrioCarnaval}
-    </p>
+    <figure slot="lado" class="lamina-ficha">
+      <img src={imagenDeBarrio(barrio.id)} alt={estampasBarrios[barrio.id].titulo[idioma]} width="418" height="418"/>
+      <figcaption class="cabecera__sector">
+      {sector ? p.fichaSector(sector) : p.fichaBarrioCarnaval}</figcaption>
+    </figure>
   </CabezaPagina>
 
   {aniversario && <AniversarioBarrio nombre={nombre} aniversario={aniversario} idioma={idioma} />}
@@ -133,6 +136,8 @@ const mensajeCompartir = `${nombre}${apodo ? `, ${apodo.toLowerCase()}` : ''}: $
     font-weight: 700;
   }
 
+  .lamina-ficha { margin: 0; display: grid; justify-items: center; gap: .6rem; }
+  .lamina-ficha img { width: clamp(6rem, 17vw, 13rem); height: auto; border: 3px solid var(--tinta); transform: rotate(2deg); }
   .cabecera__sector {
     font-family: var(--display);
     font-weight: 900;

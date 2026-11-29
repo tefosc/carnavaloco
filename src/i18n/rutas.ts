@@ -1,6 +1,9 @@
 export type Idioma = 'es' | 'en';
 
 export type ClaveRuta =
+  | 'credencial'
+  | 'mi-perfil'
+  | 'mi-carnaval'
   | 'inicio'
   | '2027'
   | 'guia'
@@ -20,6 +23,9 @@ export type ClaveRuta =
   | 'sin-conexion';
 
 export const RUTAS: Record<ClaveRuta, Record<Idioma, string>> = {
+  credencial: { es: '/credencial/', en: '/en/pass/' },
+  'mi-perfil': { es: '/mi-perfil/', en: '/en/my-profile/' },
+  'mi-carnaval': { es: '/mi-carnaval/', en: '/en/my-carnival/' },
   inicio: { es: '/', en: '/en/' },
   '2027': { es: '/2027/', en: '/en/2027/' },
   guia: { es: '/guia/', en: '/en/guide/' },
@@ -44,6 +50,9 @@ export const RUTAS: Record<ClaveRuta, Record<Idioma, string>> = {
  * Se van agregando conforme avanzan las fases de traducción.
  */
 export const RUTAS_EN_LISTAS = new Set<ClaveRuta>([
+  'credencial',
+  'mi-perfil',
+  'mi-carnaval',
   'inicio',
   '2027',
   'guia',

@@ -1,0 +1,56 @@
+---
+import { barrios } from '../data/barrios';
+import { imagenDeBarrio } from '../data/estampas-barrios';
+import type { Idioma } from '../i18n/rutas';
+import '../styles/editor-perfil.css';
+
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const t = (es: string, en: string) => idioma === 'es' ? es : en;
+---
+<dialog id="editor-perfil" class="editor-perfil" aria-labelledby="titulo-datos">
+  <form id="datos-perfil">
+    <div class="editor-perfil__barra">
+      <h2 id="titulo-datos" tabindex="-1" autofocus>{t('Crea tu perfil','Create your profile')}</h2>
+      <button id="cerrar-editor" type="button" aria-label={t('Cerrar','Close')}>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m6 6 12 12M6 18 18 6"/></svg>
+      </button>
+    </div>
+    <div class="editor-perfil__interior">
+      <div class="prueba-identidad">
+        <div class="prueba-identidad__papel">
+          <div id="arte-borrador" aria-hidden="true"></div>
+          <strong id="alias-borrador"></strong>
+          <span id="barrio-borrador"></span>
+        </div>
+        <button class="leer-borrador" type="button" popovertarget="historia-estampa" hidden>{t('La historia de esta estampa','The story behind this print')}</button>
+      </div>
+      <div class="editor-perfil__campos">
+        <label for="nombre-perfil">{t('Tu nombre o alias','Your name or nickname')}</label>
+        <input id="nombre-perfil" required maxlength="32" autocomplete="nickname" placeholder={t('¿Cómo te llaman?', 'What do people call you?')} />
+        <p>{t('Tu perfil se guarda en este navegador. Puedes elegir tu barrio ahora o más adelante.', 'Your profile stays in this browser. Pick your neighborhood now or later.')}</p>
+        <fieldset>
+          <legend>{t('Tu barrio','Your neighborhood')}</legend>
+          <label class="buscador-barrios">
+            <svg viewBox="0 0 20 20" width="18" height="18" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5"/><path d="m12 12 5 5"/></svg>
+            <input type="search" id="buscar-barrio" aria-label={t('Buscar barrio','Find a neighborhood')} placeholder={t('Buscar entre 26 barrios','Search 26 neighborhoods')} autocomplete="off" />
+          </label>
+          <div class="lista-estampas" id="lista-estampas">
+            {barrios.map(b => <label>
+              <input type="radio" name="barrio" value={b.id} />
+              <img src={imagenDeBarrio(b.id)} alt="" width="36" height="36" loading="lazy" />
+              <span>{b.nombre}</span>
+            </label>)}
+          </div>
+          <p id="sin-coincidencias" role="status" hidden>{t('Ningún barrio con ese nombre.', 'No matching neighborhoods.')}</p>
+          <label class="sin-barrio"><input type="radio" name="barrio" value="" />{t('Elegir barrio más adelante','Choose a neighborhood later')}</label>
+        </fieldset>
+      </div>
+    </div>
+    <div class="editor-perfil__acciones">
+      <p id="error-editor" role="alert" hidden></p>
+      <button id="cancelar-editor" type="button">{t('Cancelar','Cancel')}</button>
+      <button id="guardar-datos" class="accion-principal" type="submit">{t('Crear mi perfil','Create my profile')}</button>
+    </div>
+  </form>
+</dialog>

@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import Chicha from '../Chicha.astro';
 import Afiche from '../Afiche.astro';
 import AgendaPortada from '../AgendaPortada.astro';
+import AccesoPerfil from '../AccesoPerfil.astro';
 import Cinta from '../Cinta.astro';
 import Banderolas from '../Banderolas.astro';
 import CartelEdicion from '../CartelEdicion.astro';
@@ -53,6 +54,7 @@ const giros = [-3, 2, -1.5, 3.5, -2.5, 1, -3.5, 2.5, -1, 3];
           />
           <Chicha texto="de Cajamarca" class="portada__de" relleno="var(--blanco)" sombra="var(--tinta)" />
         </h1>
+        <AccesoPerfil {idioma} />
         <p class="entrada portada__entrada">{p.entrada}</p>
         <div class="portada__acciones">
           <a class="boton" href={rutaDe('2027', idioma)}>{p.verPrograma}</a>

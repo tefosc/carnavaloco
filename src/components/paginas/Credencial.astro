@@ -1,0 +1,59 @@
+---
+import { build } from 'rolldown';
+import Base from '../../layouts/Base.astro';
+import Mascara from '../Mascara.astro';
+import { barrios } from '../../data/barrios';
+import { rutaDe, type Idioma } from '../../i18n/rutas';
+import '../../styles/credencial.css';
+
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const t = (es: string, en: string) => idioma === 'es' ? es : en;
+const { output: [inicio] } = await build({
+  input: 'src/lib/vista-credencial.ts', write: false, output: { format: 'iife', minify: true },
+});
+---
+<Base {idioma} title={t('Credencial del Carnaval 2027','Carnival 2027 pass')} description={t('Consulta la credencial y comprueba su firma digital.', 'View the pass and check its digital signature.')} indexable={false}>
+  <div class="ficha-credencial" data-ficha-credencial data-barrios={JSON.stringify(barrios.map(({id,nombre,lema})=>({id,nombre,lema})))}>
+    <template id="modelo-mascara"><Mascara cucuruchoAlto id="mascara-ficha" /></template>
+    <nav id="regreso-al-perfil" class="ficha-credencial__nav" hidden><a href={rutaDe('mi-perfil', idioma)}>← {t('Volver a mi perfil','Back to my profile')}</a></nav>
+    <noscript><p>{t('Activa JavaScript para leer la credencial y comprobar su firma.', 'Enable JavaScript to read the pass and check its signature.')}</p></noscript>
+    <article id="ficha-valida" class="ficha-credencial__papel" hidden>
+      <header class="ficha-credencial__portada">
+        <div>
+          <p id="tipo-publico"></p>
+          <h1 id="titular-publico"></h1>
+          <p id="edicion-publica">{t('Carnaval de Cajamarca · Edición 2027','Cajamarca Carnival · 2027 edition')}</p>
+          <button id="ir-al-qr" type="button">{t('Ver QR','View QR')} ↓</button>
+        </div>
+        <img src="/credenciales/clon-ilustrado.png" width="360" height="408" alt="" />
+      </header>
+      <div class="ficha-credencial__cuerpo">
+        <figure class="ficha-credencial__estampa">
+          <canvas id="pase-publico" width="660" height="860" role="img"></canvas>
+          <figcaption><span id="serie-publica"></span><span id="numero-publico"></span></figcaption>
+        </figure>
+        <section class="lectura-qr" aria-labelledby="titulo-qr">
+          <h2 id="titulo-qr" tabindex="-1">{t('Escanea la credencial','Scan the pass')}</h2>
+          <p>{t('Este QR abre esta misma ficha.', 'This QR opens this pass.')}</p>
+          <canvas id="qr-publico" role="img" aria-label={t('QR del enlace de esta credencial','QR link to this pass')} width="600" height="600"></canvas>
+          <div class="firma-publica" id="estado-firma" role="status">
+            <strong id="titulo-firma"></strong>
+            <p id="detalle-firma"></p>
+          </div>
+          <div class="acciones-ficha">
+            <button id="copiar-ficha" type="button">{t('Copiar enlace','Copy link')}</button>
+            <a id="guardar-qr" download="qr-carnaval-2027.png">{t('Descargar QR','Download QR')}</a>
+          </div>
+          <p id="aviso-enlace" role="status"></p>
+        </section>
+      </div>
+    </article>
+    <section id="ficha-invalida" class="ficha-credencial__error" hidden>
+      <img src="/credenciales/caja-ilustrada.png" alt="" width="160" height="160" />
+      <h1>{t('Revisa el enlace de la credencial','Check the pass link')}</h1>
+      <p>{t('Los datos están incompletos o la firma no coincide. Pide al titular que abra su perfil y te comparta el QR de nuevo.', 'The details are incomplete or the signature does not match. Ask the holder to share the QR from their profile again.')}</p>
+    </section>
+  </div>
+  <script is:inline set:html={inicio.code} />
+</Base>

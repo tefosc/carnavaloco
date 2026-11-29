@@ -114,6 +114,42 @@ test('instalación automática, uso sin señal y actualización completa despué
     args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
   });
   t.after(() => navegador.close());
+  const sinScripts = await navegador.newContext({ javaScriptEnabled: false });
+  try {
+    const entrada = await sinScripts.newPage();
+    await entrada.goto(origen + '/mi-perfil/');
+    await entrada.getByRole('heading', { name: 'Mi perfil' }).waitFor();
+    assert.equal(await entrada.locator('#taller-pase').count(), 0);
+    await entrada.goto(origen + '/mi-carnaval/');
+    await entrada.getByRole('heading', { name: 'Mi credencial 2027' }).waitFor();
+    await entrada.locator('#muestra-inicial').waitFor();
+    assert.ok(await entrada.locator('#muestra-inicial').evaluate((imagen) => imagen.naturalWidth > 0));
+  } finally {
+    await sinScripts.close();
+  }
+  const primeraVista = await navegador.newContext({ serviceWorkers: 'block' });
+  try {
+    await primeraVista.route('**/*.js', ruta => ruta.abort());
+    const pagina = await primeraVista.newPage();
+    await pagina.goto(origen + '/mi-perfil/');
+    await pagina.evaluate(() => localStorage.setItem('carnavaloco.credenciales.2027.v1', JSON.stringify({
+      alias: 'Richard', barrio: 'san-pedro', general: { serie: 'malla', numero: '000123', barrio: '' },
+    })));
+    for (const [ruta, ancho, enlace] of [
+      ['/mi-perfil/', 390, 'Ya estás participando en el Carnaval 2027'],
+      ['/en/my-profile/', 1440, 'You’re taking part in Carnival 2027'],
+    ]) {
+      await pagina.setViewportSize({ width: ancho, height: 900 });
+      await pagina.goto(origen + ruta);
+      await pagina.getByRole('heading', { name: 'Richard', exact: true }).waitFor({ timeout: 3000 });
+      assert.equal(await pagina.locator('#cabecera-perfil').getAttribute('data-color'), 'turquesa');
+      assert.equal(await pagina.locator('#imagen-barrio').getAttribute('src'), '/estampas-barrios/san-pedro.webp');
+      assert.equal(await pagina.locator('#invitacion-eleccion').isVisible(), false);
+      assert.ok(await pagina.getByRole('heading', { name: enlace }).isVisible());
+    }
+  } finally {
+    await primeraVista.close();
+  }
   const contexto = await navegador.newContext({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 3,
@@ -133,6 +169,138 @@ test('instalación automática, uso sin señal y actualización completa despué
   sinRed = true;
   await contexto.setOffline(true);
   pagina = await contexto.newPage();
+  await pagina.goto(origen);
+  await pagina.getByRole('link', {name: /Crear mi perfil/}).click();
+  const editorPerfil = pagina.getByRole('dialog');
+  await editorPerfil.getByRole('heading', {name: 'Crea tu perfil'}).waitFor();
+  const radios = editorPerfil.locator('#lista-estampas input');
+  assert.equal(await radios.count(), 26);
+  await editorPerfil.getByLabel('Buscar barrio').fill('sebast');
+  assert.equal(await editorPerfil.locator('#lista-estampas label:visible').count(), 1);
+  await editorPerfil.getByLabel('Buscar barrio').fill('xyz');
+  assert.ok(await editorPerfil.getByText('Ningún barrio con ese nombre.').isVisible());
+  await editorPerfil.getByLabel('Buscar barrio').fill('');
+  for (const opcion of await radios.all()) {
+    await opcion.check();
+    const id = await opcion.inputValue();
+    await editorPerfil.locator('#arte-borrador img[src="/estampas-barrios/' + id + '.webp"]').waitFor();
+    await editorPerfil.getByRole('button', { name: 'La historia de esta estampa' }).click();
+    const historia = pagina.locator('#historia-estampa');
+    assert.ok(await historia.isVisible());
+    assert.equal(await historia.locator('h2').textContent(), await pagina.locator('#barrio-borrador').textContent());
+    assert.ok(await historia.locator('.historia-estampa__paleta + p').textContent());
+    assert.ok((await historia.getByRole('link', { name: 'Ver fuentes' }).getAttribute('href')).endsWith('#estampa-' + id));
+    await pagina.keyboard.press('Escape');
+    assert.equal(await historia.isVisible(), false);
+    assert.ok(await editorPerfil.isVisible());
+  }
+  await editorPerfil.getByLabel('Tu nombre o alias').fill('Borrador');
+  await pagina.keyboard.press('Escape');
+  assert.equal(await pagina.locator('#alias-perfil').innerText(), 'Mi perfil carnavalero');
+  await pagina.getByRole('heading', {name: 'Sé parte del Carnaval 2027'}).waitFor();
+  assert.equal(await pagina.locator('.pieza-pendiente:visible').count(), 2);
+  await pagina.getByRole('button', {name: 'En otro momento'}).click();
+  const postal = pagina.locator('#postal-carnaval');
+  assert.ok(await postal.isVisible());
+  assert.equal(await pagina.locator('#referencia-barrio').isVisible(), false);
+  await pagina.getByRole('heading', {name: 'Mis credenciales'}).waitFor();
+  assert.equal(await pagina.evaluate(() => localStorage.getItem('carnavaloco.credenciales.2027.v1')), null);
+  await pagina.reload();
+  await pagina.getByRole('heading', {name: 'Mis credenciales'}).waitFor();
+  await pagina.getByRole('button', {name: 'Elegir mi barrio'}).click();
+  await pagina.getByLabel('Tu nombre o alias').fill('Richard');
+  await editorPerfil.getByRole('radio', {name: 'Elegir barrio más adelante'}).check();
+  await editorPerfil.getByRole('button', {name: 'Crear mi perfil'}).click();
+  await pagina.goto(origen);
+  await pagina.getByRole('link', {name: /Abrir mi perfil/}).click();
+  await pagina.getByRole('heading', {name: 'Richard', exact: true}).waitFor();
+  assert.equal(await editorPerfil.isVisible(), false);
+  assert.ok(await postal.isVisible());
+  await postal.click();
+  assert.ok(new URL(pagina.url()).pathname.replace(/\/$/, '') === '/2027');
+  await pagina.goBack();
+  await pagina.getByRole('button', {name: 'Elegir mi barrio'}).click();
+  await editorPerfil.getByRole('radio', {name: 'San Pedro', exact: true}).check();
+  assert.equal(await pagina.locator('#barrio-borrador').textContent(), 'San Pedro');
+  await editorPerfil.getByRole('radio', {name: 'San Sebastián', exact: true}).check();
+  await pagina.getByRole('button', {name: 'Guardar cambios'}).click();
+  assert.equal(await postal.isVisible(), false);
+  assert.ok(await pagina.locator('#referencia-barrio').isVisible());
+  await pagina.getByText('Tus ediciones aparecerán al crear una credencial.').waitFor();
+  const fechaIngreso = await pagina.locator('#fecha-perfil').getAttribute('datetime');
+  assert.ok(fechaIngreso);
+  await pagina.reload();
+  await pagina.getByRole('link', {name: 'Crear mi primera credencial'}).click();
+  await pagina.waitForFunction(() => document.getElementById('guardar-pase')?.disabled === false);
+  assert.equal(await pagina.getByLabel('Nombre en tu credencial').inputValue(), 'Richard');
+  const estilos = pagina.getByRole('radio');
+  assert.equal(await estilos.count(), 12);
+  const impresiones = new Set();
+  for (const estilo of await estilos.all()) {
+    await estilo.check();
+    impresiones.add(await pagina.locator('#prueba-pase').evaluate((canvas) => canvas.toDataURL()));
+  }
+  assert.equal(impresiones.size, 12);
+  await pagina.getByRole('radio', { name: 'Aguacero' }).check();
+  await pagina.getByRole('button', { name: 'Crear mi credencial 2027' }).click();
+  await pagina.getByRole('heading', { name: 'Richard', exact: true }).waitFor();
+  await pagina.getByRole('heading', {name: 'Ya estás participando en el Carnaval 2027'}).waitFor();
+  assert.equal(await pagina.locator('.pieza-pendiente:visible').count(), 1);
+  await pagina.getByRole('link', { name: 'Crear mi credencial de barrio' }).click();
+  await pagina.getByRole('heading', {name: 'Mi barrio', exact: true}).waitFor();
+  assert.equal(await pagina.getByLabel('Elige tu barrio').inputValue(), 'san-sebastian');
+  assert.equal(await pagina.getByRole('radio').count(), 3);
+  await pagina.waitForFunction(() => document.getElementById('muestra-malla').src.startsWith('data:image/'));
+  await pagina.locator('#muestra-malla').evaluate(imagen => imagen.decode());
+  await pagina.getByRole('radio', { name: /Medallón/ }).check();
+  await pagina.getByRole('button', { name: 'Guardar mi credencial de barrio' }).click();
+  await pagina.getByText('2 credenciales', { exact: true }).waitFor();
+  await pagina.reload();
+  await pagina.getByText('Todavía no tienes compras.').waitFor();
+  await pagina.getByRole('button', { name: 'Editar perfil' }).click();
+  await editorPerfil.getByRole('radio', {name: 'San Pedro', exact: true}).check();
+  await pagina.getByRole('button', { name: 'Guardar cambios' }).click();
+  assert.equal(await pagina.locator('#cabecera-perfil').getAttribute('data-color'), 'turquesa');
+  assert.equal(await pagina.locator('#fecha-perfil').getAttribute('datetime'), fechaIngreso);
+  const piezaBarrio = pagina.locator('[data-pieza="barrio"]');
+  const urlMuestra = await piezaBarrio.getByRole('link', { name: 'Ver QR' }).getAttribute('href');
+  await piezaBarrio.getByRole('link', { name: 'Ver QR' }).click();
+  await pagina.getByText('Firma verificada', { exact: true }).waitFor();
+  assert.equal(new URL(urlMuestra).pathname, '/credencial/');
+  assert.equal(await pagina.locator('#taller-pase').count(), 0);
+  assert.equal(await pagina.locator('#titular-publico').textContent(), 'Richard');
+  const volverAlPerfil = pagina.getByRole('link', { name: 'Volver a mi perfil' });
+  await volverAlPerfil.click();
+  await pagina.getByText('2 credenciales', { exact: true }).waitFor();
+  await piezaBarrio.getByRole('link', { name: 'Ver QR' }).click();
+  await volverAlPerfil.waitFor();
+  const compartida = await pagina.context().newPage();
+  await compartida.goto(urlMuestra);
+  await compartida.getByText('Firma verificada', { exact: true }).waitFor();
+  assert.equal(await compartida.locator('#regreso-al-perfil').isVisible(), false);
+  await compartida.close();
+  const alterada = new URL(urlMuestra);
+  const datosAlterados = new URLSearchParams(alterada.hash.slice(1));
+  datosAlterados.set('a', 'Otro nombre');
+  alterada.hash = datosAlterados.toString();
+  await pagina.goto(alterada.href);
+  await pagina.locator('#ficha-invalida').waitFor();
+  assert.equal(await pagina.locator('#qr-publico').isVisible(), false);
+  await pagina.goto(origen + '/mi-carnaval/#p=123456&a=Ana&s=malla&b=');
+  await pagina.getByText('Credencial sin firma', { exact: true }).waitFor();
+  assert.equal(new URL(pagina.url()).pathname, '/credencial/');
+  await pagina.goto(origen + '/en/my-carnival/');
+  await pagina.getByText('2 passes', { exact: true }).waitFor();
+  await pagina.getByRole('link', { name: 'Edit my pass' }).click();
+  await pagina.getByRole('radio', { name: /Medallion/ }).check();
+  await pagina.getByRole('button', { name: 'Save changes' }).click();
+  await pagina.getByText('2 passes', { exact: true }).waitFor();
+  await pagina.evaluate(() => localStorage.removeItem('carnavaloco.credenciales.2027.v1'));
+  await pagina.goto(urlMuestra);
+  await pagina.getByText('Richard', { exact: true }).waitFor();
+  assert.equal(await volverAlPerfil.isVisible(), false);
+  await pagina.goto(origen + '/mi-perfil/');
+  await pagina.getByRole('button', {name: 'Elegir mi barrio'}).waitFor();
   await pagina.goto(origen + '/?fecha=2027-02-05');
   const carnaval = pagina.locator('[data-evento="carnaval"]');
   await carnaval.getByRole('timer').getByText('día', { exact: true }).waitFor();

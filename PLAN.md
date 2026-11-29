@@ -219,6 +219,16 @@ La Municipalidad Provincial de Cajamarca presenta el afiche, el programa y la ca
 
 ---
 
+## Mi Carnaval · perfiles y credenciales 2027
+
+1. «Crear mi perfil» abre el formulario desde la portada en español e inglés. Se elige un nombre o alias y, opcionalmente, un barrio con vista previa de su estampa. La fecha de ingreso se registra al guardar. En las siguientes visitas, «Abrir mi perfil» lleva a la colección de ese navegador.
+2. La edición 2027 muestra dos espacios fijos, uno general y uno barrial. Se puede crear cualquiera primero. La primera credencial cambia la invitación por el mensaje de participación. El editor propone el barrio del perfil. El perfil, el directorio, las fichas y las credenciales comparten 26 estampas ilustradas. La sección de fuentes explica el motivo elegido para cada barrio. Cambiar el barrio del perfil conserva las credenciales ya emitidas.
+3. Revisar las dos piezas en el perfil, volver a editar sus diseños y descargar la versión de historias de 1080 × 1920. El historial cuenta la edición 2027 una vez y muestra cuántas piezas tiene. Compras empieza vacío.
+4. Escanear el QR o pulsar «Ver QR». La ficha se abre directamente en /credencial/. El QR del pase y el QR descargable llevan a esa misma ficha. El navegador emisor firma los datos con ECDSA P-256 y otro navegador puede comprobar su integridad sin consultar una base de datos. Los enlaces antiguos se identifican como «Credencial sin firma». La acreditación de identidad y la emisión oficial siguen pendientes.
+5. Tras la primera carga, el perfil y la colección se pueden abrir sin conexión. Quien escanea una credencial accede a su ficha pública. Borrar los datos del navegador elimina la colección local.
+
+Una fase posterior podrá incorporar cuentas, emisión con tiraje controlado y consulta de autenticidad en el servidor. Las compras y los canjes se diseñarán cuando exista una oferta real.
+
 ## Anuncios
 
 Para que la web se sostenga. Hay dos caminos, y se pueden combinar:

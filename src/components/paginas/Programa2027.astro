@@ -168,6 +168,7 @@ googleCalendar.searchParams.set('details', p.calDetails(new URL(rutaDe('2027', i
       </ul>
       <Instalar idioma={idioma} />
       <div class="consejos__mas">
+        <a class="boton" href={rutaDe('mi-perfil', idioma)}>{idioma === 'es' ? 'Mi perfil carnavalero' : 'My Carnival profile'}</a>
         <a class="boton" href={rutaDe('guia', idioma)}>{p.guiaVisitantes}</a>
         <a class="boton boton--hueco" href={rutaDe('la-fiesta', idioma)}>{p.verPersonajesCostumbres}</a>
         <a class="boton boton--hueco" href={rutaDe('ediciones', idioma)}>{p.verAnteriores}</a>

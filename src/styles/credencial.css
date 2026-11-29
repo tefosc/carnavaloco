@@ -1,0 +1,72 @@
+.ficha-credencial {
+  background: #f7ecdb;
+  color: #332642;
+  padding: 0 max(1rem, calc((100% - 70rem) / 2)) clamp(3rem, 7vw, 6rem);
+  min-height: 85svh;
+  display: flow-root;
+}
+.ficha-credencial [hidden] { display: none; }
+.ficha-credencial__nav { padding-block: 1rem; }
+.ficha-credencial__nav a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-weight: 680; text-underline-offset: .22em; }
+.ficha-credencial__papel { background: #fffaf0; border-radius: 1rem; overflow: hidden; }
+.ficha-credencial__portada {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(6rem, 27%);
+  gap: 1rem;
+  padding: clamp(1.3rem,4vw,3.5rem) clamp(1.25rem,5vw,4.5rem);
+  background: #53224f;
+  color: #fff4dc;
+}
+.ficha-credencial__portada h1 { color: #ffda66; font: 820 clamp(3.5rem,8vw,6.5rem)/1.02 var(--display); overflow-wrap: anywhere; }
+.ficha-credencial__portada p { font-weight: 660; }
+#edicion-publica { margin-top: .55rem; }
+.ficha-credencial__portada img { justify-self: center; width: clamp(7rem,14vw,12rem); rotate: 7deg; }
+.ficha-credencial__cuerpo { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+.ficha-credencial__estampa {
+  margin: 0;
+  padding: clamp(1.6rem,4vw,3.3rem);
+  background: #c9ebe0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1.4rem;
+}
+.ficha-credencial__estampa canvas { width: min(100%, 23rem); height: auto; aspect-ratio: 660/860; rotate: -2deg; box-shadow: 0 .65rem 1.3rem #233e3330; }
+.ficha-credencial__estampa figcaption { width: min(100%,23rem); display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; color: #244636; }
+#serie-publica { font: 760 1.6rem/1 var(--display); }
+#numero-publico { font-size: .96rem; font-variant-numeric: tabular-nums; }
+.lectura-qr { padding: clamp(1.25rem,3.4vw,3rem); align-self: center; }
+.lectura-qr h2 { font: 780 clamp(2.3rem,4vw,3.7rem)/1 var(--display); }
+.lectura-qr > p { margin-block: .5rem 1rem; }
+.lectura-qr #qr-publico { width: min(100%,15rem); height: auto; aspect-ratio: 1; background: #fff; border-radius: .3rem; margin: 1rem 0; }
+.firma-publica { padding-block: .9rem; border-block: 1px solid #d6cbbc; }
+.firma-publica strong { color: #79531e; }
+.firma-publica[data-estado="valida"] strong { color: #1a5841; }
+.firma-publica[data-estado="valida"] strong::before { content: ''; display: inline-block; width: .8em; height: .45em; margin-right: .55em; border: solid currentColor; border-width: 0 0 3px 3px; transform: translateY(-.19em) rotate(-45deg); }
+.firma-publica p { font-size: .98rem; margin-top: .25rem; max-width: 44ch; }
+.acciones-ficha { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.1rem; }
+.acciones-ficha :is(a,button) { flex: 1 1 max-content; display: grid; place-items: center; min-height: 54px; border: 1px solid #492249; border-radius: .5rem; padding: .65rem 1rem; color: #492249; text-decoration: none; cursor: pointer; font: 690 1rem/1.22 var(--texto); }
+.acciones-ficha button { background: #492249; color: #fff6df; }
+.acciones-ficha :is(a,button):is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: .2em; }
+#aviso-enlace { overflow-wrap: anywhere; }
+#aviso-enlace:empty { display: none; }
+.ficha-credencial__error { padding: clamp(1.5rem,5vw,4rem); background: #ffe2ae; border-radius: 1rem; max-width: 52rem; }
+.ficha-credencial__error h1 { margin-block: 1rem; font-size: clamp(2.4rem,5vw,4rem); }
+#ir-al-qr { display: none; }
+#titulo-qr { scroll-margin-top: 8rem; }
+@media (max-width: 700px) {
+  #ir-al-qr { display: inline-flex; align-items: center; min-height: 46px; margin-top: .85rem; padding: .55rem 1rem; border: 0; border-radius: .45rem; background: #ffda66; color: #422040; font: 750 1rem var(--texto); cursor: pointer; }
+  .ficha-credencial__cuerpo { grid-template-columns: minmax(0,1fr); }
+  .ficha-credencial__estampa canvas { width: min(88%, 18rem); }
+  .ficha-credencial__portada { grid-template-columns: minmax(0,1fr) 25%; gap: .5rem; }
+  .ficha-credencial__portada h1 { font-size: clamp(2.6rem,12vw,4.5rem); }
+  .lectura-qr #qr-publico { margin-inline: auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ficha-credencial__portada img { animation: saludo-clon 420ms cubic-bezier(.2,.8,.3,1) both; transform-origin: 50% 90%; }
+  @keyframes saludo-clon { from { transform: rotate(-7deg); } to { transform: rotate(0); } }
+}

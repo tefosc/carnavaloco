@@ -1,0 +1,50 @@
+---
+import { barrios } from '../data/barrios';
+import { estampasBarrios, imagenDeBarrio } from '../data/estampas-barrios';
+import { rutaBarrio, rutaDe, type Idioma } from '../i18n/rutas';
+import { formatearAniversario } from '../lib/barrios';
+
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const t = (es: string, en: string) => idioma === 'es' ? es : en;
+---
+<aside id="historia-estampa" class="historia-estampa" popover="auto" aria-labelledby="titulo-historia-estampa">
+  <button type="button" class="cerrar-historia" popovertarget="historia-estampa" popovertargetaction="hide" aria-label={t('Cerrar historia','Close story')}>
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg>
+  </button>
+  <div id="lectura-estampa"></div>
+</aside>
+{barrios.map(barrio => {
+  const estampa = estampasBarrios[barrio.id];
+  const aniversario = barrio.aniversario && formatearAniversario(barrio.aniversario, idioma);
+  const datos = [barrio.sector && `Sector ${barrio.sector}`, aniversario && t('Aniversario el ', 'Anniversary on ') + aniversario].filter(Boolean);
+  return <template id={'historia-' + barrio.id}>
+    <div class="historia-estampa__portada">
+      <img src={imagenDeBarrio(barrio.id)} width="58" height="58" alt="" />
+      <div>
+      <h2 id="titulo-historia-estampa">{barrio.nombre}</h2>
+      {datos.length > 0 && <p>{datos.join(' · ')}</p>}
+      </div>
+    </div>
+    <div class="historia-estampa__lectura">
+      <h3>{estampa.titulo[idioma]}</h3>
+      <p>{estampa.origen[idioma]}.</p>
+      {(barrio.lema || barrio.apodo) && <blockquote>
+        <span>{barrio.lema ? t('Lema del barrio','Neighborhood motto') : t('Así le dicen','Local nickname')}</span>
+        <p lang="es">«{barrio.lema || barrio.apodo}»</p>
+        {idioma === 'en' && <small>{barrio.en?.lemaGlosa || barrio.en?.apodo}</small>}
+      </blockquote>}
+      {estampa.relato && <p>{estampa.relato[idioma]}</p>}
+      <div class="historia-estampa__paleta">
+        <h3>{t('Los colores del perfil','Your profile colors')}</h3>
+        <span class="muestras-tinta" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+      <p>{estampa.paleta[idioma]}</p>
+      <small>{t('Paleta ilustrada de la edición 2027.', 'Illustration palette for the 2027 edition.')}</small>
+      <footer>
+        <a href={rutaBarrio(barrio.id, idioma)}>{t('Explorar el barrio','Explore the neighborhood')}</a>
+        <a href={rutaDe('fuentes', idioma) + '#estampa-' + barrio.id}>{t('Ver fuentes','View sources')}</a>
+      </footer>
+    </div>
+  </template>;
+})}

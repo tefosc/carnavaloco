@@ -90,7 +90,15 @@ const banderines = Array.from({ length: n }, (_, i) => {
     top: 1rem;
   }
 
+  @font-face {
+    font-family: 'Respaldo de cabecera';
+    src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'), local('Liberation Sans Bold');
+    font-weight: 700 900;
+    size-adjust: 72%;
+  }
+
   .cabecera {
+    --display: 'Big Shoulders Display Variable', 'Respaldo de cabecera', sans-serif;
     position: sticky;
     top: 0;
     z-index: 45;
@@ -344,33 +352,26 @@ const banderines = Array.from({ length: n }, (_, i) => {
   }
 </style>
 
-<script>
-  // Menú del teléfono: los enlaces se esconden detrás del botón «Menú».
-  // Sin JavaScript, o en pantallas anchas, los enlaces quedan a la vista.
-  const fila = document.querySelector<HTMLElement>('.cabecera__fila');
-  const boton = document.querySelector<HTMLButtonElement>('[data-menu-boton]');
-  const menu = document.querySelector<HTMLElement>('[data-menu]');
-
-  if (fila && boton && menu) {
+<script is:inline>
+  (() => {
+    const fila = document.querySelector('.cabecera__fila');
+    const boton = fila.querySelector('[data-menu-boton]');
+    const menu = fila.querySelector('[data-menu]');
     boton.hidden = false;
     fila.classList.add('con-menu');
 
-    const abrir = (abierto: boolean) => {
+    function abrir(abierto) {
       menu.classList.toggle('abierto', abierto);
       boton.setAttribute('aria-expanded', String(abierto));
-    };
+    }
 
     boton.addEventListener('click', () => abrir(boton.getAttribute('aria-expanded') !== 'true'));
-
-    // Escape lo cierra y devuelve el foco al botón
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && boton.getAttribute('aria-expanded') === 'true') {
+    document.addEventListener('keydown', (evento) => {
+      if (evento.key === 'Escape' && boton.getAttribute('aria-expanded') === 'true') {
         abrir(false);
         boton.focus();
       }
     });
-
-    // Al volver con «atrás», el menú no debe quedar abierto
     addEventListener('pageshow', () => abrir(false));
-  }
+  })();
 </script>
