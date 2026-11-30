@@ -1,0 +1,58 @@
+---
+import { ANIO, diasDe } from '../../data/carnaval2027';
+import { LOCALE_INTL, rutaDe, type Idioma } from '../../i18n';
+import { diaDeCarnaval } from '../../lib/fechas';
+
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const es = idioma === 'es';
+const formato = new Intl.DateTimeFormat(LOCALE_INTL[idioma], { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const semana = new Intl.DateTimeFormat(LOCALE_INTL[idioma], { weekday: 'long', timeZone: 'UTC' });
+const planes: Record<string, [string, string]> = {
+  sabado: ['Jugar con pintura en la Entrada', 'Join the paint play at the Entrada'],
+  domingo: ['Ver a las patrullas y comparsas', 'Watch the neighborhood troupes'],
+  lunes: ['Seguir los carros del Gran Corso', 'Watch the Gran Corso floats'],
+  martes: ['Ver a las viudas del Ño', 'See the satirical widows at the wake'],
+  miercoles: ['Escuchar el testamento del Ño', 'Hear the reading of Ño’s will'],
+};
+---
+<nav id="que-hacer" class="planes" aria-labelledby="titulo-planes">
+  <h2 id="titulo-planes">{es ? 'Qué hacer en el Carnaval' : 'What to do at Carnival'} {ANIO}</h2>
+  <ol>
+    {diasDe(idioma).map((dia) => {
+      const fecha = diaDeCarnaval(ANIO, dia.offset);
+      return (
+      <li data-color={dia.color}>
+        <a href={rutaDe('2027', idioma) + '#jornada-' + dia.id}>
+          <time datetime={fecha.toISOString().slice(0, 10)}>
+            <span>{semana.format(fecha)}</span>
+            <b>{formato.format(fecha)}</b>
+          </time>
+          <strong>{planes[dia.id]?.[es ? 0 : 1] ?? dia.titulo}</strong>
+          <span aria-hidden="true">→</span>
+        </a>
+      </li>
+      );
+    })}
+  </ol>
+</nav>
+<style>
+  .planes { padding: clamp(1.1rem, 3vw, 2.4rem); background: #22333d; color: #fff6e1; border-radius: .7rem; }
+  .planes h2 { margin: 0 0 1.1rem; font: 800 clamp(1.8rem, 3vw, 2.6rem)/1.06 var(--display); }
+  ol { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); list-style: none; padding: 0; margin: 0; }
+  li { border-top: 3px solid var(--c); }
+  a { height: 100%; display: grid; align-content: start; gap: .8rem; padding: .85rem .65rem; color: inherit; text-decoration: none; }
+  time { display: grid; gap: .12rem; }
+  time span { font-size: .88rem; text-transform: capitalize; }
+  time b { font: 760 1.9rem/1.08 var(--display); }
+  strong { font-weight: 600; line-height: 1.3; }
+  a:is(:hover,:focus-visible) strong { text-decoration: underline; text-underline-offset: .2em; }
+  a:focus-visible { outline: 2px solid #fff6e1; outline-offset: -3px; }
+  @media (max-width: 680px) {
+    ol { grid-template-columns: 1fr; }
+    li { border-top: 1px solid #536268; }
+    a { grid-template-columns: 5.4rem 1fr auto; align-items: center; padding: .75rem 0; }
+    time { padding-inline-start: .45rem; border-inline-start: 3px solid var(--c); }
+    time b { font-size: 1.45rem; }
+  }
+</style>

@@ -1,0 +1,51 @@
+---
+import { fechaFuente, type Idioma } from '../../i18n';
+import type { seccionesDe } from '../../data/guia';
+
+interface Props {
+  dato: ReturnType<typeof seccionesDe>[number]['datos'][number];
+  idioma: Idioma;
+}
+const { dato, idioma } = Astro.props;
+const es = idioma === 'es';
+---
+<div class="consejo">
+  {dato.pieza.id === 'telefonos' && (
+    <ul class="telefonos">
+      {[[es ? 'Policía' : 'Police','105'], [es ? 'Bomberos' : 'Fire','116'], ['SAMU','106']].map(([servicio, numero]) =>
+        <li><a href={'tel:' + numero}><span>{servicio}</span><b>{numero}</b></a></li>
+      )}
+    </ul>
+  )}
+  <dl>
+    {dato.apuntes.map(([etiqueta, texto]) => (
+      <div>
+        <dt>{etiqueta}</dt><dd>{texto}</dd>
+      </div>
+    ))}
+  </dl>
+  {(dato.verificar || dato.fuente) && <footer>
+    {dato.verificar && <span class="guia__verificar">{es ? 'Referencia por confirmar' : 'Reference · double-check'}</span>}
+    {dato.fuenteDuracion && <span>{es ? 'Duración' : 'Flight time'} · <a href={dato.fuenteDuracion.url} hreflang="es">{dato.fuenteDuracion.medio}</a></span>}
+    {dato.fuente && <span class="guia__fuente">{es ? 'Fuente' : 'Source'} · <a href={dato.fuente.url} title={dato.fuente.titulo} hreflang="es">{dato.fuente.medio}</a>
+      {dato.fuente.fecha && <> · {fechaFuente(dato.fuente.fecha, idioma)}</>}
+    </span>}
+  </footer>}
+</div>
+
+<style>
+  dl, dd, ul { margin: 0; padding: 0; }
+  dl { display: grid; gap: .65rem 1.3rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr)); }
+  dt { font: 750 1.22rem/1.25 var(--display); color: #244f51; margin-bottom: .2rem; }
+  dd { font-size: 1rem; line-height: 1.42; max-width: 58ch; }
+  :global([data-pieza="vuelo"]) dl > div:last-child { padding: .65rem .85rem; align-self: start; background: #fae6af; border-radius: .35rem; }
+  :global([data-pieza="vuelo"]) dl > div:last-child dt { color: #6d4219; }
+  footer { display: flex; align-items: baseline; flex-wrap: wrap; gap: .35rem .85rem; margin-top: .75rem; font-size: .84rem; color: #514a51; }
+  .guia__verificar { color: #80481e; font-weight: 700; }
+  footer a { color: inherit; text-underline-offset: .17em; }
+  .telefonos { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .4rem; list-style: none; margin-bottom: 1rem; }
+  .telefonos a { display: grid; padding: .5rem; color: #23374a; background: #e3eeea; border-bottom: 2px solid #478075; text-decoration: none; }
+  .telefonos a:hover b { text-decoration: underline; }
+  .telefonos span { font-size: .86rem; }
+  .telefonos b { font: 820 2.6rem/1.1 var(--display); }
+</style>

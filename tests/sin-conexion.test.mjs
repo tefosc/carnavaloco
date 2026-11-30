@@ -481,7 +481,29 @@ test('instalación automática, uso sin señal y actualización completa despué
 
   await pagina.goto(origen + '/guia/');
   await pagina.getByRole('heading', { level: 1, name: /Guía/i }).waitFor();
-  await pagina.getByRole('heading', { level: 2, name: /Cómo llegar/i }).waitFor();
+  const consulta = pagina.locator('#preparar-viaje');
+  const vuelo = consulta.locator('[data-pieza="vuelo"]');
+  await vuelo.getByText('Poco más de', { exact: true }).waitFor();
+  assert.equal(await vuelo.locator('.medida strong').innerText(), '1 hora');
+  assert.deepEqual(await vuelo.locator('figcaption small').allTextContents(), ['LIM', 'CJA']);
+  assert.ok(await vuelo.getByText('Nota del MTC', { exact: true }).isVisible());
+  assert.match(await vuelo.getByRole('link', { name: 'MTC' }).getAttribute('href'), /gob\.pe\/institucion\/mtc/);
+  assert.equal(await consulta.locator('.tema:visible').count(), 6);
+  assert.equal(await consulta.locator('.guia__dato:visible .consejo:visible').count(), 25);
+  assert.equal(await consulta.locator('details, [hidden]').count(), 0);
+  for (const ilustracion of await consulta.locator('.guia__dato header img').all()) {
+    assert.ok(await ilustracion.evaluate((imagen) => imagen.complete && imagen.naturalWidth > 0));
+  }
+  await pagina.getByRole('link', { name: 'Emergencias', exact: true }).click();
+  await pagina.locator('#emergencias .guia__verificar').first().waitFor();
+  await pagina.reload();
+  await pagina.locator('#emergencias .guia__fuente a').first().waitFor();
+  await consulta.getByRole('link', { name: 'Qué llevar' }).focus();
+  await pagina.keyboard.press('Enter');
+  await pagina.locator('#llevar .guia__dato:visible').first().waitFor();
+  await pagina.locator('footer [data-cambiar-idioma]').click();
+  await pagina.locator('#llevar .guia__dato:visible').first().waitFor();
+  assert.equal(new URL(pagina.url()).pathname, '/en/guide/');
 
   await pagina.goto(origen + '/la-fiesta/?fecha=2027-02-05');
   assert.equal(await pagina.locator('[data-cuenta-dias]').textContent(), '1');

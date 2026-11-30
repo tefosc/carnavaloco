@@ -21,13 +21,16 @@ export interface Fuente {
   fecha?: string;
 }
 
-export interface Dato {
+interface TextoConsejo {
   titulo: string;
-  texto: string;
-  en: {
-    titulo: string;
-    texto: string;
-  };
+  apuntes: [etiqueta: string, texto: string][];
+  destacado?: { valor: string; prefijo?: string };
+}
+
+export interface Dato extends TextoConsejo {
+  pieza: { id: string; es: string; en: string };
+  en: TextoConsejo;
+  fuenteDuracion?: Fuente;
   fuente?: Fuente;
   /** Fuente débil o no leída completa: el visitante debe confirmarlo. */
   verificar?: boolean;
@@ -61,29 +64,46 @@ export const secciones: Seccion[] = [
     color: 'fucsia',
     datos: [
       {
-        titulo: 'En avión desde Lima',
-        texto:
-          'El aeropuerto Mayor General FAP Armando Revoredo Iglesias está en el distrito vecino de Baños del Inca, cerca de la ciudad. El MTC lo declaró aeropuerto internacional en julio de 2026. El vuelo desde Lima dura poco más de una hora.',
+        pieza: { id: 'vuelo', es: 'Vuelo desde Lima', en: 'Fly from Lima' },
+        titulo: 'De Lima a Cajamarca en avión',
+        destacado: { prefijo: 'Poco más de', valor: '1 hora' },
+        apuntes: [
+          ["Llegada", "El aeropuerto Mayor General FAP Armando Revoredo Iglesias queda en Baños del Inca, cerca de la ciudad."],
+          ["Nota del MTC", "En julio de 2026, el Ministerio de Transportes y Comunicaciones declaró internacional este aeropuerto."],
+        ],
         en: {
-          titulo: 'Flying from Lima',
-          texto:
-            'Mayor General FAP Armando Revoredo Iglesias Airport is located in the neighboring district of Baños del Inca, close to the city. Peru’s Ministry of Transport (MTC) declared it an international airport in July 2026. The flight from Lima takes just over an hour.',
+          titulo: 'Lima to Cajamarca by plane',
+          destacado: { prefijo: 'Just over', valor: '1 hour' },
+          apuntes: [
+            ["Arrival", "Land at Mayor General FAP Armando Revoredo Iglesias Airport in Baños del Inca, near the city."],
+            ["MTC notice", "In July 2026, Peru’s Ministry of Transport and Communications designated it an international airport."],
+          ],
+        },
+        fuenteDuracion: {
+          medio: 'SKY',
+          titulo: 'Duración del vuelo directo de Lima a Cajamarca',
+          url: 'https://www.skyairline.com/flights/es-pe/vuelos-desde-lima-a-cajamarca',
         },
         fuente: {
-          medio: 'El Peruano',
-          titulo: 'Aeropuerto de Cajamarca es declarado por el MTC Aeropuerto Internacional del Perú',
-          url: 'https://elperuano.pe/noticia/300456-aeropuerto-de-cajamarca-es-declarado-por-el-mtc-aeropuerto-internacional-del-peru',
+          medio: 'MTC',
+          titulo: 'MTC declara al aeropuerto de Cajamarca como Aeropuerto Internacional del Perú',
+          url: 'https://www.gob.pe/institucion/mtc/noticias/1419939-mtc-declara-al-aeropuerto-de-cajamarca-como-aeropuerto-internacional-del-peru',
           fecha: '16 de julio de 2026',
         },
       },
       {
-        titulo: 'Qué aerolíneas vuelan',
-        texto:
-          'Las rutas cambian de un año a otro. Según la prensa, SKY prevé reanudar Lima–Cajamarca desde el 1 de septiembre de 2026 con siete frecuencias por semana; antes, LATAM, JetSMART y Star Perú eran las que se mantenían en la ruta. Confirma en la web de cada aerolínea.',
+        pieza: { id: 'aerolineas', es: 'Aerolíneas', en: 'Airlines' },
+        titulo: 'Confirma tu vuelo con la aerolínea',
+        apuntes: [
+          ["Ruta Lima–Cajamarca", "LATAM, JetSMART y Star Perú operaban la ruta antes del regreso anunciado por SKY."],
+          ["Anuncio de 2026", "SKY preveía siete vuelos semanales desde el 1 de septiembre. Consulta la oferta actual con la aerolínea."],
+        ],
         en: {
-          titulo: 'Which airlines fly there',
-          texto:
-            'Routes change from year to year. According to press reports, SKY plans to resume Lima–Cajamarca flights starting September 1, 2026 with seven weekly frequencies; previously LATAM, JetSMART, and Star Perú operated the route. Confirm directly on each airline’s website.',
+          titulo: 'Check your flight with the airline',
+          apuntes: [
+            ["Lima–Cajamarca route", "LATAM, JetSMART and Star Perú operated this route before SKY announced its return."],
+            ["2026 announcement", "SKY planned seven weekly flights starting September 1. Check current service directly with the airline."],
+          ],
         },
         fuente: {
           medio: 'El Peruano',
@@ -94,13 +114,20 @@ export const secciones: Seccion[] = [
         verificar: true,
       },
       {
-        titulo: 'Desde Trujillo o Chiclayo',
-        texto:
-          'No encontramos vuelos directos desde esas ciudades: el avión se conecta por Lima. Por carretera, de Trujillo a Cajamarca el bus demora entre 6 h 30 min y 8 horas. Para Chiclayo no hay un tiempo publicado: pregúntalo a la empresa.',
+        pieza: { id: 'costa', es: 'Trujillo y Chiclayo', en: 'Trujillo & Chiclayo' },
+        titulo: 'De Trujillo a Cajamarca en bus',
+        destacado: { valor: '6 h 30 min a 8 h' },
+        apuntes: [
+          ["Desde Chiclayo", "Pregunta la duración a la empresa de bus. La guía no cuenta con un tiempo publicado."],
+          ["Si vuelas", "Desde Trujillo o Chiclayo, la conexión que recoge la guía pasa por Lima."],
+        ],
         en: {
-          titulo: 'From Trujillo or Chiclayo',
-          texto:
-            'We found no direct flights from those cities; flying requires a connection through Lima. By road, the bus from Trujillo to Cajamarca takes between 6 h 30 min and 8 hours. For Chiclayo there is no published travel time—check directly with the bus company.',
+          titulo: 'Trujillo to Cajamarca by bus',
+          destacado: { valor: '6 hr 30 min to 8 hr' },
+          apuntes: [
+            ["From Chiclayo", "Ask the bus operator for the journey time. The guide has no published estimate."],
+            ["If you fly", "The connection listed in the guide from either city goes via Lima."],
+          ],
         },
         fuente: {
           medio: 'Bookaway',
@@ -110,13 +137,20 @@ export const secciones: Seccion[] = [
         verificar: true,
       },
       {
-        titulo: 'En bus desde Lima',
-        texto:
-          'Es un viaje largo: entre 14 y 16 horas. Lo hacen empresas como Civa, Móvil Bus y Transportes Línea. En carnaval los pasajes se agotan: compra con tiempo.',
+        pieza: { id: 'bus', es: 'Bus desde Lima', en: 'Bus from Lima' },
+        titulo: 'De Lima a Cajamarca en bus',
+        destacado: { valor: '14 a 16 horas' },
+        apuntes: [
+          ["Empresas", "Civa, Móvil Bus y Transportes Línea cubren esta ruta."],
+          ["Antes de salir", "Compra con tiempo. En carnaval se agotan los pasajes."],
+        ],
         en: {
-          titulo: 'By bus from Lima',
-          texto:
-            'It is a long trip: between 14 and 16 hours. Operators include Civa, Móvil Bus, and Transportes Línea. Tickets sell out during carnival, so book well ahead.',
+          titulo: 'Lima to Cajamarca by bus',
+          destacado: { valor: '14 to 16 hours' },
+          apuntes: [
+            ["Operators", "Civa, Móvil Bus and Transportes Línea serve this route."],
+            ["Before you leave", "Book ahead. Tickets sell out during carnival."],
+          ],
         },
         fuente: {
           medio: 'Busbud',
@@ -126,13 +160,18 @@ export const secciones: Seccion[] = [
         verificar: true,
       },
       {
-        titulo: 'Las lluvias pueden cortar la carretera',
-        texto:
-          'Febrero es época de lluvias. En 2025, un derrumbe en pleno carnaval cortó la carretera Cajamarca–Ciudad de Dios, la que viene de Trujillo, y dejó varados a decenas de vehículos. El Gobierno Regional recomendó la ruta alterna por Chilete, San Pablo y Porcón. Sal con margen y revisa el estado de la vía el día del viaje.',
+        pieza: { id: 'carretera', es: 'Estado de la vía', en: 'Road conditions' },
+        titulo: 'Revisa la vía el día del viaje',
+        apuntes: [
+          ["Febrero", "Las lluvias pueden cortar la carretera. Sal con margen."],
+          ["Antecedente de 2025", "Un derrumbe en la vía Cajamarca–Ciudad de Dios dejó decenas de vehículos varados. Ese día, el Gobierno Regional recomendó ir por Chilete, San Pablo y Porcón."],
+        ],
         en: {
-          titulo: 'Rain can block the highway',
-          texto:
-            'February is rainy season. In 2025, a landslide right during carnival cut off the Cajamarca–Ciudad de Dios highway (the road from Trujillo), stranding dozens of vehicles. The Regional Government recommended the alternate route via Chilete, San Pablo, and Porcón. Leave buffer time and check road conditions on the day you travel.',
+          titulo: 'Check the road on your travel day',
+          apuntes: [
+            ["February", "Rain can block the highway. Allow extra time."],
+            ["In 2025", "A landslide on the Cajamarca–Ciudad de Dios road stranded dozens of vehicles. That day, regional authorities recommended going via Chilete, San Pablo and Porcón."],
+          ],
         },
         fuente: andina(
           'Lluvias intensas provocan derrumbe en vía a Cajamarca y decenas de vehículos están varados',
@@ -153,13 +192,20 @@ export const secciones: Seccion[] = [
     color: 'amarillo',
     datos: [
       {
+        pieza: { id: 'reserva', es: 'Cuándo reservar', en: 'When to book' },
         titulo: 'Reserva con meses de anticipación',
-        texto:
-          'En 2026 la Dircetur esperaba unos 90 000 turistas en los días centrales, con más del 90 % de ocupación hotelera en el centro histórico.',
+        destacado: { prefijo: 'Ocupación prevista en 2026', valor: '>90 %' },
+        apuntes: [
+          ["Días centrales de 2026", "La Dircetur esperaba unos 90 000 visitantes."],
+          ["Centro histórico", "La previsión corresponde a los hoteles del centro histórico en esos días."],
+        ],
         en: {
           titulo: 'Book months in advance',
-          texto:
-            'In 2026 the regional tourism office (Dircetur) expected around 90,000 visitors during the main days, with over 90% hotel occupancy in the historic center.',
+          destacado: { prefijo: 'Expected occupancy in 2026', valor: '>90%' },
+          apuntes: [
+            ["Main days in 2026", "The regional tourism office expected around 90,000 visitors."],
+            ["Historic center", "The estimate covers hotels in the historic center on those dates."],
+          ],
         },
         fuente: andina(
           'Cajamarca prevé arribo de más de 90 000 turistas en días centrales del tradicional carnaval',
@@ -168,13 +214,18 @@ export const secciones: Seccion[] = [
         ),
       },
       {
-        titulo: 'Si el centro está lleno',
-        texto:
-          'La misma nota recomienda alojarse en Baños del Inca, Llacanora o Jesús, localidades cercanas. Acampar en canchas deportivas está prohibido.',
+        pieza: { id: 'hospedaje', es: 'Fuera del centro', en: 'Outside downtown' },
+        titulo: 'Baños del Inca, Llacanora o Jesús',
+        apuntes: [
+          ["Si el centro se llena", "La Dircetur recomienda estas tres localidades cercanas para alojarse."],
+          ["Camping", "Está prohibido acampar en canchas deportivas."],
+        ],
         en: {
-          titulo: 'If downtown is full',
-          texto:
-            'The same report recommends staying in nearby towns such as Baños del Inca, Llacanora, or Jesús. Camping on sports fields is prohibited.',
+          titulo: 'Baños del Inca, Llacanora or Jesús',
+          apuntes: [
+            ["If downtown fills up", "The regional tourism office recommends these three nearby towns for accommodation."],
+            ["Camping", "Camping on sports fields is prohibited."],
+          ],
         },
         fuente: andina(
           'Cajamarca prevé arribo de más de 90 000 turistas en días centrales del tradicional carnaval',
@@ -195,13 +246,18 @@ export const secciones: Seccion[] = [
     color: 'turquesa',
     datos: [
       {
-        titulo: 'Unos 2 700 metros de altura',
-        texto:
-          'Según Wikipedia, la ciudad está a 2 750 m sobre el nivel del mar; el Banco Central de Reserva da 2 720 m en un informe de 2007. Las cifras cambian según el punto donde se mida.',
+        pieza: { id: 'altitud', es: 'Altitud', en: 'Elevation' },
+        titulo: 'Altitud de Cajamarca',
+        destacado: { prefijo: 'Alrededor de', valor: '2 700 m' },
+        apuntes: [
+          ["Según el punto de medición", "Wikipedia sitúa la ciudad a 2 750 m. El Banco Central de Reserva registró 2 720 m en 2007."],
+        ],
         en: {
-          titulo: 'Around 2,700 meters above sea level',
-          texto:
-            'Wikipedia lists the city at 2,750 m above sea level; a 2007 Central Reserve Bank of Peru report cites 2,720 m. Exact figures vary depending on the measurement point.',
+          titulo: 'Elevation of Cajamarca',
+          destacado: { prefijo: 'Around', valor: '2,700 m' },
+          apuntes: [
+            ["Measurement points", "Wikipedia gives 2,750 m for the city. Peru’s central bank reported 2,720 m in 2007."],
+          ],
         },
         fuente: {
           medio: 'Wikipedia',
@@ -210,13 +266,20 @@ export const secciones: Seccion[] = [
         },
       },
       {
-        titulo: 'Febrero: lluvias, días templados, noches frías',
-        texto:
-          'Las lluvias van de diciembre a marzo. En febrero la máxima media ronda los 20 °C y la mínima los 7 °C, con unos 111 mm de lluvia. Son valores de un modelo climático, no de SENAMHI: sirven de referencia.',
+        pieza: { id: 'clima', es: 'Clima en febrero', en: 'February weather' },
+        titulo: 'Mínima y máxima medias en febrero',
+        destacado: { prefijo: 'Aproximadamente', valor: '7 a 20 °C' },
+        apuntes: [
+          ["Temporada de lluvias", "De diciembre a marzo. En febrero caen unos 111 mm."],
+          ["Referencia", "Son promedios de un modelo climático, no un pronóstico de SENAMHI."],
+        ],
         en: {
-          titulo: 'February: rain, mild days, cold nights',
-          texto:
-            'The rainy season runs from December to March. In February, average highs are around 20 °C (68 °F) and lows around 7 °C (45 °F), with roughly 111 mm of rainfall. These figures come from a climate model rather than SENAMHI (Peru’s weather service), so use them as a general guide.',
+          titulo: 'Average February low and high',
+          destacado: { prefijo: 'About', valor: '7 to 20 °C' },
+          apuntes: [
+            ["Rainy season", "December to March. February gets about 111 mm of rain. The average low and high are about 45 and 68 °F."],
+            ["Climate reference", "These are climate-model averages rather than a SENAMHI weather forecast."],
+          ],
         },
         fuente: {
           medio: 'Wikipedia (datos de Climate-data.org)',
@@ -226,13 +289,20 @@ export const secciones: Seccion[] = [
         verificar: true,
       },
       {
-        titulo: 'El soroche',
-        texto:
-          'El Ministerio de Salud pide tomar precauciones por encima de los 2 500 metros: descansar las primeras horas al llegar, evitar esfuerzos intensos y no tomar acetazolamida sin receta. Si persisten las náuseas, el dolor de cabeza fuerte o la falta de aire, hay que ir a un centro de salud. Con hipertensión o problemas del corazón, viaja con tu medicación y consulta antes con tu médico.',
+        pieza: { id: 'soroche', es: 'Prevenir el soroche', en: 'Altitude precautions' },
+        titulo: 'Descansa las primeras horas al llegar',
+        apuntes: [
+          ["Al llegar", "Por encima de 2 500 m, el Minsa aconseja descanso y evitar esfuerzos intensos. La acetazolamida requiere receta."],
+          ["Si persisten los síntomas", "Acude a un centro de salud si persisten las náuseas, el dolor de cabeza fuerte o la falta de aire."],
+          ["Antes del viaje", "Si tienes hipertensión o problemas del corazón, consulta a tu médico y lleva tu medicación."],
+        ],
         en: {
-          titulo: 'Altitude sickness (soroche)',
-          texto:
-            'Peru’s Ministry of Health advises taking precautions above 2,500 meters: rest for the first few hours after arriving, avoid intense exertion, and do not take acetazolamide without a prescription. If nausea, severe headache, or shortness of breath persist, visit a health center. If you have high blood pressure or a heart condition, bring your medication and consult your doctor beforehand.',
+          titulo: 'Rest for the first few hours after arrival',
+          apuntes: [
+            ["On arrival", "Above 2,500 m, Peru’s Ministry of Health advises rest and avoiding strenuous activity. Acetazolamide requires a prescription."],
+            ["If symptoms persist", "Seek medical care if nausea, severe headache or shortness of breath persist."],
+            ["Before traveling", "If you have high blood pressure or a heart condition, consult your doctor and bring your medication."],
+          ],
         },
         fuente: {
           medio: 'Ministerio de Salud',
@@ -242,11 +312,16 @@ export const secciones: Seccion[] = [
         verificar: true,
       },
       {
+        pieza: { id: 'sintomas', es: 'Síntomas', en: 'Symptoms' },
         titulo: 'Síntomas del mal de altura',
-        texto: 'Ficha de la Biblioteca Nacional de Medicina de EE. UU., en español, con los síntomas y cuándo buscar atención.',
+        apuntes: [
+          ["Cuándo buscar atención", "La ficha de MedlinePlus, en español, explica los síntomas y cuándo acudir a un centro de salud."],
+        ],
         en: {
           titulo: 'Altitude sickness symptoms',
-          texto: 'U.S. National Library of Medicine reference sheet (in Spanish) detailing symptoms and when to seek medical care.',
+          apuntes: [
+            ["When to get help", "The Spanish-language MedlinePlus fact sheet explains symptoms and when to seek medical care."],
+          ],
         },
         fuente: {
           medio: 'MedlinePlus',
@@ -267,37 +342,63 @@ export const secciones: Seccion[] = [
     color: 'verde',
     datos: [
       {
+        pieza: { id: 'ropa', es: 'Ropa vieja', en: 'Old clothes' },
         titulo: 'Ropa vieja, de los zapatos para arriba',
-        texto:
-          'Agua, pintura y talco: la ropa que llevas puesta va a quedar manchada. Los zapatos cerrados y viejos también. La pintura del día del ingreso del Ño Carnavalón no sale.',
+        apuntes: [
+          ["En los pies", "Usa zapatos cerrados y viejos. El agua, el talco y la pintura manchan también el calzado."],
+          ["En la Entrada", "La pintura del ingreso del Ño Carnavalón no sale de la ropa."],
+        ],
         en: {
           titulo: 'Old clothes, from shoes on up',
-          texto:
-            'Water, paint, and talcum powder: whatever you wear will get stained, including closed-toe shoes. The paint used on Saturday (Arrival of Ño Carnavalón) does not wash out.',
+          apuntes: [
+            ["On your feet", "Wear old, closed-toe shoes. Water, talc and paint also stain footwear."],
+            ["At the Entrada", "Paint from Ño Carnavalón’s arrival does not wash out of clothing."],
+          ],
         },
       },
       {
+        pieza: { id: 'poncho', es: 'Impermeable', en: 'Raincoat' },
         titulo: 'Impermeable y abrigo',
-        texto: 'Febrero es de lluvias y las noches son frías. Un impermeable liviano sirve para la lluvia y para el agua de los globos.',
+        apuntes: [
+          ["Durante el día", "Un impermeable liviano sirve para la lluvia y el agua de los globos."],
+          ["Al anochecer", "Lleva abrigo para las noches frías de febrero."],
+        ],
         en: {
           titulo: 'Rain jacket & warm layers',
-          texto: 'February brings rain and cold nights. A lightweight rain poncho helps with both downpours and water balloons.',
+          apuntes: [
+            ["During the day", "A light raincoat works for both showers and water balloons."],
+            ["After sunset", "Bring a warm layer for cold February nights."],
+          ],
         },
       },
       {
+        pieza: { id: 'bolsa', es: 'Bolsa sellada', en: 'Dry pouch' },
         titulo: 'El celular y los documentos, en bolsa',
-        texto: 'Bien cerrada y en un bolsillo de adentro. Nadie se salva del agua, tu teléfono tampoco. Lleva una copia de tu documento y deja el original en el hotel.',
+        apuntes: [
+          ["Contigo", "Guarda el teléfono y una copia de tu documento en una bolsa bien cerrada, en un bolsillo interior."],
+          ["En el hotel", "Deja el documento original a resguardo."],
+        ],
         en: {
           titulo: 'Phone & ID in a waterproof pouch',
-          texto: 'Sealed tight in an inner pocket. Nobody stays dry, not even your phone. Carry a copy of your ID and leave the original at your hotel.',
+          apuntes: [
+            ["On you", "Keep your phone and a copy of your ID in a sealed pouch in an inner pocket."],
+            ["At the hotel", "Leave your original ID somewhere safe."],
+          ],
         },
       },
       {
+        pieza: { id: 'guia', es: 'Guía sin señal', en: 'Offline guide' },
         titulo: 'Baja la web antes de salir',
-        texto: 'En el corso la señal se cae. Esta web se guarda en tu teléfono: ábrela una vez con internet y funciona sin señal.',
+        apuntes: [
+          ["Antes de salir", "Abre la web con internet para que se guarde en el teléfono."],
+          ["En el corso", "Cuando caiga la señal, podrás seguir consultando la guía."],
+        ],
         en: {
           titulo: 'Save this site before heading out',
-          texto: 'Cell signal drops during the Gran Corso. This website saves itself on your phone: open it once online and it will work offline.',
+          apuntes: [
+            ["Before heading out", "Open the site online so it can be saved on your phone."],
+            ["At the parade", "Keep reading the guide when cell service drops."],
+          ],
         },
       },
     ],
@@ -315,13 +416,18 @@ export const secciones: Seccion[] = [
     color: 'naranja',
     datos: [
       {
+        pieza: { id: 'ordenanza', es: 'Reglamento', en: 'Regulations' },
         titulo: 'Lo que dice el reglamento del carnaval',
-        texto:
-          'La Ordenanza Municipal 908-CMPC (octubre de 2024) aprueba el reglamento para organizar el carnaval como fiesta nacional. Obliga a organizadores y participantes; no regula el juego con agua, pintura o globos del público ni la venta de alcohol.',
+        apuntes: [
+          ["Ordenanza 908-CMPC", "Desde octubre de 2024, el reglamento de la fiesta nacional obliga a organizadores y participantes."],
+          ["Alcance", "La ordenanza no regula el juego del público con agua, pintura o globos ni la venta de alcohol."],
+        ],
         en: {
           titulo: 'What the carnival regulations cover',
-          texto:
-            'Municipal Ordinance 908-CMPC (October 2024) approves the rules for organizing carnival as a national festival. It applies to organizers and official participants; it does not regulate water, paint, or balloon play by the general public or alcohol sales.',
+          apuntes: [
+            ["Ordinance 908-CMPC", "The October 2024 rules for the national festival apply to organizers and participants."],
+            ["Scope", "The ordinance does not regulate public play with water, paint or balloons, or alcohol sales."],
+          ],
         },
         fuente: {
           medio: 'Municipalidad Provincial de Cajamarca',
@@ -331,13 +437,20 @@ export const secciones: Seccion[] = [
         },
       },
       {
-        titulo: 'El corso empieza a las 10 de la mañana',
-        texto:
-          'El desfile del corso comienza a las 10:00 a. m. y su recorrido debe quedar libre para ambulancias, Cruz Roja, bomberos y patrullaje: no lo obstruyas. Los palcos del corso los vende la municipalidad por una plataforma digital.',
+        pieza: { id: 'corso', es: 'Gran Corso', en: 'Gran Corso' },
+        titulo: 'Inicio del Gran Corso según el reglamento',
+        destacado: { valor: '10:00 a. m.' },
+        apuntes: [
+          ["En el recorrido", "Deja libre el paso a ambulancias, Cruz Roja, bomberos y patrullaje."],
+          ["Palcos", "La municipalidad vende las entradas por una plataforma digital."],
+        ],
         en: {
-          titulo: 'The Gran Corso starts at 10:00 a.m.',
-          texto:
-            'The grand parade starts at 10:00 a.m. and its route must remain clear for ambulances, the Red Cross, firefighters, and patrols—do not block it. Official grandstand seats are sold by the municipality through a digital platform.',
+          titulo: 'Gran Corso start time in the regulations',
+          destacado: { valor: '10:00 a.m.' },
+          apuntes: [
+            ["Along the route", "Keep the route clear for ambulances, the Red Cross, firefighters and patrols."],
+            ["Grandstands", "The municipality sells grandstand seats through a digital platform."],
+          ],
         },
         fuente: {
           medio: 'Municipalidad Provincial de Cajamarca',
@@ -346,35 +459,50 @@ export const secciones: Seccion[] = [
         },
       },
       {
+        pieza: { id: 'pintura', es: 'Día de pintura', en: 'Paint day' },
         titulo: 'La pintura, solo el primer día',
-        texto:
-          'Por costumbre, la pintura vale únicamente el día del ingreso del Ño Carnavalón; el resto de días se juega con agua, talco y serpentina. No es una norma que encontráramos publicada: confírmalo en el programa oficial. En «Historia» está la fuente de cómo cambió el juego.',
+        apuntes: [
+          ["En la Entrada", "Por costumbre, se usa pintura al recibir al Ño Carnavalón. Confírmalo en el programa oficial."],
+          ["Los otros días", "Se juega con agua, talco y serpentina. La guía recoge esta costumbre sin una norma publicada. En Historia se cuenta cómo cambió el juego."],
+        ],
         en: {
           titulo: 'Paint on the first day only',
-          texto:
-            'By custom, paint is only used on Saturday (the arrival of Ño Carnavalón); the remaining days are for water, talcum powder, and streamers. We did not find this in a published ordinance, so confirm it in the official schedule.',
+          apuntes: [
+            ["At the Entrada", "By custom, paint is used for Ño Carnavalón’s arrival. Check the official program."],
+            ["On other days", "Water, talc and streamers are customary. The guide found no published ordinance for this custom. The History section describes how play has changed."],
+          ],
         },
         verificar: true,
       },
       {
+        pieza: { id: 'avisos', es: 'Avisos del año', en: 'Yearly notices' },
         titulo: 'Los horarios y las prohibiciones de cada año',
-        texto:
-          'La municipalidad publica el programa oficial y sus avisos a inicios de enero. Todavía no hay avisos de 2027 sobre prohibiciones, horarios de juego, ley seca o desvíos de tránsito: míralos en sus comunicados antes de viajar.',
+        apuntes: [
+          ["A inicios de enero", "La municipalidad publica el programa oficial y sus avisos."],
+          ["Edición 2027", "Al cierre de la guía faltaban avisos sobre horarios de juego, prohibiciones, ley seca y desvíos. Revisa los comunicados antes de viajar."],
+        ],
         en: {
           titulo: 'Yearly schedules & restrictions',
-          texto:
-            'The municipality publishes the official schedule and notices in early January. There are no 2027 notices yet on restrictions, play hours, dry-law rules, or traffic detours—check official announcements before traveling.',
+          apuntes: [
+            ["Early January", "The municipality publishes its program and notices."],
+            ["2027 edition", "At the time of review, play hours, restrictions, alcohol bans and traffic diversions had yet to be announced. Check municipal notices before traveling."],
+          ],
         },
         verificar: true,
       },
       {
-        titulo: 'Juega con respeto',
-        texto:
-          'Es consejo, no norma: pregunta antes de mojar a quien no esté jugando, protege a niños y adultos mayores, y no tires agua ni pintura a quien lleva un bebé, a quien maneja o a los que atienden una emergencia.',
+        pieza: { id: 'respeto', es: 'Juego con respeto', en: 'Respectful play' },
+        titulo: 'Pregunta antes de mojar a alguien',
+        apuntes: [
+          ["Durante el juego", "Como consejo de convivencia, pregunta a quien no esté jugando. Cuida a niños y adultos mayores."],
+          ["Agua y pintura", "Evita a quienes llevan bebés, conducen o atienden una emergencia."],
+        ],
         en: {
-          titulo: 'Play respectfully',
-          texto:
-            'Advice, not law: ask before splashing someone who is not playing, look out for children and older adults, and never throw water or paint at anyone carrying a baby, driving, or responding to an emergency.',
+          titulo: 'Ask before splashing someone',
+          apuntes: [
+            ["During play", "As a courtesy, ask people who are not playing. Look out for children and older adults."],
+            ["Water and paint", "Avoid anyone carrying a baby, driving or responding to an emergency."],
+          ],
         },
       },
     ],
@@ -390,13 +518,18 @@ export const secciones: Seccion[] = [
     color: 'azul',
     datos: [
       {
-        titulo: 'Policía 105, Bomberos 116, SAMU 106',
-        texto:
-          'Son los números nacionales de emergencia. La Línea 100 es un servicio gratuito del Estado que atiende las 24 horas. El Estado avanza hacia un número único, el 911, pero los actuales siguen vigentes.',
+        pieza: { id: 'telefonos', es: 'Teléfonos útiles', en: 'Emergency numbers' },
+        titulo: 'A quién llamar',
+        apuntes: [
+          ["Línea 100", "Servicio estatal gratuito, las 24 horas, para situaciones de violencia familiar o sexual."],
+          ["Número único", "Mientras avanza la integración al 911, siguen vigentes las centrales de emergencia."],
+        ],
         en: {
-          titulo: 'Police 105, Fire 116, Ambulance (SAMU) 106',
-          texto:
-            'These are Peru’s national emergency numbers. Línea 100 is a free 24-hour government helpline. Peru is transitioning toward a unified 911 system, but these numbers remain active.',
+          titulo: 'Who to call',
+          apuntes: [
+            ["Línea 100", "Free, 24-hour government support for family or sexual violence."],
+            ["Unified number", "Emergency service numbers remain in use during the transition to 911."],
+          ],
         },
         fuente: {
           medio: 'Infobae',
@@ -407,11 +540,16 @@ export const secciones: Seccion[] = [
         verificar: true,
       },
       {
+        pieza: { id: 'transicion', es: 'Transición al 911', en: '911 transition' },
         titulo: 'Rumbo al 911',
-        texto: 'Nota oficial sobre la transición hacia el número único de emergencias.',
+        apuntes: [
+          ["Central única", "Consulta la nota oficial sobre la integración de los servicios de emergencia."],
+        ],
         en: {
           titulo: 'Transition to 911',
-          texto: 'Official government notice on the transition toward a single unified emergency number.',
+          apuntes: [
+            ["Unified dispatch", "Read the official notice on the transition to a unified emergency service."],
+          ],
         },
         fuente: {
           medio: 'El Peruano',
@@ -421,11 +559,16 @@ export const secciones: Seccion[] = [
         },
       },
       {
+        pieza: { id: 'alerta', es: 'Botón de alerta', en: 'Alert button' },
         titulo: 'Botón de alerta «Cajamarca segura»',
-        texto: 'La municipalidad tiene una aplicación con un botón de alerta conectado con la Policía y el serenazgo.',
+        apuntes: [
+          ["Desde la aplicación municipal", "El botón conecta con la Policía y el serenazgo."],
+        ],
         en: {
           titulo: '“Cajamarca Segura” alert button',
-          texto: 'The municipality runs a mobile app with an alert button connected to the National Police and local municipal security (serenazgo).',
+          apuntes: [
+            ["In the municipal app", "The alert button connects to the police and municipal security."],
+          ],
         },
         fuente: andina(
           'Cajamarca refuerza seguridad ciudadana con aplicativo móvil «Botón de alerta»',
@@ -433,11 +576,18 @@ export const secciones: Seccion[] = [
         ),
       },
       {
+        pieza: { id: 'municipio', es: 'Municipalidad', en: 'City hall' },
         titulo: 'Municipalidad Provincial de Cajamarca',
-        texto: 'Teléfonos centrales: 076-602660 y 076-602661, según un directorio del Congreso de agosto de 2024.',
+        apuntes: [
+          ["Central telefónica", "076-602660 · 076-602661"],
+          ["Referencia", "Directorio del Congreso de agosto de 2024."],
+        ],
         en: {
           titulo: 'Provincial Municipality of Cajamarca',
-          texto: 'Main switchboard numbers: 076-602660 and 076-602661, according to an August 2024 Peruvian Congress directory.',
+          apuntes: [
+            ["Switchboard", "076-602660 · 076-602661"],
+            ["Reference", "Peruvian Congress directory, August 2024."],
+          ],
         },
         fuente: {
           medio: 'Congreso de la República',
@@ -448,11 +598,18 @@ export const secciones: Seccion[] = [
         verificar: true,
       },
       {
+        pieza: { id: 'hospital', es: 'Hospitales', en: 'Hospitals' },
         titulo: 'Hospitales',
-        texto: 'En la ciudad está el Hospital II Cajamarca de EsSalud. Ante una urgencia, llama primero al SAMU (106).',
+        apuntes: [
+          ["En la ciudad", "Hospital II Cajamarca de EsSalud."],
+          ["En una urgencia", "Llama primero al SAMU, al 106."],
+        ],
         en: {
           titulo: 'Hospitals',
-          texto: 'The city has Hospital II Cajamarca (EsSalud). In a medical emergency, call SAMU (106) first.',
+          apuntes: [
+            ["In the city", "Hospital II Cajamarca, operated by EsSalud."],
+            ["In an emergency", "Call SAMU at 106 first."],
+          ],
         },
         fuente: {
           medio: 'EsSalud',
@@ -473,8 +630,11 @@ export function seccionesDe(idioma: Idioma = 'es') {
     intro: idioma === 'en' ? s.en.intro : s.intro,
     datos: s.datos.map((d) => ({
       titulo: idioma === 'en' ? d.en.titulo : d.titulo,
-      texto: idioma === 'en' ? d.en.texto : d.texto,
+      apuntes: idioma === 'en' ? d.en.apuntes : d.apuntes,
+      destacado: idioma === 'en' ? d.en.destacado : d.destacado,
+      pieza: d.pieza,
       fuente: d.fuente,
+      fuenteDuracion: d.fuenteDuracion,
       verificar: d.verificar,
     })),
   }));
@@ -482,5 +642,7 @@ export function seccionesDe(idioma: Idioma = 'es') {
 
 /** Todas las fuentes, sin repetir, para la página de fuentes. */
 export const fuentesGuia: Fuente[] = [
-  ...new Map(secciones.flatMap((s) => s.datos.flatMap((d) => (d.fuente ? [[d.fuente.url, d.fuente] as const] : [])))).values(),
+  ...new Map(secciones.flatMap((seccion) => seccion.datos.flatMap((dato) =>
+    [dato.fuente, dato.fuenteDuracion].flatMap((fuente) => fuente ? [[fuente.url, fuente] as const] : [])
+  ))).values(),
 ];

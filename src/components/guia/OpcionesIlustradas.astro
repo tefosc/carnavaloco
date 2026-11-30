@@ -1,0 +1,74 @@
+---
+import type { Idioma } from '../../i18n';
+import type { seccionesDe } from '../../data/guia';
+import ConsejoGuia from './ConsejoGuia.astro';
+import TrayectoGuia from './TrayectoGuia.astro';
+
+interface Props {
+  idioma: Idioma;
+  seccion: ReturnType<typeof seccionesDe>[number];
+}
+const { idioma, seccion } = Astro.props;
+const imagenes = import.meta.glob<string>('../../assets/guia/*.svg', {
+  eager: true, query: '?url', import: 'default',
+});
+const origenes: Record<string, string> = { vuelo: 'Lima', bus: 'Lima', costa: 'Trujillo' };
+---
+<div class:list={['jornada', { equipaje: seccion.id === 'llevar' }]}>
+  {seccion.datos.map((dato) => {
+    const clave = dato.pieza.id;
+    const imagen = imagenes[`../../assets/guia/${clave}.svg`];
+    if (!imagen) throw new Error(`Falta la ilustración de la guía: ${clave}`);
+    const origen = origenes[clave];
+    return (
+      <article id={`opcion-${seccion.id}-${clave}-texto`} class:list={['guia__dato', { trayecto: origen }]} data-pieza={clave}>
+        <header>
+          <img src={imagen} alt="" width="112" height="77" />
+          <h3>{dato.titulo}</h3>
+          {dato.destacado && <p class="medida">{dato.destacado.prefijo && <span>{dato.destacado.prefijo}</span>} <strong>{dato.destacado.valor}</strong></p>}
+        </header>
+        {clave === 'reserva' &&
+          <div class="ocupacion" aria-hidden="true">
+            {Array.from({ length: 10 }, () => <span />)}
+          </div>
+        }
+        {origen && <TrayectoGuia {origen} vuelo={clave === 'vuelo'} />}
+        <ConsejoGuia {dato} {idioma} />
+      </article>
+    );
+  })}
+</div>
+<style>
+  .jornada { margin-top: 1.2rem; }
+  .guia__dato { padding-block: 1.55rem; border-top: 1px solid #cbbba5; }
+  header { display: grid; grid-template-columns: clamp(3.8rem, 10vw, 6.5rem) 1fr; align-items: center; column-gap: .85rem; margin-bottom: .8rem; }
+  header img { width: 100%; height: auto; }
+  h3 { font: 780 clamp(1.65rem, 3vw, 2.4rem)/1.06 var(--display); text-wrap: balance; }
+  .medida { grid-column: 2; display: flex; align-items: baseline; flex-wrap: wrap; gap: .12rem .5rem; margin: .28rem 0 0; }
+  .medida span { font: 690 1.27rem/1.15 var(--display); }
+  .medida strong { font: 850 clamp(2.8rem, 6vw, 4.55rem)/1 var(--display); }
+  .ocupacion { display: flex; gap: .22rem; max-width: 21rem; margin: -.25rem 0 1rem; }
+  .ocupacion span { height: .6rem; flex: 1; background: #528c82; border-radius: .12rem; }
+  .ocupacion span:last-child { background: #fff7e8; border: 1px dashed #528c82; }
+  .trayecto { background: #fffaee; border: 1px solid #d4c5ad; margin-bottom: .8rem; padding: 0; border-radius: .55rem; overflow: clip; }
+  .trayecto header { padding: 1.1rem clamp(.85rem, 2vw, 1.5rem); margin: 0; }
+  [data-pieza="vuelo"] header { background: #eaf0df; padding-bottom: .45rem; }
+  [data-pieza="vuelo"] :global(figure) { border-block-start: 0; }
+  [data-pieza="vuelo"] :global(.consejo footer) { border-top: 1px dashed #c6bda7; padding-top: .65rem; }
+  [data-pieza="vuelo"] .medida strong { color: #1d4b49; }
+  .trayecto h3 { font-size: clamp(1.4rem, 2vw, 1.8rem); }
+  .trayecto header img { grid-row: span 2; }
+  .trayecto :global(.consejo) { padding: 1rem clamp(.85rem, 2vw, 1.5rem); }
+  .equipaje { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .85rem; }
+  .equipaje article { border: 1px solid #d4c5ad; border-radius: .4rem; background: #fffaf0; padding: 1rem; }
+  .equipaje header { display: block; }
+  .equipaje header img { width: 6.8rem; }
+  .equipaje h3 { font-size: 1.75rem; margin-top: .4rem; }
+  @media (max-width: 560px) {
+    .equipaje { grid-template-columns: 1fr; }
+    .equipaje header { display: grid; }
+    .equipaje header img { width: 100%; }
+    .jornada { margin-top: .8rem; }
+  }
+  @media print { .guia__dato { break-inside: avoid; } }
+</style>

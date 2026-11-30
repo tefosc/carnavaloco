@@ -97,7 +97,7 @@ googleCalendar.searchParams.set('details', p.calDetails(new URL(rutaDe('2027', i
       <ol class="agenda">
         {
           programa.map((d) => (
-            <li class="agenda__dia" data-color={d.color} data-agenda-dia={d.id}>
+            <li class="agenda__dia" id={'jornada-' + d.id} tabindex="-1" data-color={d.color} data-agenda-dia={d.id}>
               <p class="agenda__fecha">
                 <span class="agenda__hoy">{txt.hoy.hoy}</span>
                 <span class="agenda__semana">{d.semana}</span>

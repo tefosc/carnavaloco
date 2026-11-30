@@ -1,0 +1,44 @@
+---
+import { barrios } from '../../data/barrios';
+import { rutaBarrio, rutaDe, type Idioma } from '../../i18n';
+
+interface Props { idioma: Idioma; soloConBarrio?: boolean }
+const { idioma, soloConBarrio = false } = Astro.props;
+const directorio = barrios.map(({ id, nombre }) => ({ id, nombre, href: rutaBarrio(id, idioma) }));
+const buscar = idioma === 'es' ? 'Buscar mi barrio' : 'Find my neighborhood';
+const elegido = idioma === 'es' ? 'Mi barrio' : 'My neighborhood';
+---
+<a class="enlace-barrio" href={rutaDe('barrios', idioma) + '#titulo-pared'} hidden={soloConBarrio}
+  data-mi-barrio data-directorio={JSON.stringify(directorio)} data-solo-con-barrio={soloConBarrio ? '' : undefined}>
+  <span data-buscar-label>{buscar}</span>
+  <span data-barrio-label hidden>{elegido} · <span translate="no" data-nombre></span></span>
+  <span aria-hidden="true">→</span>
+</a>
+<script>
+  import { cargarPerfil, clavePerfil } from '../../lib/credenciales-locales';
+
+  for (const enlace of document.querySelectorAll<HTMLAnchorElement>('[data-mi-barrio]')) {
+    const opciones: { id: string; href: string; nombre: string }[] = JSON.parse(enlace.dataset.directorio!);
+    const ids = new Set(opciones.map(({ id }) => id));
+    const directorio = enlace.href;
+    function actualizar() {
+      let id = '';
+      try { id = cargarPerfil(ids)?.barrio ?? ''; } catch {}
+      const barrio = opciones.find((opcion) => opcion.id === id);
+      enlace.href = barrio?.href ?? directorio;
+      enlace.hidden = enlace.hasAttribute('data-solo-con-barrio') && !barrio;
+      enlace.querySelector<HTMLElement>('[data-buscar-label]')!.hidden = Boolean(barrio);
+      enlace.querySelector<HTMLElement>('[data-barrio-label]')!.hidden = !barrio;
+      enlace.querySelector('[data-nombre]')!.textContent = barrio?.nombre ?? '';
+    }
+    actualizar();
+    window.addEventListener('pageshow', actualizar);
+    window.addEventListener('storage', (evento) => {
+      if (evento.key === null || evento.key === clavePerfil) actualizar();
+    });
+  }
+</script>
+<style>
+  .enlace-barrio { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; color: inherit; font-weight: 700; text-underline-offset: .2em; }
+  .enlace-barrio[hidden] { display: none; }
+</style>

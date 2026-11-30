@@ -10,7 +10,7 @@
  *
  * El clic lo recuerda Base.astro (data-cambiar-idioma); no se redirige solo.
  */
-import { LOCALE_HTML, NOMBRE_IDIOMA, rutaAlterna, t, type Idioma } from '../i18n';
+import { LOCALE_HTML, NOMBRE_IDIOMA, resolverAlterna, t, type Idioma } from '../i18n';
 
 interface Props {
   idioma: Idioma;
@@ -23,7 +23,7 @@ const opciones = (['es', 'en'] as const).map((id) => ({
   id,
   nombre: NOMBRE_IDIOMA[id],
   actual: id === idioma,
-  href: id === idioma ? ruta : rutaAlterna(ruta, id),
+  ...resolverAlterna(ruta, id),
 }));
 ---
 
@@ -35,7 +35,7 @@ const opciones = (['es', 'en'] as const).map((id) => ({
           {o.nombre}
         </span>
       ) : (
-        <a class="idioma__opcion" href={o.href} hreflang={LOCALE_HTML[o.id]} lang={o.id} data-cambiar-idioma={o.id}>
+        <a class="idioma__opcion" href={o.href} hreflang={LOCALE_HTML[o.id]} lang={o.id} data-cambiar-idioma={o.id} data-idioma-equivalente={o.existe || undefined}>
           <span class="idioma__burbuja" aria-hidden="true">{o.id.toUpperCase()}</span>
           {o.nombre}
         </a>
