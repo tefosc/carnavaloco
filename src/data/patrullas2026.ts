@@ -28,8 +28,8 @@ export const fuentesPatrullas2026 = [
 
 export const patrullas2026 = {
   fecha: '2026-02-15',
-  titulo: 'Patrullas y Comparsas 2026',
   es: {
+    titulo: 'Patrullas y Comparsas 2026',
     fechaVisible: 'Domingo 15 de febrero de 2026',
     descripcion: 'Las patrullas y comparsas de los barrios llevaron sus trajes, coplas y coreografías al centro de Cajamarca.',
     enlace: 'Así fue el concurso de 2026',
@@ -70,6 +70,7 @@ export const patrullas2026 = {
     fuentes: 'Fuentes de Patrullas y Comparsas 2026',
   },
   en: {
+    titulo: 'Patrullas and Comparsas 2026',
     fechaVisible: 'Sunday, February 15, 2026',
     descripcion: 'Neighborhood troupes brought their costumes, coplas, and dance routines to downtown Cajamarca.',
     enlace: 'Explore the 2026 parade contest',
@@ -107,6 +108,6 @@ export const patrullas2026 = {
       },
     },
     notaEdicion: 'Suggested viewing spots based on the 2026 route. Access may change each year.',
-    fuentes: 'Sources for the 2026 Patrullas y Comparsas',
+    fuentes: 'Sources for the 2026 Patrullas and Comparsas',
   },
 };

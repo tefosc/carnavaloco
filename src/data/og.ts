@@ -147,7 +147,7 @@ export const ogPaginas: Record<string, DatosOg> = {
     ilustracion: { svg: imagenCorso, credito: 'Approximate route · © OpenStreetMap' },
   },
   'en-patrullas-2026': {
-    titulo: 'Patrullas y Comparsas 2026',
+    titulo: 'Patrullas and Comparsas 2026',
     bajada: 'From the stadium to Plaza de Armas and Del Comercio',
     fondo: 'tinta',
     ilustracion: { svg: imagenPatrullas, credito: 'Approximate route · © OpenStreetMap' },

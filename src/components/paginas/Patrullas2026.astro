@@ -18,7 +18,7 @@ const paradas = mapaPatrullas.paradas.map((parada) => ({ ...parada, ...guia.para
 <FichaDesfile2026
   {idioma}
   tema="patrullas"
-  titulo={patrullas2026.titulo}
+  titulo={guia.titulo}
   fecha={patrullas2026.fecha}
   mapa={mapaPatrullas}
   geojson={mapaPatrullas.coleccion3d(guia.paradas, guia)}

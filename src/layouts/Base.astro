@@ -26,11 +26,17 @@ interface Props {
   indexable?: boolean;
   /** Idioma de la página; si se omite, se deduce de la ruta. */
   idioma?: Idioma;
+  /**
+   * Solo para el 404: Vercel sirve el mismo 404.html también en /en/. La página trae además
+   * la cabecera, el pie y el botón de instalar en inglés, y los pone si la dirección es /en/.
+   */
+  marcoIngles?: boolean;
 }
 
-const { title, description, og = 'inicio', indexable = true, idioma: idiomaProp } = Astro.props;
+const { title, description, og = 'inicio', indexable = true, idioma: idiomaProp, marcoIngles = false } = Astro.props;
 const idioma: Idioma = idiomaProp ?? idiomaDesdeUrl(Astro.url);
 const txt = t(idioma);
+const instalarEn = t('en').instalar;
 const otroIdioma: Idioma = idioma === 'es' ? 'en' : 'es';
 const alterna = resolverAlterna(Astro.url.pathname, otroIdioma);
 
@@ -55,7 +61,7 @@ const reglasPrecarga = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="manifest" href={idioma === 'en' ? '/en/manifest.webmanifest' : '/manifest.webmanifest'} />
     <link rel="apple-touch-icon" href="/iconos/icono-apple-180.png" />
     <link rel="preload" as="font" type="font/woff2" href={letraTitulares} crossorigin />
     {!indexable && <meta name="robots" content="noindex" />}
@@ -144,6 +150,42 @@ const reglasPrecarga = {
         <span aria-hidden="true">×</span>
       </button>
     </div>
+    {
+      marcoIngles && (
+        <>
+          <template data-marco-en>
+            <Cabecera idioma="en" />
+            <Pie idioma="en" />
+            <div class="instalar-flotante" data-instalar-flotante hidden>
+              <button type="button" class="instalar-flotante__boton" data-flotante-instalar>{instalarEn.flotante}</button>
+              <button type="button" class="instalar-flotante__cerrar" data-flotante-cerrar aria-label={instalarEn.cerrarAria}>
+                <span aria-hidden="true">×</span>
+              </button>
+            </div>
+          </template>
+          <script is:inline>
+            // Corre antes que los scripts de módulo, así que el menú, el pie y el botón de
+            // instalar se arman ya sobre la versión en inglés
+            (() => {
+              const ruta = location.pathname;
+              if (ruta !== '/en' && !ruta.startsWith('/en/')) return;
+              const plantilla = document.querySelector('template[data-marco-en]');
+              // importNode copia los nodos: así el script en línea de la cabecera corre al insertarlo
+              const marco = document.importNode(plantilla.content, true);
+              for (const selector of ['.saltar', 'header', 'footer', '[data-instalar-flotante]']) {
+                document.querySelector('body > ' + selector)?.replaceWith(marco.querySelector(selector));
+              }
+              document.body.append(...marco.querySelectorAll('script'));
+              plantilla.remove();
+              // Una dirección que no existe no tiene versión en español: el selector lleva a la portada
+              document.querySelectorAll('a[data-cambiar-idioma]').forEach((enlace) => enlace.setAttribute('href', '/'));
+              document.documentElement.lang = 'en';
+              document.querySelector('link[rel="manifest"]')?.setAttribute('href', '/en/manifest.webmanifest');
+            })();
+          </script>
+        </>
+      )
+    }
     <script is:inline id="idioma-lugar">
       // Al cambiar de idioma, la otra versión se abre a la misma altura de lectura.
       // El clic guarda la sección que estaba bajo la cabecera (ver lugarActual, abajo); las dos
