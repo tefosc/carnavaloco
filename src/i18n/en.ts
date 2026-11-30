@@ -30,7 +30,7 @@ export const en: Diccionario = {
     },
   },
   pie: {
-    grito: '¡Viva el carnaval!',
+    grito: 'Long live Carnival!',
     nota: "History, coplas, and local slang of Cajamarca's biggest festival. Dates change every year; the official schedule is published by the Provincial Municipality of Cajamarca.",
     navAria: 'Footer',
     carnaval2027: 'Carnival 2027',
