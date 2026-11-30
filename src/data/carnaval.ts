@@ -241,6 +241,7 @@ export function programaDe(idioma: Idioma = 'es') {
 
 export const personajes = [
   {
+    jornada: 'entrada-2026' as const,
     nombre: 'Ño Carnavalón',
     texto:
       'El Rey Momo: un muñeco enorme de hombre alto y viejo. Su llegada abre la fiesta y su entierro la cierra.',
@@ -252,6 +253,7 @@ export const personajes = [
     color: 'fucsia' as Color,
   },
   {
+    jornada: 'patrullas-2026' as const,
     nombre: 'Los clones',
     texto:
       'Primero, segundo y tercero. Arlequines de traje ancho, careta y cucurucho que cuidan a la patrulla saltando alrededor, con silbato.',
@@ -281,6 +283,7 @@ export const personajes = [
     color: 'naranja' as Color,
   },
   {
+    jornada: 'velorio-2026' as const,
     nombre: 'Las viudas',
     texto: 'Lloran al Ño Carnavalón con todo el teatro posible. En 2026 hasta hubo concurso de viudas.',
     en: {
@@ -303,7 +306,11 @@ export const personajes = [
 ];
 
 export function personajesDe(idioma: Idioma = 'es') {
-  return personajes.map((p) => (idioma === 'en' ? { color: p.color, ...p.en } : { color: p.color, nombre: p.nombre, texto: p.texto }));
+  return personajes.map(p => ({
+    color: p.color,
+    jornada: p.jornada,
+    ...(idioma === 'en' ? p.en : { nombre: p.nombre, texto: p.texto }),
+  }));
 }
 
 export const costumbres = [

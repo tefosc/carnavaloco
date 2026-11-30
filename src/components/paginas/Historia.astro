@@ -5,7 +5,7 @@ import Afiche from '../Afiche.astro';
 import Sello from '../Sello.astro';
 import { historiaDe } from '../../data/carnaval';
 import { fotos } from '../../data/fotos';
-import { rutaDe, t, type Idioma } from '../../i18n';
+import { rutaDe, rutaEdicion, t, type Idioma } from '../../i18n';
 
 interface Props {
   idioma?: Idioma;
@@ -42,6 +42,9 @@ const colores = ['var(--fucsia)', 'var(--amarillo)', 'var(--turquesa)', 'var(--n
               <div class="hito__cuerpo">
                 <h3>{h.titulo}</h3>
                 <p>{h.texto}</p>
+                {h.cuando === '2021–2022' && <div class="hito__ediciones">
+                  {[2021, 2022].map(anio => <a href={rutaEdicion(anio, idioma)}>{idioma === 'es' ? 'Edición' : 'Edition'} {anio} →</a>)}
+                </div>}
               </div>
             </li>
           ))
@@ -64,6 +67,8 @@ const colores = ['var(--fucsia)', 'var(--amarillo)', 'var(--turquesa)', 'var(--n
 </Base>
 
 <style>
+  .hito__ediciones { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+  .hito__ediciones a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
   .sello-patrimonio__anio {
     font-size: clamp(2.4rem, 4vw, 3.2rem);
     font-weight: 900;

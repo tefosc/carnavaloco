@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 220" fill="none">
+  <defs>
+    <path id="linea" d="M-120 87Q-60 35 0 78C80 136 154 131 240 78S395 17 480 78Q540 121 600 69"/>
+    <g id="nota" fill="#e4bb72">
+      <ellipse rx="6" ry="3.6" transform="rotate(-22)"/>
+      <path d="M4.4-1v-23h1.8v23z"/>
+    </g>
+  </defs>
+  <g stroke="#bbc1dc" stroke-width="1" opacity=".19">
+    <use href="#linea"/>
+    <use href="#linea" y="7"/>
+    <use href="#linea" y="14"/>
+    <use href="#linea" y="21"/>
+    <use href="#linea" y="28"/>
+  </g>
+  <g opacity=".34">
+    <use href="#nota" x="68" y="130"/>
+    <use href="#nota" x="100" y="132"/>
+    <path d="m73 106 33 2v4l-33-2z" fill="#e4bb72"/>
+    <use href="#nota" x="252" y="79"/>
+    <use href="#nota" x="350" y="44"/>
+    <use href="#nota" x="377" y="48"/>
+    <path d="m355 20 28 4v4l-28-4z" fill="#e4bb72"/>
+  </g>
+</svg>

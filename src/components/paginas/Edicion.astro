@@ -6,10 +6,7 @@ import Afiche from '../Afiche.astro';
 import { LOCALE_INTL, rutaDe, rutaEdicion, t, type Idioma } from '../../i18n';
 import { diaDeCarnaval } from '../../lib/fechas';
 import { fotos } from '../../data/fotos';
-import { bando2026 } from '../../data/bando2026';
-import { corso2026 } from '../../data/corso2026';
-import { patrullas2026 } from '../../data/patrullas2026';
-import { claveJornada, jornadas2026 } from '../../data/jornadas2026';
+import { eventos2026 } from '../../data/eventos2026';
 
 interface Props {
   edicion: CollectionEntry<'ediciones'>['data'];
@@ -39,6 +36,7 @@ const fmt = new Intl.DateTimeFormat(LOCALE_INTL[idioma], { weekday: 'long', day:
 const fecha = (offset: number) => fmt.format(diaDeCarnaval(edicion.anio, offset)).replace(',', '');
 const inicio = fecha(-4);
 const fin = fecha(0);
+const diaEvento = new Intl.DateTimeFormat(LOCALE_INTL[idioma], { day: 'numeric', month: 'short', timeZone: 'UTC' });
 // La mitad de abajo del año tiene que contrastar con el raso de fondo.
 const relleno2 = suspendido ? 'var(--blanco)' : edicion.color === 'amarillo' ? 'var(--fucsia)' : 'var(--amarillo)';
 // Texto blanco solo sobre azul; en los demás rasos el azul noche contrasta mejor.
@@ -74,6 +72,7 @@ const fotosDelAnio = edicion.anio === 2017
           {nombre && <span class="ficha__nombre">{nombre}</span>}
         </h1>
         <p class="entrada ficha__resumen">{resumen}</p>
+        {edicion.anio === 2026 && <a class="ficha__ir-jornadas" href="#jornadas-2026">{p.jornadas}</a>}
       </div>
       <div class="ficha__fechas">
         {
@@ -124,14 +123,19 @@ const fotosDelAnio = edicion.anio === 2017
           )
         }
         {edicion.anio === 2026 && (
-          <>
-            <p><a href={rutaDe('bando-2026', idioma)}>{bando2026[idioma].enlace}</a></p>
-            <p><a href={rutaDe(claveJornada('entrada'), idioma)}>{jornadas2026.entrada.enlace[idioma]}</a></p>
-            <p><a href={rutaDe('patrullas-2026', idioma)}>{patrullas2026[idioma].enlace}</a></p>
-            <p><a href={rutaDe('corso-2026', idioma)}>{corso2026[idioma].enlace}</a></p>
-            <p><a href={rutaDe(claveJornada('velorio'), idioma)}>{jornadas2026.velorio.enlace[idioma]}</a></p>
-            <p><a href={rutaDe(claveJornada('entierro'), idioma)}>{jornadas2026.entierro.enlace[idioma]}</a></p>
-          </>
+          <nav class="archivo-jornadas" aria-labelledby="jornadas-2026">
+            <h2 id="jornadas-2026">{p.jornadas}</h2>
+            <ol>
+              {eventos2026.map((evento) => (
+                <li>
+                  <a href={rutaDe(`${evento.id}-2026`, idioma)}>
+                    <time datetime={evento.fecha}>{diaEvento.format(new Date(evento.fecha + 'T12:00:00Z'))}</time>
+                    <span>{evento[idioma]}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
         )}
         <p><a href={`${rutaDe('fuentes', idioma)}#edicion-${edicion.anio}`}>{p.fuentesDe(edicion.anio)}</a></p>
       </aside>
@@ -174,6 +178,16 @@ const fotosDelAnio = edicion.anio === 2017
 </Base>
 
 <style>
+  .ficha__ir-jornadas { display: inline-flex; align-items: center; min-height: 44px; margin-top: .5rem; font-weight: 700; text-decoration-color: currentColor; }
+  .archivo-jornadas { background: #fff7de; padding: clamp(.9rem, 2vw, 1.5rem); margin-bottom: 1.5rem; }
+  .archivo-jornadas h2 { font-size: clamp(1.8rem, 3vw, 2.6rem); margin-bottom: .6rem; }
+  .archivo-jornadas ol { list-style: none; }
+  .archivo-jornadas li { border-bottom: 1px solid #bcb8c7; }
+  .archivo-jornadas a { display: grid; grid-template-columns: 4rem 1fr .55rem; gap: .65rem; align-items: center; padding: .7rem .2rem .7rem 0; min-height: 44px; text-decoration: none; }
+  .archivo-jornadas a::after { content: ''; width: .45rem; height: .45rem; border-top: 2px solid; border-right: 2px solid; transform: rotate(45deg); }
+  .archivo-jornadas time { font-size: .94rem; font-variant-numeric: tabular-nums; }
+  .archivo-jornadas span { font-weight: 700; }
+  .archivo-jornadas a:is(:hover, :focus-visible) span { text-decoration: underline; text-underline-offset: .2em; }
   /* ---------- Ficha ---------- */
   .ficha {
     padding-top: clamp(5rem, 9vw, 6.5rem);

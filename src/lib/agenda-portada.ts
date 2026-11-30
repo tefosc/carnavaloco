@@ -28,7 +28,7 @@ function construirEventos(idioma: Idioma) {
     id: dia.id,
     titulo: dia.titulo,
     fecha: diaDeCarnaval(ANIO, dia.offset),
-    hora: programaOficial ? dia.horaInicio ?? null : null,
+    hora: dia.estado.hora === 'confirmado' ? dia.horaInicio ?? null : null,
     oficial: programaOficial,
     enlace: programaOficial ? `${base2027}?dia=${dia.id}#recorridos` : base2027,
   }));

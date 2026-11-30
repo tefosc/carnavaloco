@@ -18,6 +18,7 @@ const enlaces = [
   { href: rutaDe('coplas', idioma), texto: txt.nav.items.coplas },
   { href: rutaDe('habla', idioma), texto: txt.nav.items.habla },
   { href: rutaDe('historia', idioma), texto: txt.nav.items.historia },
+  { href: rutaDe('mi-perfil', idioma), texto: txt.nav.perfil },
 ];
 
 const ruta = Astro.url.pathname.replace(/\/?$/, '/');
@@ -359,6 +360,13 @@ const banderines = Array.from({ length: n }, (_, i) => {
     const menu = fila.querySelector('[data-menu]');
     boton.hidden = false;
     fila.classList.add('con-menu');
+    const cabecera = fila.closest('header');
+    function ajustarAnclas() {
+      if (boton.getAttribute('aria-expanded') === 'true') return;
+      document.documentElement.style.setProperty('--alto-cabecera', cabecera.offsetHeight + 'px');
+    }
+    ajustarAnclas();
+    new ResizeObserver(ajustarAnclas).observe(cabecera);
 
     function abrir(abierto) {
       menu.classList.toggle('abierto', abierto);
@@ -366,6 +374,13 @@ const banderines = Array.from({ length: n }, (_, i) => {
     }
 
     boton.addEventListener('click', () => abrir(boton.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('pointerdown', (evento) => {
+      if (!fila.contains(evento.target) && menu.classList.contains('abierto')) abrir(false);
+    });
+    fila.addEventListener('focusout', (evento) => {
+      if (evento.relatedTarget && !fila.contains(evento.relatedTarget)) abrir(false);
+    });
+    matchMedia('(max-width: 760px)').addEventListener('change', () => abrir(false));
     document.addEventListener('keydown', (evento) => {
       if (evento.key === 'Escape' && boton.getAttribute('aria-expanded') === 'true') {
         abrir(false);

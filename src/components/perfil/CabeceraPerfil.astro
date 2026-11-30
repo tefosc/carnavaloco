@@ -1,0 +1,73 @@
+---
+import Afiche from '../Afiche.astro';
+import EditorPerfil from '../EditorPerfil.astro';
+import HistoriaDeEstampa from '../HistoriaDeEstampa.astro';
+import PostalCarnaval from '../PostalCarnaval.astro';
+import type { Idioma } from '../../i18n';
+
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const t = (es: string, en: string) => idioma === 'es' ? es : en;
+---
+<header class="perfil-cabecera" id="cabecera-perfil" data-modo="bienvenida">
+  <div class="contenido-portada">
+    <div class="identidad-perfil">
+      <p class="nombre-pagina" id="nombre-pagina" hidden>{t('Mi perfil carnavalero','My Carnival profile')}</p>
+      <h1 id="alias-perfil" tabindex="-1"></h1>
+      <p id="procedencia-perfil" hidden></p>
+      <time id="fecha-perfil" hidden></time>
+    </div>
+    <div class="invitacion-eleccion" id="invitacion-eleccion">
+      <h2 id="titulo-invitacion">{t('¿De qué barrio eres?', 'Which neighborhood is yours?')}</h2>
+      <p>{t('Elige un barrio para llevar su estampa y sus colores en tu perfil.', 'Choose a neighborhood to bring its print and colors to your profile.')}</p>
+      <div class="acciones-portada">
+        <button class="accion-barrio" type="button" id="elegir-barrio">{t('Elegir mi barrio','Choose my neighborhood')}</button>
+        <button class="accion-luego" type="button" id="barrio-luego">{t('En otro momento','Maybe later')}</button>
+      </div>
+    </div>
+    <div class="atajos-perfil" id="atajos-perfil" hidden>
+      <a href="#mis-pases">{t('Mis credenciales', 'My passes')}</a>
+      <a href="#mi-jornada">{t('Mi jornada', 'My day')}</a>
+    </div>
+    <button type="button" id="editar-datos" class="editar-datos" hidden>{t('Editar perfil','Edit profile')}</button>
+  </div>
+  <figure class="referencia-barrio" id="referencia-barrio" hidden aria-live="polite" aria-atomic="true">
+    <Afiche class="lamina-barrio" giro={2} cinta marco="#fff3db">
+      <img id="imagen-barrio" width="418" height="418" alt="" />
+    </Afiche>
+    <figcaption>
+      <small>{t('Mi barrio','My neighborhood')}</small>
+      <strong id="nombre-muestra"></strong>
+      <p id="lema-perfil" lang="es"></p>
+      <button type="button" class="leer-estampa" popovertarget="historia-estampa">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 5c-2-2-5-2-8-1v11c3-1 6-1 8 1 2-2 5-2 8-1V4c-3-1-6-1-8 1Zm0 0v11"/></svg>
+        {t('La historia de esta estampa','The story behind this print')}
+      </button>
+    </figcaption>
+  </figure>
+  <PostalCarnaval {idioma} />
+  <HistoriaDeEstampa {idioma} />
+  <EditorPerfil {idioma} />
+</header>
+
+<style>
+  .atajos-perfil {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-top: 1rem;
+  }
+  .atajos-perfil a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: .45rem .9rem;
+    border: 1px solid currentColor;
+    border-radius: .25rem;
+    color: inherit;
+    font-weight: 650;
+    text-decoration: none;
+  }
+  .atajos-perfil a:first-child { color: #fffaf0; background: var(--tinta-barrio); border-color: var(--tinta-barrio); }
+  .atajos-perfil a:is(:hover, :focus-visible) { text-decoration: underline; }
+</style>

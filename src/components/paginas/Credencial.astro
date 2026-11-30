@@ -51,6 +51,7 @@ const { output: [inicio] } = await build({
       <img src="/credenciales/caja-ilustrada.png" alt="" width="160" height="160" />
       <h1>{t('Revisa el enlace de la credencial','Check the pass link')}</h1>
       <p>{t('Los datos están incompletos o la firma no coincide. Pide al titular que abra su perfil y te comparta el QR de nuevo.', 'The details are incomplete or the signature does not match. Ask the holder to share the QR from their profile again.')}</p>
+      <a class="boton" href={rutaDe('2027', idioma)}>{t('Ver la agenda 2027', 'View the 2027 schedule')} <span aria-hidden="true">→</span></a>
     </section>
   </div>
   <script is:inline set:html={inicio.code} />

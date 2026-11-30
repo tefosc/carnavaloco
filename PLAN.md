@@ -1,8 +1,37 @@
 # Plan del sitio: qué hay y qué falta
 
-Estado al 27 de noviembre de 2026. El carnaval 2027 es del **sábado 6 al miércoles 10 de febrero**.
+Revisión local del 30 de noviembre de 2026. El carnaval 2027 es del **sábado 6 al miércoles 10 de febrero**.
 
 Este archivo es para ponerse al día rápido. Los detalles técnicos (cómo correr el proyecto, dónde está cada dato, cómo regenerar el mapa) están en el [README](README.md).
+
+## Versión 2027 en local
+
+### Preparar el día y salir al carnaval
+
+- Desde la agenda se puede elegir o quitar una jornada favorita. La elección aparece en el inicio, en el perfil y en la pantalla sin señal. «Añadir al calendario» descarga el día por separado. Al cambiar de día en el mapa, «Volver a la jornada» abre el detalle correspondiente.
+- Las cinco jornadas del 6 al 10 de febrero de 2027 siguen previstas por calendario. Al 30 de noviembre de 2026 la revisión no encontró un programa municipal que confirme sus horas, lugares y recorridos. Las referencias históricas conservan su año. Cuando llegue el programa, hay que actualizar cada campo y comprobar la portada, el mapa y los calendarios. [Datos de la agenda](src/data/carnaval2027.ts)
+- La guía mantiene sus 25 consejos a la vista. Las fichas revisadas incluyen fuentes y fecha. Sus ocho enlaces telefónicos permiten iniciar una llamada, incluidas las dos centrales locales del SAMU. Las restricciones de juego, horarios y desvíos de 2027 quedan pendientes de publicación municipal. [Contenido de la guía](src/data/guia.ts)
+- Las 26 fichas de barrio muestran los datos disponibles y una sola invitación a aportar. San Sebastián, Chontapaccha, Mollepampa y Santa Apolonia tienen notas documentadas con enlaces a sus fuentes. Los aportes conservan el borrador de WhatsApp cuando falta señal. [Consejos por barrio](src/data/consejos-barrios.ts)
+
+### Encontrar, entender y volver
+
+- El archivo de fuentes se puede buscar por barrio, tema, año o medio en los dos idiomas. Los enlaces a referencias concretas abren la sección correspondiente. La búsqueda queda en la URL al volver atrás.
+- El glosario aparece al entrar en Habla. Los términos del cancionero llevan a su definición y el botón Atrás recupera la copla y el filtro. La Fiesta enlaza a jornadas que documentan sus personajes. Historia enlaza a las ediciones suspendidas de 2021 y 2022.
+- El mensaje de un QR incompleto o inválido permite ir a la agenda. La página sin señal muestra el recorrido favorito, el perfil y las credenciales disponibles en ese dispositivo.
+- La invitación móvil a instalar la app aparece antes del pie, dentro de la página. Ambos idiomas usan una identidad de instalación común y mantienen sus propios accesos y dirección de inicio. Las rutas privadas se excluyen del sitemap.
+
+### Comprobaciones
+
+- Se revisaron los destinos de los enlaces internos de 114 documentos HTML. En Chrome se probaron 25 rutas a 320, 390 y 1440 px.
+- La prueba de navegador recorre el perfil, las jornadas, los barrios y la guía. También comprueba la instalación, el plano sin red, las descargas y la recuperación tras una actualización fallida. Una prueba independiente comprueba el sitemap y los dos manifiestos. [Pruebas](tests/sin-conexion.test.mjs)
+
+### Pendiente de comprobación en dispositivos y producción
+
+- Abrir la app instalada en un iPhone y en un Android de gama media. Probar una instalación anterior en inglés al actualizarla, el teclado con el menú abierto y la navegación en modo avión.
+- Medir el tiempo hasta poder mover el mapa 3D en un teléfono físico. Tras publicar, comprobar en el dominio de producción las imágenes al compartir y las URL canónicas.
+- Incorporar nuevos consejos de los barrios con su procedencia y completar los datos de 2027 a medida que los anuncie la organización.
+
+Las cuentas, los tirajes de credenciales, las compras y los canjes corresponden a una entrega posterior. La credencial actual se firma en el navegador. Las 24 variantes de personajes quedan para revisión artística.
 
 ## Para empezar
 
@@ -41,7 +70,7 @@ Para actualizarlas a la última versión: `npx skills update -p` (cambia `skills
 
 ### Carnaval 2027
 
-- **Programa día por día** con hora y lugar. Las horas dicen «Por confirmar» hasta que salga el programa oficial.
+- **Programa día por día** con estado independiente de hora, lugar y recorrido. Cada jornada enlaza a su mapa, calendario y edición anterior.
 - **Calendario** para agregar a Google Calendar o descargar (`.ics`).
 - **«Hoy en el carnaval»**: del 6 al 10 de febrero, el inicio y `/2027/` cambian solos la cuenta regresiva por lo que toca ese día. Muestran hora, lugar y lo que viene mañana; la agenda marca el día de hoy y el mapa abre con su ruta. Para verlo antes de tiempo: `/?fecha=2027-02-08`.
 - **Gran Corso 2026**: el archivo de la edición muestra los cinco sectores del croquis municipal, con mapa 3D, respaldo sin conexión y una ubicación sugerida por sector. También se puede abrir desde la banderola del lunes.
@@ -105,11 +134,11 @@ Para actualizarlas a la última versión: `npx skills update -p` (cambia `skills
   - [ ] El mapa 3D en un celular de gama media.
 - [ ] Si se usa un dominio propio, definir `SITIO_URL` en Vercel. Así las imágenes al compartir y el sitemap apuntan a ese dominio.
 
-### Inicios de enero de 2027: sale el programa oficial
+### Cuando se publique el programa oficial de 2027
 
-La Municipalidad Provincial de Cajamarca presenta el afiche, el programa y la canción oficial.
+Revisar las publicaciones de la Municipalidad Provincial de Cajamarca y registrar la fecha del documento consultado.
 
-- [ ] En `src/data/carnaval2027.ts`, llenar la `hora` de cada día y corregir `lugar` si cambia. Poner `programaOficial` en `true`.
+- [ ] En `src/data/carnaval2027.ts`, llenar la `hora` de cada día y corregir `lugar` si cambia. Actualizar el estado de cada campo y su fuente. Marcar el programa completo como oficial cuando corresponda.
 - [ ] Llenar las `fecha` de las actividades previas: pregón, bando, concurso de tradiciones y elección de reinas.
 - [ ] **Gran Corso**: confirmar el recorrido y el sentido. Ahora se dibuja de norte a sur por la Vía de Evitamiento, pero es una suposición. Para cambiarlo, edita el punto de salida en `src/data/recorridos.ts`. Si el recorrido cambia de calles, ver «Mapa de recorridos» en el README.
 - [ ] Revisar los demás recorridos: los tramos punteados del mapa son aproximados.
@@ -148,7 +177,7 @@ La Municipalidad Provincial de Cajamarca presenta el afiche, el programa y la ca
 
 ## Versión en inglés
 
-**Estado:** implementada en la rama `ingles` (las 6 fases completas, con `pnpm build` y `pnpm test:offline` en verde). Pendiente revisión humana de las traducciones antes de fusionar a `main`. Antes de empezar, leer el [README](README.md) y la sección «Para empezar», de arriba.
+**Estado en la revisión local.** Las rutas en inglés están integradas en `main`. Sigue pendiente la revisión humana de las traducciones, en especial la guía. Antes de empezar, leer el [README](README.md) y la sección «Para empezar», de arriba.
 
 ### Decisiones ya tomadas
 
@@ -200,7 +229,7 @@ La Municipalidad Provincial de Cajamarca presenta el afiche, el programa y la ca
    - [x] Revisar tamaño del precache, ampliar `tests/sin-conexion.test.mjs` con páginas en inglés y correr `pnpm test:offline`.
    - [x] Revisión final en escritorio y teléfono: sin texto en español suelto, enlaces internos consistentes y `pnpm build` sin errores.
 
-### Prompt para el agente
+### Instrucciones históricas de la migración al inglés
 
 > Estás trabajando en el sitio del Carnaval de Cajamarca (Astro, repositorio `tefosc/carnavaloco`, rama `main`). Lee `README.md` y `PLAN.md` (sobre todo «Para empezar» y «Versión en inglés») antes de tocar nada, y corre `pnpm install` y `npx skills install`.
 >
@@ -243,7 +272,7 @@ Antes de poner anuncios:
 - [ ] **Archivo `ads.txt`** en la raíz, si se usa una red de anuncios (lo pide la red; va en `public/`).
 - [ ] **Lugares donde poner los anuncios** sin romper la página:
   - Entre secciones, no en medio del texto.
-  - En `/2027/` y en la futura guía para el que viene de fuera, que es donde entra la gente que viaja.
+  - En `/2027/` y en la guía para visitantes, que es donde entra la gente que viaja.
   - Nunca dentro de «Arma tu copla» ni en la imagen que se descarga.
 - [ ] **Reservar el espacio de cada anuncio** con un alto fijo, para que la página no salte cuando carga.
 - [ ] **Marcarlos como «Publicidad»** o «Auspicia», para que no se confundan con el contenido.
@@ -255,8 +284,8 @@ Antes de poner anuncios:
 ## Otras ideas, sin fecha
 
 - [ ] **Más coplas tradicionales con fuente.** Hoy hay 4 tradicionales y 14 escritas para el sitio. Las dos páginas de coplas de carnavalcajamarca.com son solo videos, sin versos escritos. Hay que buscar en cancioneros, notas de prensa o grabaciones con transcripción.
-- [ ] **Botón para compartir cada copla** del cancionero.
-- [ ] **Versión en inglés:** movida a su propia sección, arriba («Versión en inglés»).
+- [x] **Compartir una copla del cancionero.** Cada letra tiene un enlace propio. La opción de compartir incluye los versos con su bis y el enlace.
+- [x] **Versión en inglés** disponible. La revisión editorial se detalla en «Versión en inglés».
 - [ ] **Más fotos** con licencia libre, sobre todo de comparsas, del corso y de la yunza. La galería de carnavalcajamarca.com no sirve: son 4 entradas de 2021 («Rostros del Carnaval» 2018 a 2020 y el centro histórico), sin crédito ni licencia, en un sitio con todos los derechos reservados. No se pueden reutilizar.
 - [ ] **Noticias del carnaval.** Ese sitio tiene una sección de noticias, pero solo dos son de 2027 (el Gran Corso por la Vía de Evitamiento, ya en el mapa, y la serenata). El resto es de 2023 a 2026; lo útil (más del 90 % de los hoteles reservados en 2023) ya está en la web. Para novedades de 2027 conviene seguir la Municipalidad Provincial de Cajamarca y Andina.
 

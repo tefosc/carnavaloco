@@ -191,7 +191,9 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
 
 <style>
   .portada {
-    background: #201e4d;
+    background: url('../../assets/bando/pentagrama.svg') left top 1.5rem / clamp(20rem, 36vw, 35rem) auto repeat,
+      linear-gradient(90deg, #201e4d91, #201e4dc2 30%, #201e4d40),
+      url('../../assets/bando/fondo-instrumentos.webp') center bottom / 100% auto no-repeat #201e4d;
     padding-bottom: clamp(2rem, 5vw, 4rem);
   }
 
@@ -704,6 +706,24 @@ const paradas = mapaBando.paradas.map((punto, indice) => ({
   }
 
   @media (max-width: 650px) {
+    .portada {
+      background: url('../../assets/bando/pentagrama.svg') left top 1.5rem / 22rem auto repeat #201e4d;
+    }
+    .portada__texto { position: relative; isolation: isolate; }
+    .portada__texto::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: -1rem 0 auto auto;
+      width: 48%;
+      height: 12rem;
+      background: url('../../assets/bando/fondo-instrumentos.webp') left bottom / auto 100% no-repeat;
+      mask-image: linear-gradient(to right, #000 60%, transparent), linear-gradient(#000 65%, transparent);
+      mask-composite: intersect;
+      transform: scaleX(-1);
+      opacity: .38;
+      pointer-events: none;
+    }
     .paradas {
       grid-template-columns: 1fr;
       gap: 0;

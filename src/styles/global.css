@@ -42,12 +42,12 @@
 html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: rgb(255 42 146 / 0.3);
-  scroll-padding-top: 5.5rem;
+  scroll-padding-top: calc(var(--alto-cabecera, 4.5rem) + 1rem);
 }
 
 @media (min-width: 761px) and (max-width: 1023px) {
   html {
-    scroll-padding-top: 8.5rem;
+    scroll-padding-top: calc(var(--alto-cabecera, 7.5rem) + 1rem);
   }
 }
 
@@ -248,20 +248,14 @@ a:hover {
 
 @media (max-width: 760px) {
   .instalar-flotante:not([hidden]) {
-    position: fixed;
-    right: max(0.8rem, env(safe-area-inset-right));
-    bottom: calc(0.8rem + env(safe-area-inset-bottom));
-    z-index: 40;
+    width: fit-content;
+    max-width: calc(100% - 2rem);
+    margin: 1rem auto;
     display: flex;
     align-items: stretch;
     border: 3px solid var(--tinta);
     background: var(--amarillo);
     box-shadow: 4px 4px 0 var(--tinta);
-  }
-
-  /* Con el aviso de «sin conexión» abajo, se sube para no taparlo */
-  .sin-red:not(:empty) + .instalar-flotante {
-    bottom: calc(4.2rem + env(safe-area-inset-bottom));
   }
 
   .instalar-flotante__boton,

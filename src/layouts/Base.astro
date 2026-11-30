@@ -18,6 +18,7 @@ import {
 import letraTitulares from '@fontsource-variable/big-shoulders-display/files/big-shoulders-display-latin-wght-normal.woff2?url';
 
 interface Props {
+  mostrarInstalacionFlotante?: boolean;
   title: string;
   description: string;
   /** Imagen para compartir: /og/<og>.png (ver src/data/og.ts). */
@@ -33,7 +34,7 @@ interface Props {
   marcoIngles?: boolean;
 }
 
-const { title, description, og = 'inicio', indexable = true, idioma: idiomaProp, marcoIngles = false } = Astro.props;
+const { title, description, og = 'inicio', indexable = true, idioma: idiomaProp, marcoIngles = false, mostrarInstalacionFlotante = true } = Astro.props;
 const idioma: Idioma = idiomaProp ?? idiomaDesdeUrl(Astro.url);
 const txt = t(idioma);
 const instalarEn = t('en').instalar;
@@ -139,17 +140,16 @@ const reglasPrecarga = {
     <main id="contenido">
       <slot />
     </main>
-    <Pie idioma={idioma} />
-    <Manchas />
-    <!-- Se llena solo cuando no hay conexión -->
-    <p class="sin-red" role="status" data-sin-red></p>
-    <!-- Solo en el teléfono, y solo si el navegador puede instalar la web (src/lib/instalar.ts) -->
-    <div class="instalar-flotante" data-instalar-flotante hidden>
+    {mostrarInstalacionFlotante && <div class="instalar-flotante" data-instalar-flotante hidden>
       <button type="button" class="instalar-flotante__boton" data-flotante-instalar>{txt.instalar.flotante}</button>
       <button type="button" class="instalar-flotante__cerrar" data-flotante-cerrar aria-label={txt.instalar.cerrarAria}>
         <span aria-hidden="true">×</span>
       </button>
-    </div>
+    </div>}
+    <Pie idioma={idioma} />
+    <Manchas />
+    <!-- Se llena solo cuando no hay conexión -->
+    <p class="sin-red" role="status" data-sin-red></p>
     {
       marcoIngles && (
         <>
@@ -230,14 +230,20 @@ const reglasPrecarga = {
 
 <script>
   import { alCambiar, disponible, instalar } from '../lib/instalar';
+  import { actualizarEnlacesIdioma } from '../lib/enlaces-idioma';
   import { idiomaEnNavegador, t } from '../i18n';
 
   const txt = t(idiomaEnNavegador());
+  actualizarEnlacesIdioma();
+  addEventListener('hashchange', actualizarEnlacesIdioma);
+  addEventListener('pageshow', actualizarEnlacesIdioma);
+  addEventListener('popstate', actualizarEnlacesIdioma);
 
   // Recordar la elección manual de idioma (sin redirigir automáticamente) y la altura de
   // lectura, para que la otra versión se abra en el mismo lugar (script #idioma-lugar)
   document.querySelectorAll<HTMLAnchorElement>('[data-cambiar-idioma]').forEach((enlace) => {
     enlace.addEventListener('click', () => {
+      actualizarEnlacesIdioma();
       try {
         localStorage.setItem('carnaval-idioma', enlace.dataset.cambiarIdioma ?? 'es');
         if (scrollY > 0) {

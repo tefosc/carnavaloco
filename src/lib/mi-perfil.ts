@@ -1,3 +1,4 @@
+import { normalizarBusqueda } from './busqueda';
 import { catalogo } from '../data/series-credencial';
 import type { BarrioImpreso } from './arte-credencial';
 import {
@@ -44,7 +45,7 @@ function iniciarPerfil() {
 
   const claveAplazado = 'carnavaloco.barrio.aplazado';
   let aplazado = false;
-  let continuarAlPase = false;
+  let destinoTrasGuardar: string | undefined;
   const historia = porId('historia-estampa');
   const leerBorrador = editor.querySelector<HTMLButtonElement>('.leer-borrador')!;
   let arteSolicitado = '';
@@ -163,13 +164,12 @@ function iniciarPerfil() {
   }
 
   function filtrarBarrios() {
-    const normalizar = (texto: string) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    const consulta = normalizar(buscarBarrio.value.trim());
+    const consulta = normalizarBusqueda(buscarBarrio.value);
     let visibles = 0;
     for (const opcion of opcionesBarrio) {
       if (!opcion.value) continue;
       const fila = opcion.closest('label')!;
-      fila.hidden = !normalizar(porBarrio.get(opcion.value)!.nombre).includes(consulta);
+      fila.hidden = !normalizarBusqueda(porBarrio.get(opcion.value)!.nombre).includes(consulta);
       if (!fila.hidden) visibles++;
     }
     porId('sin-coincidencias').hidden = visibles > 0;
@@ -200,6 +200,7 @@ function iniciarPerfil() {
     porId('alias-perfil').textContent =
       perfil?.alias ?? t('Mi perfil carnavalero', 'My Carnival profile');
     porId('nombre-pagina').hidden = !perfil;
+    porId('atajos-perfil').hidden = !perfil;
     porId('procedencia-perfil').hidden = !perfil;
     porId('procedencia-perfil').textContent = perfil?.barrio
       ? (porBarrio.get(perfil.barrio)?.nombre ?? '') + ' · Cajamarca'
@@ -240,13 +241,14 @@ function iniciarPerfil() {
     mostrarPerfil();
     porId('alias-perfil').focus({ preventScroll: true });
   });
-  const crearBarrial = porId('invita-barrio').querySelector('a')!;
-  crearBarrial.addEventListener('click', (evento) => {
-    if (perfil) return;
-    evento.preventDefault();
-    continuarAlPase = true;
-    abrirFormulario();
-  });
+  for (const enlace of raiz.querySelectorAll<HTMLAnchorElement>('.crear-pieza')) {
+    enlace.addEventListener('click', (evento) => {
+      if (perfil || evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+      evento.preventDefault();
+      destinoTrasGuardar = enlace.href;
+      abrirFormulario();
+    });
+  }
   porId('editar-datos').addEventListener('click', abrirFormulario);
   for (const id of ['cerrar-editor', 'cancelar-editor']) {
     porId(id).addEventListener('click', () => editor.close());
@@ -256,7 +258,7 @@ function iniciarPerfil() {
   });
   editor.addEventListener('close', () => {
     if (editor.open) return;
-    continuarAlPase = false;
+    destinoTrasGuardar = undefined;
     cabecera.append(historia);
     mostrarPerfil();
   });
@@ -290,8 +292,8 @@ function iniciarPerfil() {
       localStorage.setItem(clavePerfil, JSON.stringify(actual));
       perfil = actual;
       recordarAplazamiento(!actual.barrio);
-      if (continuarAlPase) {
-        location.assign(crearBarrial.href);
+      if (destinoTrasGuardar) {
+        location.assign(destinoTrasGuardar);
         return;
       }
       aviso.textContent = '';

@@ -12,7 +12,15 @@ interface Props {
 }
 
 const { idioma = 'es' } = Astro.props;
-const p = t(idioma).coplas;
+const textos = t(idioma);
+const p = textos.coplas;
+
+const palabras = (await getCollection('glosario')).map(entrada => entrada.data);
+
+function palabrasDelVerso(versos: string[]) {
+  const vocabulario = new Set(versos.join(' ').toLocaleLowerCase('es').match(/[\p{L}]+/gu));
+  return palabras.filter(entrada => vocabulario.has(entrada.palabra));
+}
 
 const ORDEN = ['invitación', 'picardía', 'contrapunto', 'amor', 'cajamarca', 'despedida'] as const;
 const coplas = (await getCollection('coplas'))
@@ -42,8 +50,13 @@ const rimaPar = (verso: string) => {
 >
   <CabezaPagina titulo={p.title} fondo="var(--amarillo)" relleno="var(--fucsia)" relleno2="var(--fucsia)" sombra="var(--azul)">
     <p>{p.intro}</p>
+    <nav class="atajos" aria-label={p.title}>
+      <a href="#titulo-cancionero">{p.cancioneroTitulo}</a>
+      <a href="#titulo-juego">{textos.juegoCopla.titulo}</a>
+      <a href="#titulo-arma">{textos.armaCopla.titulo}</a>
+    </nav>
     <div slot="lado" class="azar oscuro" data-azar>
-      <blockquote class="azar__copla" lang="es" aria-live="polite" data-azar-copla>
+      <blockquote class="azar__copla" lang="es" aria-live="polite" data-azar-copla data-indice={coplas.indexOf(primera)}>
         {
           conBis(primera.versos, primera.repite).map((v) => (
             <p>
@@ -173,7 +186,7 @@ const rimaPar = (verso: string) => {
           coplas.map((c) => {
             const nota = idioma === 'en' ? (c.en?.nota ?? c.nota) : c.nota;
             return (
-              <li class="copla" data-tema={c.tema} data-origen={c.origen}>
+              <li class="copla" id={'copla-' + c.id} data-tema={c.tema} data-origen={c.origen}>
                 <p class="copla__marca">
                   <span class:list={['copla__origen', `copla__origen--${c.origen}`]}>
                     {c.origen === 'tradicional' ? p.origenTradicional : p.origenNueva}
@@ -190,6 +203,13 @@ const rimaPar = (verso: string) => {
                 </blockquote>
                 {idioma === 'en' && c.en?.glosa && <p class="copla__glosa">{c.en.glosa}</p>}
                 {nota && <p class="copla__nota">{nota}</p>}
+                {palabrasDelVerso(c.versos).map(entrada => (
+                  <a class="copla__palabra" data-palabra href={rutaDe('habla', idioma) + '?q=' + encodeURIComponent(entrada.palabra) + '#palabra-' + entrada.id}>
+                    {idioma === 'es' ? 'Qué significa' : 'Meaning of'} «{entrada.palabra}»
+                  </a>
+                ))}
+                <a class="copla__enlace" href={rutaDe('coplas', idioma) + '#copla-' + c.id} aria-label={p.compartirCopla + ' · ' + c.versos[0]} data-compartir-copla>{p.compartirCopla}</a>
+                <p class="copla__estado" role="status"></p>
               </li>
             );
           })
@@ -211,12 +231,60 @@ const rimaPar = (verso: string) => {
 
 <script>
   import type { VersoCantado } from '../../lib/coplas';
+  import { idiomaEnNavegador, t } from '../../i18n';
+  import { actualizarEnlacesIdioma } from '../../lib/enlaces-idioma';
+
+  const textos = t(idiomaEnNavegador()).coplas;
+  document.querySelectorAll<HTMLAnchorElement>('[data-compartir-copla]').forEach((enlace) => {
+    enlace.addEventListener('click', async (evento) => {
+      if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+      const copla = enlace.closest('li')!;
+      const estado = copla.querySelector<HTMLElement>('[role="status"]')!;
+      const versos = Array.from(copla.querySelectorAll('blockquote p'), (p) => {
+        const verso = p.firstChild?.textContent?.trim() ?? '';
+        return p.querySelector('.bis') ? verso + ' (bis)' : verso;
+      }).join('\n');
+      evento.preventDefault();
+      estado.textContent = '';
+      if (navigator.share) {
+        try {
+          await navigator.share({ text: versos, url: enlace.href });
+          return;
+        } catch (error) {
+          if (error instanceof Error && error.name === 'AbortError') return;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(versos + '\n\n' + enlace.href);
+        estado.textContent = textos.coplaCopiada;
+      } catch {
+        const campo = document.createElement('input');
+        campo.readOnly = true;
+        campo.value = enlace.href;
+        campo.setAttribute('aria-label', textos.enlaceManual);
+        estado.textContent = textos.enlaceManual;
+        estado.append(campo);
+        campo.focus();
+        campo.select();
+      }
+    });
+  });
+
+  document.querySelector('[data-coplas]')?.addEventListener('click', (evento) => {
+    if (!(evento instanceof MouseEvent) || evento.button || evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+    const enlace = evento.target instanceof Element ? evento.target.closest('[data-palabra]') : null;
+    const copla = enlace?.closest('li');
+    if (!copla) return;
+    const regreso = new URL(location.href);
+    regreso.hash = copla.id;
+    history.replaceState(history.state, '', regreso);
+  });
 
   const datos = document.querySelector<HTMLScriptElement>('[data-coplas-json]');
   const coplas: Array<{ versos: VersoCantado[]; glosa: string }> = datos ? JSON.parse(datos.textContent ?? '[]') : [];
   const caja = document.querySelector<HTMLElement>('[data-azar-copla]');
   const glosaEl = document.querySelector<HTMLElement>('[data-azar-glosa]');
-  let actual = 0;
+  let actual = Number(caja?.dataset.indice ?? 0);
 
   document.querySelector('[data-azar-boton]')?.addEventListener('click', () => {
     if (!caja || coplas.length < 2) return;
@@ -261,7 +329,9 @@ const rimaPar = (verso: string) => {
       // El filtro queda en la URL (?tema=despedida) para poder compartirlo
       const url = new URL(location.href);
       valor === 'todas' ? url.searchParams.delete('tema') : url.searchParams.set('tema', valor);
-      history.replaceState(null, '', url);
+      url.hash = 'titulo-cancionero';
+      history.replaceState(history.state, '', url);
+      actualizarEnlacesIdioma();
     });
   });
 
@@ -270,6 +340,15 @@ const rimaPar = (verso: string) => {
 </script>
 
 <style>
+  .copla__palabra { display: inline-flex; align-items: center; min-height: 44px; width: fit-content; font-weight: 700; }
+  .atajos { display: flex; flex-wrap: wrap; gap: .2rem 1.4rem; margin-top: 1rem; }
+  .atajos a, .copla__enlace { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+  .atajos a { text-decoration-color: currentColor; }
+  .copla__enlace { justify-self: start; font-size: .95rem; }
+  .copla:target { border-color: var(--fucsia); }
+  .copla__estado { font-size: .95rem; }
+  .copla__estado:empty { margin-top: -.7rem; }
+  .copla__estado :global(input) { width: 100%; font: inherit; padding: .5rem; margin-top: .4rem; }
   /* ---------- Copla al azar ---------- */
   .azar {
     display: grid;

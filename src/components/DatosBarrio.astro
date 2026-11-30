@@ -3,7 +3,6 @@ import type { Barrio } from '../data/barrios';
 import type { NombreIcono } from '../data/iconos';
 import { idiomaDesdeUrl, rutaBarrio, t, type Idioma } from '../i18n';
 import { formatearAniversario } from '../lib/barrios';
-import { enlaceWhatsapp } from '../lib/whatsapp';
 import Icono from './Icono.astro';
 
 interface Props {
@@ -20,13 +19,12 @@ interface Dato {
   langValor?: string;
   enlace?: string;
   largo?: boolean;
-  mensaje: string;
 }
 
 const { barrio, rival, idioma: idiomaProp } = Astro.props;
 const idioma: Idioma = idiomaProp ?? idiomaDesdeUrl(Astro.url);
 const d = t(idioma).barrios.datos;
-const { nombre, sector, aniversario, lema } = barrio;
+const { sector, aniversario, lema } = barrio;
 const apodo = idioma === 'en' ? (barrio.en?.apodo ?? barrio.apodo) : barrio.apodo;
 const lemaGlosa = idioma === 'en' ? barrio.en?.lemaGlosa : undefined;
 
@@ -35,19 +33,16 @@ const datos: Dato[] = [
     icono: 'pin',
     etiqueta: d.sector,
     valor: sector ? d.sectorDe24(sector) : d.sinSector,
-    mensaje: '',
   },
   {
     icono: 'calendario',
     etiqueta: d.aniversario,
     valor: aniversario ? formatearAniversario(aniversario, idioma) : undefined,
-    mensaje: d.waAniversario(nombre),
   },
   {
     icono: 'burbuja',
     etiqueta: d.apodo,
     valor: apodo,
-    mensaje: d.waApodo(nombre),
   },
   {
     icono: 'nota',
@@ -56,51 +51,36 @@ const datos: Dato[] = [
     glosa: lemaGlosa,
     langValor: idioma === 'en' ? 'es' : undefined,
     largo: true,
-    mensaje: d.waLema(nombre),
   },
   {
     icono: 'rayo',
     etiqueta: d.rival,
     valor: rival?.nombre,
     enlace: rival ? rutaBarrio(rival.id, idioma) : undefined,
-    mensaje: d.waRival(nombre),
-  },
-  {
-    icono: 'bandera',
-    etiqueta: d.patrullas,
-    mensaje: d.waPatrullas(nombre),
   },
 ];
 ---
 
 <ul class="datos" data-color={barrio.color}>
   {
-    datos.map((dato) => (
-      <li class:list={['dato', { 'dato--vacio': !dato.valor }]}>
+    datos.filter((dato) => dato.valor).map((dato) => (
+      <li class="dato">
         <span class="dato__icono">
           <Icono nombre={dato.icono} />
         </span>
         <div class="dato__texto">
           <p class="dato__etiqueta">{dato.etiqueta}</p>
-          {dato.valor && dato.enlace && (
+          {dato.enlace && (
             <a class="dato__valor dato__enlace" href={dato.enlace} translate="no">
               {dato.valor}
             </a>
           )}
-          {dato.valor && !dato.enlace && (
+          {!dato.enlace && (
             <p class:list={['dato__valor', { 'dato__valor--largo': dato.largo }]} lang={dato.langValor}>
               {dato.valor}
             </p>
           )}
           {dato.glosa && <p class="dato__glosa">{dato.glosa}</p>}
-          {!dato.valor && (
-            <>
-              <p class="dato__valor">{d.porConfirmar}</p>
-              <a class="dato__cuentanos" href={enlaceWhatsapp(dato.mensaje)} target="_blank" rel="noopener">
-                {d.cuentanos}
-              </a>
-            </>
-          )}
         </div>
       </li>
     ))
@@ -125,16 +105,8 @@ const datos: Dato[] = [
     display: flex;
     align-items: flex-start;
     gap: 0.9rem;
-    padding: 1rem;
-    border: 3px solid var(--tinta);
-    background: var(--blanco);
-    box-shadow: 4px 4px 0 var(--tinta);
-  }
-
-  .dato--vacio {
-    border-style: dashed;
-    background: #faf9fd;
-    box-shadow: none;
+    padding-block: 1rem;
+    border-block-start: 1px solid color-mix(in srgb, var(--tinta) 22%, transparent);
   }
 
   .dato__icono {
@@ -147,11 +119,6 @@ const datos: Dato[] = [
     border-radius: 50%;
     background: var(--c);
     color: var(--sobre);
-  }
-
-  .dato--vacio .dato__icono {
-    background: var(--blanco);
-    color: var(--tinta);
   }
 
   .dato__icono :global(svg) {
@@ -196,18 +163,6 @@ const datos: Dato[] = [
   .dato__enlace {
     text-decoration: underline;
     text-underline-offset: 4px;
-  }
-
-  .dato--vacio .dato__valor {
-    font-size: 1.25rem;
-    color: #6b6f9b;
-  }
-
-  .dato__cuentanos {
-    justify-self: start;
-    font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 3px;
   }
 
   @media (min-width: 640px) {

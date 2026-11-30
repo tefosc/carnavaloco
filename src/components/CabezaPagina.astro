@@ -1,8 +1,4 @@
 ---
-/**
- * Encabezado de las páginas interiores: un paño de raso de color,
- * el título en letra de afiche y la bajada. A la derecha, lo que venga en el slot.
- */
 import Chicha from './Chicha.astro';
 
 interface Props {
@@ -14,6 +10,7 @@ interface Props {
   tintaTexto?: string;
   pintura?: boolean;
   tamano?: string;
+  compacta?: boolean;
 }
 
 const {
@@ -23,13 +20,14 @@ const {
   relleno2,
   sombra = 'var(--fucsia)',
   tintaTexto = 'var(--tinta)',
+  compacta = false,
   pintura = false,
   tamano,
 } = Astro.props;
 ---
 
 <section
-  class:list={['cabeza bloque zigzag-abajo', { oscuro: tintaTexto === 'var(--blanco)' }]}
+  class:list={['cabeza bloque zigzag-abajo', { 'cabeza--compacta': compacta, oscuro: tintaTexto === 'var(--blanco)' }]}
   style={`background:${fondo};color:${tintaTexto};--zz-color:${fondo}${tamano ? `;--tamano-titulo:${tamano}` : ''}`}
   data-pintura={pintura ? '' : undefined}
 >
@@ -82,11 +80,17 @@ const {
     justify-self: end;
   }
 
+  .cabeza--compacta { padding-block: clamp(2.6rem, 5vw, 4.6rem) clamp(1.6rem, 3vw, 2.8rem); }
+  .cabeza--compacta .cabeza__grid { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; }
+  .cabeza--compacta .cabeza__lado { justify-self: stretch; min-width: 0; }
+  .cabeza--compacta :global(.cabeza__titulo) { margin-bottom: 1rem; }
+
   @media (max-width: 860px) {
-    .cabeza__grid {
-      grid-template-columns: 1fr;
+    .cabeza__grid, .cabeza--compacta .cabeza__grid {
+      grid-template-columns: minmax(0, 1fr);
     }
 
+    .cabeza--compacta .cabeza__grid { gap: 1rem; }
     .cabeza__lado {
       justify-self: start;
     }

@@ -1,23 +1,13 @@
-/**
- * Guía para quien viene de fuera: cómo llegar, altura y clima, qué llevar, reglas y
- * emergencias. Cada dato lleva su fuente. Los que salen de agregadores o de páginas
- * que no se pudieron leer completas van con `verificar: true`: la página los marca
- * para que el visitante los confirme.
- *
- * Revisado: 25 de noviembre de 2026. Los horarios, las aerolíneas y los precios
- * cambian cada año: revisar antes de cada carnaval.
- */
 import type { Color } from './carnaval';
 import type { Idioma } from '../i18n';
 
-export const revisadoEn = '25 de noviembre de 2026';
-export const revisadoEnEn = 'November 25, 2026';
+export const revisadoEn = '30 de noviembre de 2026';
+export const revisadoEnEn = 'November 30, 2026';
 
 export interface Fuente {
   medio: string;
   titulo: string;
   url: string;
-  /** Fecha de la fuente, si la trae. */
   fecha?: string;
 }
 
@@ -27,13 +17,22 @@ interface TextoConsejo {
   destacado?: { valor: string; prefijo?: string };
 }
 
+interface Telefono {
+  es: string;
+  en: string;
+  numero: string;
+  marcacion: string;
+}
+
 export interface Dato extends TextoConsejo {
   pieza: { id: string; es: string; en: string };
   en: TextoConsejo;
   fuenteDuracion?: Fuente;
   fuente?: Fuente;
-  /** Fuente débil o no leída completa: el visitante debe confirmarlo. */
   verificar?: boolean;
+  revision?: string;
+  fuenteComplementaria?: Fuente;
+  telefonos?: Telefono[];
 }
 
 export interface Seccion {
@@ -49,6 +48,28 @@ export interface Seccion {
 }
 
 const andina = (titulo: string, url: string, fecha?: string): Fuente => ({ medio: 'Andina', titulo, url, fecha });
+
+const guiaPromperu: Fuente = {
+  medio: "PROMPERÚ",
+  titulo: "Cajamarca, guía práctica para el viajero",
+  url: "https://repositorio.promperu.gob.pe/server/api/core/bitstreams/0e07ff4e-fa65-4383-b7b7-330c1f3f691d/content",
+};
+
+const aeropuertoMtc: Fuente = {
+  medio: "MTC",
+  titulo: "Declaración internacional del aeropuerto de Cajamarca y anuncio de operaciones",
+  url: "https://www.gob.pe/institucion/mtc/noticias/1419939-mtc-declara-al-aeropuerto-de-cajamarca-como-aeropuerto-internacional-del-peru",
+  fecha: "16 de julio de 2026",
+};
+
+const centralSamu: Fuente = {
+  medio: "SAMU Cajamarca",
+  titulo: "Central local de atención de urgencias y emergencias",
+  url: "https://www.gob.pe/institucion/uescajamarca/informes-publicaciones/8389782-samu-sistema-de-atencion-movil-de-urgencia",
+  fecha: "15 de julio de 2026",
+};
+
+const revisionNoviembre = '30 de noviembre de 2026';
 
 export const secciones: Seccion[] = [
   {
@@ -84,80 +105,69 @@ export const secciones: Seccion[] = [
           titulo: 'Duración del vuelo directo de Lima a Cajamarca',
           url: 'https://www.skyairline.com/flights/es-pe/vuelos-desde-lima-a-cajamarca',
         },
-        fuente: {
-          medio: 'MTC',
-          titulo: 'MTC declara al aeropuerto de Cajamarca como Aeropuerto Internacional del Perú',
-          url: 'https://www.gob.pe/institucion/mtc/noticias/1419939-mtc-declara-al-aeropuerto-de-cajamarca-como-aeropuerto-internacional-del-peru',
-          fecha: '16 de julio de 2026',
-        },
+        fuente: aeropuertoMtc,
+        revision: revisionNoviembre,
       },
       {
         pieza: { id: 'aerolineas', es: 'Aerolíneas', en: 'Airlines' },
         titulo: 'Confirma tu vuelo con la aerolínea',
         apuntes: [
-          ["Ruta Lima–Cajamarca", "LATAM, JetSMART y Star Perú operaban la ruta antes del regreso anunciado por SKY."],
+          ["Llegadas en 2026", "El reporte de turismo de enero y febrero registró vuelos de LATAM, JetSMART y Star Perú a Cajamarca."],
           ["Anuncio de 2026", "SKY preveía siete vuelos semanales desde el 1 de septiembre. Consulta la oferta actual con la aerolínea."],
         ],
         en: {
           titulo: 'Check your flight with the airline',
           apuntes: [
-            ["Lima–Cajamarca route", "LATAM, JetSMART and Star Perú operated this route before SKY announced its return."],
+            ["2026 arrivals", "The January–February tourism report recorded flights to Cajamarca by LATAM, JetSMART and Star Perú."],
             ["2026 announcement", "SKY planned seven weekly flights starting September 1. Check current service directly with the airline."],
           ],
         },
-        fuente: {
-          medio: 'El Peruano',
-          titulo: 'Aeropuerto de Cajamarca es declarado por el MTC Aeropuerto Internacional del Perú',
-          url: 'https://elperuano.pe/noticia/300456-aeropuerto-de-cajamarca-es-declarado-por-el-mtc-aeropuerto-internacional-del-peru',
-          fecha: '16 de julio de 2026',
+        fuente: aeropuertoMtc,
+        fuenteComplementaria: {
+          medio: 'MINCETUR',
+          titulo: 'Reporte regional de turismo de Cajamarca, marzo de 2026',
+          url: 'https://cdn.www.gob.pe/uploads/document/file/9886027/8071328-reporte-regional-de-turismo-cajamarca-marzo-2026.pdf',
+          fecha: 'marzo de 2026',
         },
-        verificar: true,
+        revision: revisionNoviembre,
       },
       {
         pieza: { id: 'costa', es: 'Trujillo y Chiclayo', en: 'Trujillo & Chiclayo' },
-        titulo: 'De Trujillo a Cajamarca en bus',
-        destacado: { valor: '6 h 30 min a 8 h' },
+        titulo: "De Trujillo a Cajamarca por carretera",
+        destacado: { prefijo: "Aproximadamente", valor: "6 horas" },
         apuntes: [
-          ["Desde Chiclayo", "Pregunta la duración a la empresa de bus. La guía no cuenta con un tiempo publicado."],
-          ["Si vuelas", "Desde Trujillo o Chiclayo, la conexión que recoge la guía pasa por Lima."],
+          ["Desde Chiclayo", "PROMPERÚ estima 6 horas para los 265 km desde Chiclayo. Desde Trujillo son unos 300 km."],
+          ["Antes de reservar", "Confirma el tiempo con tu operador. Si eliges avión, revisa si tu vuelo hace conexión en Lima."],
         ],
         en: {
-          titulo: 'Trujillo to Cajamarca by bus',
-          destacado: { valor: '6 hr 30 min to 8 hr' },
+          titulo: "Trujillo to Cajamarca by road",
+          destacado: { prefijo: "About", valor: "6 hours" },
           apuntes: [
-            ["From Chiclayo", "Ask the bus operator for the journey time. The guide has no published estimate."],
-            ["If you fly", "The connection listed in the guide from either city goes via Lima."],
+            ["From Chiclayo", "PROMPERÚ estimates 6 hours for the 265 km from Chiclayo. The route from Trujillo covers about 300 km."],
+            ["Before booking", "Check journey times with your operator. If flying, check whether you need to connect in Lima."],
           ],
         },
-        fuente: {
-          medio: 'Bookaway',
-          titulo: 'Bus de Trujillo a Cajamarca',
-          url: 'https://www.bookaway.com/routes/peru/trujillo-to-cajamarca',
-        },
-        verificar: true,
+        fuente: guiaPromperu,
+        revision: revisionNoviembre,
       },
       {
         pieza: { id: 'bus', es: 'Bus desde Lima', en: 'Bus from Lima' },
         titulo: 'De Lima a Cajamarca en bus',
-        destacado: { valor: '14 a 16 horas' },
+        destacado: { prefijo: "Aproximadamente", valor: "14 horas" },
         apuntes: [
-          ["Empresas", "Civa, Móvil Bus y Transportes Línea cubren esta ruta."],
-          ["Antes de salir", "Compra con tiempo. En carnaval se agotan los pasajes."],
+          ["Por Trujillo", "PROMPERÚ toma como referencia un trayecto de 870 km. Comprueba la duración y las paradas con tu empresa."],
+          ["Antes de salir", "Revisa las salidas de Civa, Móvil Bus o Transportes Línea para tu fecha y reserva con anticipación."],
         ],
         en: {
           titulo: 'Lima to Cajamarca by bus',
-          destacado: { valor: '14 to 16 hours' },
+          destacado: { prefijo: "About", valor: "14 hours" },
           apuntes: [
-            ["Operators", "Civa, Móvil Bus and Transportes Línea serve this route."],
-            ["Before you leave", "Book ahead. Tickets sell out during carnival."],
+            ["Via Trujillo", "PROMPERÚ estimates 870 km for this route. Check the journey time and stops with your operator."],
+            ["Before you leave", "Check Civa, Móvil Bus or Transportes Línea for your dates and book ahead."],
           ],
         },
-        fuente: {
-          medio: 'Busbud',
-          titulo: 'Buses de Lima a Cajamarca',
-          url: 'https://www.busbud.com/en-gb/bus-lima-cajamarca/r/6mc5rp-6q8pjx',
-        },
-        verificar: true,
+        fuente: guiaPromperu,
+        revision: revisionNoviembre,
       },
       {
         pieza: { id: 'carretera', es: 'Estado de la vía', en: 'Road conditions' },
@@ -250,43 +260,46 @@ export const secciones: Seccion[] = [
         titulo: 'Altitud de Cajamarca',
         destacado: { prefijo: 'Alrededor de', valor: '2 700 m' },
         apuntes: [
-          ["Según el punto de medición", "Wikipedia sitúa la ciudad a 2 750 m. El Banco Central de Reserva registró 2 720 m en 2007."],
+          ["La ciudad", "PROMPERÚ sitúa la capital a 2 750 m sobre el nivel del mar. El BCRP registra 2 720 m."],
         ],
         en: {
           titulo: 'Elevation of Cajamarca',
           destacado: { prefijo: 'Around', valor: '2,700 m' },
           apuntes: [
-            ["Measurement points", "Wikipedia gives 2,750 m for the city. Peru’s central bank reported 2,720 m in 2007."],
+            ["The city", "PROMPERÚ gives an elevation of 2,750 m above sea level for the city. Peru’s central bank records 2,720 m."],
           ],
         },
-        fuente: {
-          medio: 'Wikipedia',
-          titulo: 'Cajamarca',
-          url: 'https://es.wikipedia.org/wiki/Cajamarca',
+        fuente: guiaPromperu,
+        fuenteComplementaria: {
+          medio: 'BCRP',
+          titulo: 'Informe económico y social de la región Cajamarca',
+          url: 'https://www.bcrp.gob.pe/docs/Proyeccion-Institucional/Encuentros-Regionales/2019/cajamarca/ies-cajamarca-2019.pdf',
+          fecha: '2019',
         },
+        revision: revisionNoviembre,
       },
       {
         pieza: { id: 'clima', es: 'Clima en febrero', en: 'February weather' },
         titulo: 'Mínima y máxima medias en febrero',
-        destacado: { prefijo: 'Aproximadamente', valor: '7 a 20 °C' },
+        destacado: { prefijo: "Aproximadamente", valor: "10 a 21 °C" },
         apuntes: [
-          ["Temporada de lluvias", "De diciembre a marzo. En febrero caen unos 111 mm."],
-          ["Referencia", "Son promedios de un modelo climático, no un pronóstico de SENAMHI."],
+          ["Temporada de lluvias", "SENAMHI registra unos 106 mm de lluvia en un febrero normal en la ciudad."],
+          ["Qué esperar", "La mínima normal es 9,7 °C y la máxima 21,2 °C. Revisa el pronóstico para el día de tu salida."],
         ],
         en: {
           titulo: 'Average February low and high',
-          destacado: { prefijo: 'About', valor: '7 to 20 °C' },
+          destacado: { prefijo: "About", valor: "10 to 21 °C" },
           apuntes: [
-            ["Rainy season", "December to March. February gets about 111 mm of rain. The average low and high are about 45 and 68 °F."],
-            ["Climate reference", "These are climate-model averages rather than a SENAMHI weather forecast."],
+            ["Rainy season", "SENAMHI lists about 106 mm of rain in a typical February in the city."],
+            ["What to expect", "The normal low is 9.7 °C (49 °F) and the high is 21.2 °C (70 °F). Check the forecast for the day you head out."],
           ],
         },
         fuente: {
-          medio: 'Wikipedia (datos de Climate-data.org)',
-          titulo: 'Cajamarca: clima',
-          url: 'https://es.wikipedia.org/wiki/Cajamarca',
+          medio: "SENAMHI",
+          titulo: "Promedios mensuales y pronóstico para Cajamarca",
+          url: "https://www.senamhi.gob.pe/?dp=06&localidad=0011&p=pronostico-detalle",
         },
-        verificar: true,
+        revision: revisionNoviembre,
       },
       {
         pieza: { id: 'soroche', es: 'Prevenir el soroche', en: 'Altitude precautions' },
@@ -305,11 +318,12 @@ export const secciones: Seccion[] = [
           ],
         },
         fuente: {
-          medio: 'Ministerio de Salud',
-          titulo: 'Minsa: recomendaciones para prevenir el mal de altura durante los viajes por Semana Santa',
-          url: 'https://www.gob.pe/institucion/minsa/noticias/1374711-minsa-recomendaciones-para-prevenir-el-mal-de-altura-durante-los-viajes-por-semana-santa',
+          medio: "Ministerio de Salud",
+          titulo: "Recomendaciones para prevenir el mal de altura durante los viajes",
+          url: "https://www.gob.pe/institucion/minsa/noticias/1374711-minsa-recomendaciones-para-prevenir-el-mal-de-altura-durante-los-viajes-por-semana-santa",
+          fecha: "4 de abril de 2026",
         },
-        verificar: true,
+        revision: revisionNoviembre,
       },
       {
         pieza: { id: 'sintomas', es: 'Síntomas', en: 'Symptoms' },
@@ -326,7 +340,7 @@ export const secciones: Seccion[] = [
         fuente: {
           medio: 'MedlinePlus',
           titulo: 'Mal agudo de montaña',
-          url: 'https://nlm.nih.gov/medlineplus/spanish/ency/article/000133.htm',
+          url: 'https://medlineplus.gov/spanish/ency/article/000133.htm',
         },
       },
     ],
@@ -438,18 +452,18 @@ export const secciones: Seccion[] = [
       },
       {
         pieza: { id: 'corso', es: 'Gran Corso', en: 'Gran Corso' },
-        titulo: 'Inicio del Gran Corso según el reglamento',
+        titulo: 'Hora de referencia del Gran Corso',
         destacado: { valor: '10:00 a. m.' },
         apuntes: [
           ["En el recorrido", "Deja libre el paso a ambulancias, Cruz Roja, bomberos y patrullaje."],
-          ["Palcos", "La municipalidad vende las entradas por una plataforma digital."],
+          ["Palcos", "Antes de pagar, comprueba la modalidad de venta que anuncie la Municipalidad para tu edición."],
         ],
         en: {
-          titulo: 'Gran Corso start time in the regulations',
+          titulo: 'Gran Corso reference start time',
           destacado: { valor: '10:00 a.m.' },
           apuntes: [
             ["Along the route", "Keep the route clear for ambulances, the Red Cross, firefighters and patrols."],
-            ["Grandstands", "The municipality sells grandstand seats through a digital platform."],
+            ["Grandstands", "Check the city’s ticketing announcement for your edition before paying."],
           ],
         },
         fuente: {
@@ -457,38 +471,63 @@ export const secciones: Seccion[] = [
           titulo: 'Reglamento para la celebración de las festividades del Carnaval de Cajamarca (artículos 63 y 104)',
           url: 'https://cdn.www.gob.pe/uploads/document/file/7128345/6121691-reglamento-para-la-celebracion-de-las-festividades-del-carnaval-de-cajamarca.pdf',
         },
+        fuenteComplementaria: {
+          medio: 'Municipalidad Provincial de Cajamarca',
+          titulo: 'Ordenanza 912-CMPC que modifica el reglamento, incluido su artículo 104',
+          url: 'https://www.gob.pe/institucion/municajamarca/normas-legales/6307620-om_912-cmpc',
+          fecha: '19 de diciembre de 2024',
+        },
+        revision: revisionNoviembre,
       },
       {
         pieza: { id: 'pintura', es: 'Día de pintura', en: 'Paint day' },
-        titulo: 'La pintura, solo el primer día',
+        titulo: "Agua y pintura en la Entrada",
         apuntes: [
-          ["En la Entrada", "Por costumbre, se usa pintura al recibir al Ño Carnavalón. Confírmalo en el programa oficial."],
-          ["Los otros días", "Se juega con agua, talco y serpentina. La guía recoge esta costumbre sin una norma publicada. En Historia se cuenta cómo cambió el juego."],
+          ["Al recibir al Ño", "En la Entrada de 2026, vecinos y visitantes jugaron con agua y pintura."],
+          ["Los otros días", "También verás talco y serpentinas. Consulta las indicaciones de la jornada antes de jugar. En Historia puedes seguir cómo cambió esta costumbre."],
         ],
         en: {
-          titulo: 'Paint on the first day only',
+          titulo: "Water and paint at the Entrada",
           apuntes: [
-            ["At the Entrada", "By custom, paint is used for Ño Carnavalón’s arrival. Check the official program."],
-            ["On other days", "Water, talc and streamers are customary. The guide found no published ordinance for this custom. The History section describes how play has changed."],
+            ["Welcoming Ño Carnavalón", "Residents and visitors played with water and paint during the 2026 Entrada."],
+            ["On other days", "You may also see talc and streamers. Check the rules for your day before joining in. The History section describes how the custom has changed."],
           ],
         },
-        verificar: true,
+        fuente: {
+          medio: "Agencia Andina",
+          titulo: "Crónica del ingreso del Ño Carnavalón y de las comparsas en 2026",
+          url: "https://andina.pe/agencia/noticia-carnaval-cajamarca-2026-se-engalana-con-concurso-patrullas-y-comparsas-1063181.aspx",
+          fecha: "15 de febrero de 2026",
+        },
+        revision: revisionNoviembre,
       },
       {
         pieza: { id: 'avisos', es: 'Avisos del año', en: 'Yearly notices' },
         titulo: 'Los horarios y las prohibiciones de cada año',
         apuntes: [
-          ["A inicios de enero", "La municipalidad publica el programa oficial y sus avisos."],
-          ["Edición 2027", "Al cierre de la guía faltaban avisos sobre horarios de juego, prohibiciones, ley seca y desvíos. Revisa los comunicados antes de viajar."],
+          ["Última edición", "La Municipalidad publicó el programa 2026 el 16 de enero. Consulta sus noticias para ver los avisos de 2027."],
+          ["Edición 2027", "La guía aún no tiene confirmación de horarios de juego, restricciones de alcohol ni desvíos."],
         ],
         en: {
           titulo: 'Yearly schedules & restrictions',
           apuntes: [
-            ["Early January", "The municipality publishes its program and notices."],
-            ["2027 edition", "At the time of review, play hours, restrictions, alcohol bans and traffic diversions had yet to be announced. Check municipal notices before traveling."],
+            ["Last edition", "The city published its 2026 program on January 16. Check the city news page for 2027 announcements."],
+            ["2027 edition", "This guide has yet to confirm play hours, alcohol restrictions or traffic diversions."],
           ],
         },
+        fuente: {
+          medio: "Municipalidad Provincial de Cajamarca",
+          titulo: "Programa oficial del Carnaval 2026",
+          url: "https://www.gob.pe/institucion/municajamarca/noticias/1334566-programa-oficial-del-carnaval-2026",
+          fecha: "16 de enero de 2026",
+        },
+        fuenteComplementaria: {
+          medio: "Municipalidad Provincial de Cajamarca",
+          titulo: "Noticias y avisos municipales",
+          url: "https://www.gob.pe/institucion/municajamarca/noticias",
+        },
         verificar: true,
+        revision: revisionNoviembre,
       },
       {
         pieza: { id: 'respeto', es: 'Juego con respeto', en: 'Respectful play' },
@@ -521,42 +560,50 @@ export const secciones: Seccion[] = [
         pieza: { id: 'telefonos', es: 'Teléfonos útiles', en: 'Emergency numbers' },
         titulo: 'A quién llamar',
         apuntes: [
-          ["Línea 100", "Servicio estatal gratuito, las 24 horas, para situaciones de violencia familiar o sexual."],
-          ["Número único", "Mientras avanza la integración al 911, siguen vigentes las centrales de emergencia."],
+          ["Línea 100", "Orientación gratuita las 24 horas ante violencia familiar o sexual."],
+          ["Urgencia médica", "SAMU Cajamarca atiende las 24 horas. Si una línea está ocupada, prueba con la otra."],
         ],
         en: {
           titulo: 'Who to call',
           apuntes: [
-            ["Línea 100", "Free, 24-hour government support for family or sexual violence."],
-            ["Unified number", "Emergency service numbers remain in use during the transition to 911."],
+            ["Línea 100", "Free, 24-hour support for family or sexual violence."],
+            ["Medical emergency", "SAMU Cajamarca takes calls around the clock. If one line is busy, try the other."],
           ],
         },
+        telefonos: [
+          { es: "SAMU Cajamarca", en: "SAMU Cajamarca", numero: "978 600 922", marcacion: "+51978600922" },
+          { es: "SAMU · línea alterna", en: "SAMU · second line", numero: "0 800 74040", marcacion: "080074040" },
+          { es: "Policía", en: "Police", numero: "105", marcacion: "105" },
+          { es: "Bomberos", en: "Fire brigade", numero: "116", marcacion: "116" },
+          { es: "Línea 100", en: "Línea 100", numero: "100", marcacion: "100" },
+        ],
         fuente: {
-          medio: 'Infobae',
-          titulo: 'Números de emergencia en Perú: cuándo llamar a la policía, bomberos, SAMU, Línea 100 y 911',
-          url: 'https://www.infobae.com/peru/2026/06/26/numeros-de-emergencia-en-peru-cuando-llamar-a-la-policia-bomberos-samu-linea-100-y-911/',
-          fecha: '26 de junio de 2026',
+          medio: "Gob.pe",
+          titulo: "Directorio nacional de teléfonos de emergencia",
+          url: "https://www.gob.pe/547",
         },
-        verificar: true,
+        fuenteComplementaria: centralSamu,
+        revision: revisionNoviembre,
       },
       {
         pieza: { id: 'transicion', es: 'Transición al 911', en: '911 transition' },
         titulo: 'Rumbo al 911',
         apuntes: [
-          ["Central única", "Consulta la nota oficial sobre la integración de los servicios de emergencia."],
+          ["Central única", "La norma creó el 911 para Lima Metropolitana y Callao. En Cajamarca, usa los contactos locales de esta guía."],
         ],
         en: {
           titulo: 'Transition to 911',
           apuntes: [
-            ["Unified dispatch", "Read the official notice on the transition to a unified emergency service."],
+            ["Unified dispatch", "The law created the 911 service for Metropolitan Lima and Callao. In Cajamarca, use the local contacts in this guide."],
           ],
         },
         fuente: {
-          medio: 'El Peruano',
-          titulo: 'Del 105 al 911: Gobierno avanza hacia un sistema integrado para atender emergencias más rápido',
-          url: 'https://elperuano.pe/noticia/305020-del-105-al-911-gobierno-avanza-hacia-un-sistema-integrado-para-atender-emergencias-mas-rapido',
-          fecha: '2026',
+          medio: "Ministerio del Interior",
+          titulo: "Norma para implementar una central única de emergencias en Lima y Callao",
+          url: "https://www.gob.pe/institucion/mininter/noticias/878665-gobierno-promulgo-norma-para-la-implementacion-de-una-central-unica-para-atender-emergencias-y-urgencias",
+          fecha: "7 de diciembre de 2023",
         },
+        revision: revisionNoviembre,
       },
       {
         pieza: { id: 'alerta', es: 'Botón de alerta', en: 'Alert button' },
@@ -579,44 +626,55 @@ export const secciones: Seccion[] = [
         pieza: { id: 'municipio', es: 'Municipalidad', en: 'City hall' },
         titulo: 'Municipalidad Provincial de Cajamarca',
         apuntes: [
-          ["Central telefónica", "076-602660 · 076-602661"],
-          ["Referencia", "Directorio del Congreso de agosto de 2024."],
+          ["Sede central", "Av. Alameda de los Incas, Cajamarca."],
+          ["Atención", "De lunes a viernes, de 8 a. m. a 4 p. m."],
         ],
         en: {
           titulo: 'Provincial Municipality of Cajamarca',
           apuntes: [
-            ["Switchboard", "076-602660 · 076-602661"],
-            ["Reference", "Peruvian Congress directory, August 2024."],
+            ["City hall", "Av. Alameda de los Incas, Cajamarca."],
+            ["Office hours", "Monday to Friday, 8 a.m. to 4 p.m."],
           ],
         },
+        telefonos: [
+          { es: "Central", en: "Switchboard", numero: "076 602660", marcacion: "+5176602660" },
+          { es: "Segunda línea", en: "Second line", numero: "076 602661", marcacion: "+5176602661" },
+        ],
         fuente: {
-          medio: 'Congreso de la República',
-          titulo: 'Directorio Cajamarca, agosto de 2024',
-          url: 'https://www.congreso.gob.pe/Docs/Otamdegrl/files/directorio_cajamarca_agosto_2024.pdf',
-          fecha: 'agosto de 2024',
+          medio: "Municipalidad Provincial de Cajamarca",
+          titulo: "Sede central, teléfonos y horario de atención",
+          url: "https://www.gob.pe/institucion/municajamarca/sedes",
         },
-        verificar: true,
+        revision: revisionNoviembre,
       },
       {
         pieza: { id: 'hospital', es: 'Hospitales', en: 'Hospitals' },
         titulo: 'Hospitales',
         apuntes: [
-          ["En la ciudad", "Hospital II Cajamarca de EsSalud."],
-          ["En una urgencia", "Llama primero al SAMU, al 106."],
+          ["Hospital Regional Docente", "Av. Larry Jhonson 775, Cajamarca."],
+          ["Hospital II Cajamarca de EsSalud", "Av. Mario Urteaga s/n, Cajamarca."],
         ],
         en: {
           titulo: 'Hospitals',
           apuntes: [
-            ["In the city", "Hospital II Cajamarca, operated by EsSalud."],
-            ["In an emergency", "Call SAMU at 106 first."],
+            ["Regional Teaching Hospital", "Av. Larry Jhonson 775, Cajamarca."],
+            ["EsSalud Hospital II Cajamarca", "Av. Mario Urteaga, no street number, Cajamarca."],
           ],
         },
+        telefonos: [
+          { es: "Central del Hospital Regional", en: "Regional Hospital switchboard", numero: "076 480107", marcacion: "+5176480107" },
+        ],
         fuente: {
-          medio: 'EsSalud',
-          titulo: 'Rondas de seguridad en el Hospital II Cajamarca de EsSalud',
-          url: 'https://www.gob.pe/institucion/essalud/noticias/893084-implementan-rondas-de-seguridad-en-beneficio-de-los-pacientes-del-hospital-ii-cajamarca-de-essalud',
+          medio: "Hospital Regional Docente",
+          titulo: "Dirección de la sede y central telefónica",
+          url: "https://www.gob.pe/institucion/hrdc/sedes",
         },
-        verificar: true,
+        fuenteComplementaria: {
+          medio: "Gob.pe",
+          titulo: "Establecimientos de salud de Cajamarca",
+          url: "https://www.gob.pe/establecimientosdesalud?sheet=24",
+        },
+        revision: revisionNoviembre,
       },
     ],
   },
@@ -636,13 +694,15 @@ export function seccionesDe(idioma: Idioma = 'es') {
       fuente: d.fuente,
       fuenteDuracion: d.fuenteDuracion,
       verificar: d.verificar,
+      revision: d.revision,
+      fuenteComplementaria: d.fuenteComplementaria,
+      telefonos: d.telefonos,
     })),
   }));
 }
 
-/** Todas las fuentes, sin repetir, para la página de fuentes. */
 export const fuentesGuia: Fuente[] = [
   ...new Map(secciones.flatMap((seccion) => seccion.datos.flatMap((dato) =>
-    [dato.fuente, dato.fuenteDuracion].flatMap((fuente) => fuente ? [[fuente.url, fuente] as const] : [])
+    [dato.fuente, dato.fuenteDuracion, dato.fuenteComplementaria].flatMap((fuente) => fuente ? [[fuente.url, fuente] as const] : [])
   ))).values(),
 ];

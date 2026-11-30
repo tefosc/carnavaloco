@@ -1,0 +1,99 @@
+---
+import { ANIO, diasDe } from '../../data/carnaval2027';
+import { LOCALE_INTL, rutaDe, type Idioma } from '../../i18n';
+import { diaDeCarnaval } from '../../lib/fechas';
+
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const es = idioma === 'es';
+const formato = new Intl.DateTimeFormat(LOCALE_INTL[idioma], { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+const jornadas = diasDe(idioma).map(({ id, corto, offset }) => {
+  const fecha = diaDeCarnaval(ANIO, offset);
+  return { id, titulo: corto, fecha: formato.format(fecha), numero: fecha.getUTCDate() };
+});
+---
+<section id="mi-jornada" class="jornada" tabindex="-1" aria-labelledby="titulo-favorita">
+  <div class="jornada__sello" aria-hidden="true">
+    <span>{es ? 'FEBRERO' : 'FEBRUARY'}</span>
+    <strong data-folio>{ANIO}</strong>
+    <i></i>
+  </div>
+  <div class="jornada__detalle">
+    <h2 id="titulo-favorita">{es ? 'Mi jornada favorita' : 'My favorite day'}</h2>
+    <p>{es ? 'Elige el día que quieres seguir. Lo tendrás a mano en el inicio.' : 'Choose the day you want to follow. Find it again on the home page.'}</p>
+    <label class="visualmente-oculto" for="jornada-favorita">{es ? 'Mi jornada de 2027' : 'My day in 2027'}</label>
+    <select id="jornada-favorita">
+      <option value="">{es ? 'Sin jornada favorita' : 'No favorite day'}</option>
+      {jornadas.map(({ id, titulo, fecha, numero }) => <option value={id} data-numero={numero}>{fecha} · {titulo}</option>)}
+    </select>
+    <p role="status" data-error-jornada hidden>{es ? 'Tu navegador solo permite esta selección durante la visita.' : 'Your browser can only keep this choice for this visit.'}</p>
+  </div>
+  <a class="jornada__enlace" href={rutaDe('2027', idioma)} data-ver-jornada data-agenda={rutaDe('2027', idioma)}>
+    <span data-toda>{es ? 'Ver agenda 2027' : 'View 2027 schedule'}</span>
+    <span data-elegida hidden>{es ? 'Ver mi jornada' : 'View my day'}</span>
+    <span aria-hidden="true">↗</span>
+  </a>
+</section>
+
+<script>
+  import { guardarJornada, seguirJornada } from '../../lib/perfil/jornada-favorita';
+
+  const selector = document.querySelector<HTMLSelectElement>('#jornada-favorita')!;
+  const enlace = document.querySelector<HTMLAnchorElement>('[data-ver-jornada]')!;
+  const folio = document.querySelector<HTMLElement>('[data-folio]')!;
+  const edicion = folio.textContent;
+
+  function mostrar(id: string) {
+    selector.value = id;
+    if (selector.selectedIndex < 0) selector.selectedIndex = 0;
+    const elegida = selector.selectedOptions[0];
+    folio.textContent = elegida.dataset.numero ?? edicion;
+    enlace.href = enlace.dataset.agenda + (elegida.value ? '#jornada-' + elegida.value : '');
+    enlace.querySelector<HTMLElement>('[data-toda]')!.hidden = Boolean(elegida.value);
+    enlace.querySelector<HTMLElement>('[data-elegida]')!.hidden = !elegida.value;
+  }
+
+  seguirJornada(mostrar);
+  selector.addEventListener('change', () => {
+    const guardada = guardarJornada(selector.value);
+    document.querySelector<HTMLElement>('[data-error-jornada]')!.hidden = guardada;
+  });
+</script>
+
+<style>
+  .jornada {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(1rem, 3vw, 3rem);
+    padding: clamp(1.1rem, 3vw, 2.5rem);
+    background: #fff1d2;
+    border-block: 1px solid #cbb784;
+    color: #452735;
+  }
+  .jornada__sello {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: .35rem;
+    padding-inline-end: clamp(.85rem, 2vw, 2rem);
+    border-inline-end: 2px dashed #c5a87f;
+    color: #87364b;
+  }
+  .jornada__sello span { font: 750 .72rem/1.4 var(--texto); letter-spacing: .08em; }
+  .jornada__sello strong { font: 850 clamp(2.7rem, 5vw, 4.8rem)/1 var(--display); }
+  .jornada__sello i { width: 2.25rem; height: .32rem; background: linear-gradient(90deg, #99314d 33%, #c98d26 33% 67%, #317b72 67%); }
+  .jornada__detalle h2 { margin: 0; font: 800 clamp(1.85rem, 3vw, 2.7rem)/1.1 var(--display); }
+  .jornada__detalle p { margin-block: .4rem .8rem; max-width: 48ch; }
+  .jornada select { max-width: 100%; min-height: 44px; padding: .35rem .6rem; font: inherit; color: inherit; background: #fffaf0; border: 1px solid #ad8f7f; border-radius: .3rem; }
+  .jornada__enlace { display: inline-flex; gap: .6rem; align-items: center; justify-content: center; min-height: 44px; padding: .5rem 1rem; color: #fff8ee; background: #632c41; border-radius: .3rem; font-weight: 700; text-decoration: none; }
+  .jornada__enlace:is(:hover, :focus-visible) { text-decoration: underline; }
+  @media (max-width: 750px) {
+    .jornada { grid-template-columns: minmax(0, 1fr) auto; }
+    .jornada__detalle { display: contents; }
+    .jornada__detalle h2 { grid-column: 1; grid-row: 1; }
+    .jornada__sello { grid-column: 2; grid-row: 1; padding: 0 0 0 .75rem; border: 0; border-inline-start: 2px dashed #c5a87f; }
+    .jornada__sello strong { font-size: 2rem; }
+    .jornada__detalle p, .jornada select, .jornada__enlace { grid-column: 1/-1; margin: 0; }
+  }
+</style>

@@ -30,7 +30,60 @@ const colores = ['fucsia', 'amarillo', 'turquesa', 'naranja', 'verde', 'fucsia']
 >
   <CabezaPagina titulo={p.cabezaTitulo} fondo="var(--verde)" relleno="var(--amarillo)" sombra="var(--tinta)">
     <p>{p.intro}</p>
+    <a class="ir-glosario" href="#titulo-glosario">{p.buscarLabel}</a>
   </CabezaPagina>
+
+  <section class="bloque glosario" data-glosario aria-labelledby="titulo-glosario">
+    <div class="envoltura">
+      <div class="glosario__cabeza">
+        <h2 id="titulo-glosario" class="titulo-bloque">{p.glosarioTitulo}</h2>
+        <label class="buscador">
+          <span>{p.buscarLabel}</span>
+          <input
+            type="search"
+            name="q"
+            placeholder="shulca, yunza, poto…"
+            data-glosario-buscar
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </label>
+      </div>
+      <div class="filtros" role="group" aria-label={p.filtrarAria}>
+        {
+          p.categorias.map((c, i) => (
+            <button type="button" class="filtro" aria-pressed={i === 0 ? 'true' : 'false'} data-categoria={c.valor}>
+              {c.texto}
+            </button>
+          ))
+        }
+      </div>
+      <div class="resultados-glosario">
+        <p role="status" data-glosario-cuenta>{glosario.length} {p.palabraVarios}</p>
+        <button type="button" data-restablecer-glosario hidden>{p.limpiarFiltros}</button>
+      </div>
+      <dl class="entradas">
+        {
+          glosario.map((e) => {
+            const significado = idioma === 'en' ? (e.en?.significado ?? e.significado) : e.significado;
+            const ejemplo = idioma === 'en' ? (e.en?.ejemplo ?? e.ejemplo) : e.ejemplo;
+            const origen = idioma === 'en' ? (e.en?.origen ?? e.origen) : e.origen;
+            return (
+              <div id={'palabra-' + e.id} class="entrada-glosario" data-cat={e.categoria} data-texto={`${e.palabra} ${significado} ${ejemplo ?? ''}`}>
+                <dt lang="es" translate="no">{e.palabra}</dt>
+                <dd>
+                  <p>{significado}</p>
+                  {ejemplo && <p class="entrada-glosario__ejemplo">{idioma === 'en' ? ejemplo : `«${ejemplo}»`}</p>}
+                  {origen && <p class="entrada-glosario__origen">{origen}</p>}
+                </dd>
+              </div>
+            );
+          })
+        }
+      </dl>
+      <p class="sin-resultados" data-sin-resultados hidden>{p.sinResultados}</p>
+    </div>
+  </section>
 
   <section class="bloque rasgos" aria-labelledby="titulo-rasgos">
     <div class="envoltura">
@@ -72,58 +125,12 @@ const colores = ['fucsia', 'amarillo', 'turquesa', 'naranja', 'verde', 'fucsia']
     </div>
   </section>
 
-  <section class="bloque glosario" data-glosario aria-labelledby="titulo-glosario">
-    <div class="envoltura">
-      <div class="glosario__cabeza">
-        <h2 id="titulo-glosario" class="titulo-bloque">{p.glosarioTitulo}</h2>
-        <label class="buscador">
-          <span>{p.buscarLabel}</span>
-          <input
-            type="search"
-            name="q"
-            placeholder="shulca, yunza, poto…"
-            data-glosario-buscar
-            autocomplete="off"
-            spellcheck="false"
-          />
-        </label>
-      </div>
-      <div class="filtros" role="group" aria-label={p.filtrarAria}>
-        {
-          p.categorias.map((c, i) => (
-            <button type="button" class="filtro" aria-pressed={i === 0 ? 'true' : 'false'} data-categoria={c.valor}>
-              {c.texto}
-            </button>
-          ))
-        }
-      </div>
-      <p class="visualmente-oculto" aria-live="polite" data-glosario-cuenta></p>
-      <dl class="entradas">
-        {
-          glosario.map((e) => {
-            const significado = idioma === 'en' ? (e.en?.significado ?? e.significado) : e.significado;
-            const ejemplo = idioma === 'en' ? (e.en?.ejemplo ?? e.ejemplo) : e.ejemplo;
-            const origen = idioma === 'en' ? (e.en?.origen ?? e.origen) : e.origen;
-            return (
-              <div class="entrada-glosario" data-cat={e.categoria} data-texto={`${e.palabra} ${significado} ${ejemplo ?? ''}`}>
-                <dt lang="es" translate="no">{e.palabra}</dt>
-                <dd>
-                  <p>{significado}</p>
-                  {ejemplo && <p class="entrada-glosario__ejemplo">{idioma === 'en' ? ejemplo : `«${ejemplo}»`}</p>}
-                  {origen && <p class="entrada-glosario__origen">{origen}</p>}
-                </dd>
-              </div>
-            );
-          })
-        }
-      </dl>
-      <p class="sin-resultados" data-sin-resultados hidden>{p.sinResultados}</p>
-    </div>
-  </section>
+
 </Base>
 
 <script>
   import { idiomaEnNavegador, t } from '../../i18n';
+  import { actualizarEnlacesIdioma } from '../../lib/enlaces-idioma';
 
   const txt = t(idiomaEnNavegador()).habla;
   const raiz = document.querySelector<HTMLElement>('[data-glosario]');
@@ -132,6 +139,7 @@ const colores = ['fucsia', 'amarillo', 'turquesa', 'naranja', 'verde', 'fucsia']
   const entradas = raiz?.querySelectorAll<HTMLElement>('[data-cat]') ?? [];
   const vacio = raiz?.querySelector<HTMLElement>('[data-sin-resultados]');
   const cuenta = raiz?.querySelector<HTMLElement>('[data-glosario-cuenta]');
+  const limpiar = raiz?.querySelector<HTMLButtonElement>('[data-restablecer-glosario]');
   let categoria = 'todas';
 
   const normalizar = (s: string) =>
@@ -149,6 +157,7 @@ const colores = ['fucsia', 'amarillo', 'turquesa', 'naranja', 'verde', 'fucsia']
       if (ve) visibles++;
     });
     if (vacio) vacio.hidden = visibles > 0;
+    if (limpiar) limpiar.hidden = !q && categoria === 'todas';
     if (cuenta) cuenta.textContent = `${visibles} ${visibles === 1 ? txt.palabraUno : txt.palabraVarios}`;
   }
 
@@ -158,7 +167,9 @@ const colores = ['fucsia', 'amarillo', 'turquesa', 'naranja', 'verde', 'fucsia']
     const q = buscador?.value.trim() ?? '';
     q ? url.searchParams.set('q', q) : url.searchParams.delete('q');
     categoria !== 'todas' ? url.searchParams.set('cat', categoria) : url.searchParams.delete('cat');
-    history.replaceState(null, '', url);
+    url.hash = 'titulo-glosario';
+    history.replaceState(history.state, '', url);
+    actualizarEnlacesIdioma();
   }
 
   function elegirCategoria(valor: string) {
@@ -178,14 +189,31 @@ const colores = ['fucsia', 'amarillo', 'turquesa', 'naranja', 'verde', 'fucsia']
     }),
   );
 
-  const inicial = new URLSearchParams(location.search);
-  const catInicial = inicial.get('cat');
-  if (catInicial && [...botones].some((b) => b.dataset.categoria === catInicial)) elegirCategoria(catInicial);
-  if (buscador && inicial.get('q')) buscador.value = inicial.get('q') ?? '';
-  if (inicial.has('q') || inicial.has('cat')) filtrar();
+  limpiar?.addEventListener('click', () => {
+    if (!buscador) return;
+    buscador.value = '';
+    elegirCategoria('todas');
+    filtrar();
+    guardarEnUrl();
+    buscador.focus();
+  });
+
+  function restaurar() {
+    const inicial = new URLSearchParams(location.search);
+    const seleccion = inicial.get('cat');
+    elegirCategoria(seleccion && [...botones].some((b) => b.dataset.categoria === seleccion) ? seleccion : 'todas');
+    if (buscador) buscador.value = inicial.get('q') ?? '';
+    filtrar();
+  }
+  restaurar();
+  addEventListener('pageshow', restaurar);
+  addEventListener('popstate', restaurar);
 </script>
 
 <style>
+  .ir-glosario { display: inline-flex; align-items: center; min-height: 44px; margin-top: .5rem; text-decoration-color: currentColor; }
+  .resultados-glosario { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 44px; margin-bottom: 1.25rem; }
+  .resultados-glosario button { border: 0; background: transparent; color: var(--tinta); font: inherit; font-weight: 700; cursor: pointer; min-height: 44px; text-decoration: underline; text-underline-offset: .2em; }
   /* ---------- Rasgos ---------- */
   .rasgos__lista {
     list-style: none;
@@ -277,7 +305,7 @@ const colores = ['fucsia', 'amarillo', 'turquesa', 'naranja', 'verde', 'fucsia']
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    margin-bottom: 2.5rem;
+    margin-bottom: .5rem;
   }
 
   .filtro {

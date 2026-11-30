@@ -12,6 +12,11 @@ const dominio =
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : 'http://localhost:4321');
 
+const rutasFueraDelSitemap = new Set([
+  '/404', '/sin-conexion', '/en/offline', '/en/the-party',
+  '/mi-perfil', '/en/my-profile', '/mi-carnaval', '/en/my-carnival', '/credencial', '/en/pass',
+]);
+
 // https://astro.build/config
 export default defineConfig({
   site: dominio,
@@ -31,11 +36,7 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      filter: (pagina) =>
-        !pagina.includes('/404') &&
-        !pagina.includes('/sin-conexion') &&
-        !pagina.includes('/en/offline') &&
-        !pagina.includes('/en/the-party'),
+      filter: (pagina) => !rutasFueraDelSitemap.has(new URL(pagina).pathname.replace(/\/$/, '')),
       i18n: {
         defaultLocale: 'es',
         locales: {

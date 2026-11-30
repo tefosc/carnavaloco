@@ -4,11 +4,12 @@ import Base from '../../layouts/Base.astro';
 import Chicha from '../Chicha.astro';
 import Afiche from '../Afiche.astro';
 import AgendaPortada from '../AgendaPortada.astro';
-import AccesoPerfil from '../AccesoPerfil.astro';
+import AccesoPerfil from '../inicio/AccesoPerfil.astro';
+import AccesoAgenda from '../inicio/AccesoAgenda.astro';
 import Cinta from '../Cinta.astro';
 import Banderolas from '../Banderolas.astro';
-import CartelEdicion from '../CartelEdicion.astro';
-import CartelProximo from '../CartelProximo.astro';
+import MuroEdiciones from '../ediciones/MuroEdiciones.astro';
+import { obtenerEdiciones } from '../../lib/ediciones';
 import Pintura from '../Pintura.astro';
 import HoyEnElCarnaval from '../HoyEnElCarnaval.astro';
 import Aniversarios from '../Aniversarios.astro';
@@ -30,8 +31,7 @@ const gritos = frases.filter((f) => f.tipo === 'grito' || f.tipo === 'dicho').ma
 const coplas = (await getCollection('coplas')).map((c) => c.data);
 const pancarta = coplas.find((c) => c.id === 'lima-trujillo')!;
 
-const ediciones = (await getCollection('ediciones')).map((e) => e.data).sort((a, b) => b.anio - a.anio);
-const giros = [-3, 2, -1.5, 3.5, -2.5, 1, -3.5, 2.5, -1, 3];
+const ediciones = await obtenerEdiciones();
 ---
 
 <Base
@@ -57,7 +57,7 @@ const giros = [-3, 2, -1.5, 3.5, -2.5, 1, -3.5, 2.5, -1, 3];
         <AccesoPerfil {idioma} />
         <p class="entrada portada__entrada">{p.entrada}</p>
         <div class="portada__acciones">
-          <a class="boton" href={rutaDe('2027', idioma)}>{p.verPrograma}</a>
+          <AccesoAgenda {idioma} />
           <a class="boton boton--hueco" href={rutaDe('barrios', idioma)}>{p.buscaBarrio}</a>
           <button class="boton boton--hueco" type="button" data-jugar>{p.echarPintura}</button>
         </div>
@@ -124,18 +124,10 @@ const giros = [-3, 2, -1.5, 3.5, -2.5, 1, -3.5, 2.5, -1, 3];
     <div class="envoltura">
       <h2 id="titulo-pared" class="titulo-bloque">{p.paredTitulo}</h2>
       <p class="lectura pared__texto">{p.paredTexto}</p>
-      <ul class="pared__muro">
-        <li>
-          <CartelProximo giro={-2} idioma={idioma} />
-        </li>
-        {
-          ediciones.map((e, i) => (
-            <li>
-              <CartelEdicion edicion={e} giro={giros[(i + 1) % giros.length]} oscuro={i % 3 === 0} idioma={idioma} />
-            </li>
-          ))
-        }
-      </ul>
+      <MuroEdiciones {idioma} ediciones={ediciones.slice(0, 3)} />
+      <a class="boton boton--hueco pared__archivo" href={rutaDe('ediciones', idioma)}>
+        {idioma === 'es' ? 'Ver todas las ediciones' : 'View all editions'} <span aria-hidden="true">→</span>
+      </a>
     </div>
   </section>
 
@@ -173,16 +165,14 @@ const giros = [-3, 2, -1.5, 3.5, -2.5, 1, -3.5, 2.5, -1, 3];
 </Base>
 
 <script>
-  // Cuenta regresiva o, del sábado al miércoles, lo que toca hoy
   import { aplicarHoy } from '../../lib/hoy';
 
   aplicarHoy();
 </script>
 
 <style>
-  /* ---------- Portada ---------- */
   .portada {
-    padding-top: clamp(5rem, 9vw, 7rem);
+    padding-top: clamp(2.5rem, 5vw, 5rem);
     cursor: crosshair;
   }
 
@@ -243,20 +233,20 @@ const giros = [-3, 2, -1.5, 3.5, -2.5, 1, -3.5, 2.5, -1, 3];
     }
 
     .portada__titulo {
-      order: 1;
+      order: 0;
       margin-bottom: 0;
     }
 
     .portada :global(.agenda-portada) {
-      order: 2;
+      order: 4;
     }
 
     .portada__entrada {
-      order: 3;
+      order: 2;
     }
 
     .portada__acciones {
-      order: 4;
+      order: 3;
       margin-top: 0;
     }
 
@@ -268,10 +258,23 @@ const giros = [-3, 2, -1.5, 3.5, -2.5, 1, -3.5, 2.5, -1, 3];
     }
   }
 
-  /* ---------- Días ---------- */
+  @media (max-width: 600px) {
+    .portada__acciones {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .6rem;
+    }
+    .portada__acciones > :global(.boton) {
+      justify-content: center;
+      min-height: 44px;
+      padding-inline: .4rem;
+      text-align: center;
+      font-size: 1.1rem;
+    }
+  }
+
   .dias {
     padding-top: calc(var(--zz) + 1.5rem);
-    /* La cinta inclinada sobresale a los lados a propósito */
     overflow-x: clip;
   }
 
@@ -304,7 +307,6 @@ const giros = [-3, 2, -1.5, 3.5, -2.5, 1, -3.5, 2.5, -1, 3];
     }
   }
 
-  /* ---------- Pancarta de copla ---------- */
   .pancarta__grid {
     display: grid;
     grid-template-columns: 2fr 0.65fr;
@@ -313,12 +315,11 @@ const giros = [-3, 2, -1.5, 3.5, -2.5, 1, -3.5, 2.5, -1, 3];
   }
 
   .pancarta__copla {
+    display: grid;
     font-family: var(--display);
     font-weight: 900;
     text-transform: uppercase;
     line-height: 1;
-    /* Un verso por línea, como en una pancarta: la letra se mide contra
-       el ancho de su columna, no de la ventana, así nunca se parte */
     font-size: min(5.6rem, 8cqi);
     white-space: nowrap;
   }
@@ -340,11 +341,6 @@ const giros = [-3, 2, -1.5, 3.5, -2.5, 1, -3.5, 2.5, -1, 3];
   .pancarta__copla p:nth-child(3) { color: var(--azul); }
   .pancarta__copla p:nth-child(4) { color: var(--tinta); margin-left: 0.3em; background: var(--blanco); justify-self: start; padding-inline: 0.15em; }
 
-  .pancarta__copla {
-    display: grid;
-  }
-
-  /* En la pancarta la letra es enorme: el bis va más chico para que el verso siga en una línea */
   .pancarta__copla .bis {
     font-size: max(0.26em, 0.65rem);
     border-width: 3px;
@@ -364,7 +360,6 @@ const giros = [-3, 2, -1.5, 3.5, -2.5, 1, -3.5, 2.5, -1, 3];
     }
   }
 
-  /* ---------- Pared de afiches ---------- */
   .pared {
     background: var(--blanco);
   }
@@ -374,35 +369,8 @@ const giros = [-3, 2, -1.5, 3.5, -2.5, 1, -3.5, 2.5, -1, 3];
     margin-bottom: 3rem;
   }
 
-  .pared__muro {
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1.6rem 1rem;
-  }
+  .pared__archivo { margin-top: clamp(2rem, 5vw, 4rem); }
 
-  .pared__muro li:nth-child(4n + 2),
-  .pared__muro li:nth-child(4n + 4) {
-    translate: 0 1.6rem;
-  }
-
-  @media (max-width: 1000px) {
-    .pared__muro {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .pared__muro li:nth-child(n) {
-      translate: none;
-    }
-  }
-
-  @media (max-width: 620px) {
-    .pared__muro {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  /* ---------- Palabras ---------- */
   .palabras__muro {
     list-style: none;
     display: grid;
@@ -436,7 +404,6 @@ const giros = [-3, 2, -1.5, 3.5, -2.5, 1, -3.5, 2.5, -1, 3];
     font-size: 1.2rem;
   }
 
-  /* ---------- Juego (fotos) ---------- */
   .juego__grid {
     display: grid;
     grid-template-columns: repeat(12, 1fr);

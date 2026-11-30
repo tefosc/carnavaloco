@@ -3,6 +3,8 @@
  * La muestra el service worker (integraciones/sin-conexion) cuando no hay señal y
  * la página pedida no está guardada en el teléfono. No sale en buscadores ni en el sitemap.
  */
+import { diasDe } from '../../data/carnaval2027';
+import { barrios } from '../../data/barrios';
 import Base from '../../layouts/Base.astro';
 import Chicha from '../Chicha.astro';
 import { rutaDe, t, type ClaveRuta, type Idioma } from '../../i18n';
@@ -13,6 +15,9 @@ interface Props {
 
 const { idioma = 'es' } = Astro.props;
 const p = t(idioma).sinConexion;
+const es = idioma === 'es';
+const agenda = rutaDe('2027', idioma);
+const perfil = rutaDe('mi-perfil', idioma);
 
 const claves: Array<keyof typeof p.guardadas> = [
   '2027',
@@ -39,16 +44,33 @@ const guardadas = claves.map((clave) => ({
 >
   <section class="sin-senal bloque fondo-tinta oscuro" aria-labelledby="titulo-sin-senal">
     <div class="envoltura sin-senal__grid">
-      <h1 id="titulo-sin-senal">
-        <Chicha texto={p.titular} relleno="var(--amarillo)" relleno2="var(--naranja)" sombra="var(--fucsia)" class="sin-senal__titulo" />
-      </h1>
       <div class="sin-senal__texto">
+        <h1 id="titulo-sin-senal">
+          <Chicha texto={p.titular} relleno="var(--amarillo)" relleno2="var(--naranja)" sombra="var(--fucsia)" class="sin-senal__titulo" />
+        </h1>
         <p class="entrada">{p.intro}</p>
+        <nav class="sin-senal__personal" aria-label={es ? 'Guardado en este dispositivo' : 'Saved on this device'} hidden
+          data-personal data-barrios={JSON.stringify(barrios.map(barrio => barrio.id))}>
+          {diasDe(idioma).map(dia => (
+            <a href={agenda + '?dia=' + dia.id + '#recorridos'} data-favorita={dia.id} hidden>
+              <span>{es ? 'Mi recorrido' : 'My route'}</span><strong>{dia.corto}</strong>
+            </a>
+          ))}
+          <a href={perfil} data-perfil-local hidden>
+            <span>{es ? 'Mi perfil' : 'My profile'}</span><strong data-alias></strong>
+          </a>
+          <a href={perfil + '#mis-pases'} data-cartera-local hidden>
+            <span>{es ? 'Edición 2027' : '2027 edition'}</span><strong>{es ? 'Mis credenciales' : 'My passes'}</strong>
+          </a>
+        </nav>
+      </div>
+      <div>
+        <h2 class="sin-senal__indice">{es ? 'Disponible sin señal' : 'Available offline'}</h2>
         <ul class="sin-senal__lista">
           {
             guardadas.map((item) => (
               <li>
-                <a href={item.url}>{item.texto}</a>
+                <a href={item.url}>{item.texto}<span aria-hidden="true">→</span></a>
               </li>
             ))
           }
@@ -58,7 +80,59 @@ const guardadas = claves.map((clave) => ({
   </section>
 </Base>
 
+<script>
+  import { seguirPerfil } from '../../lib/credenciales-locales';
+  import { seguirJornada } from '../../lib/perfil/jornada-favorita';
+
+  const personal = document.querySelector<HTMLElement>('[data-personal]')!;
+  const favoritos = personal.querySelectorAll<HTMLAnchorElement>('[data-favorita]');
+  const perfil = personal.querySelector<HTMLAnchorElement>('[data-perfil-local]')!;
+  const cartera = personal.querySelector<HTMLAnchorElement>('[data-cartera-local]')!;
+  const alias = personal.querySelector<HTMLElement>('[data-alias]')!;
+
+  function actualizarVisibilidad() {
+    personal.hidden = !personal.querySelector('a:not([hidden])');
+  }
+
+  seguirJornada(id => {
+    favoritos.forEach(enlace => { enlace.hidden = enlace.dataset.favorita !== id; });
+    actualizarVisibilidad();
+  });
+
+  seguirPerfil(new Set(JSON.parse(personal.dataset.barrios!)), datos => {
+    perfil.hidden = !datos;
+    cartera.hidden = !datos?.general && !datos?.barrial;
+    alias.textContent = datos?.alias ?? '';
+    actualizarVisibilidad();
+  });
+</script>
+
 <style>
+  .sin-senal__personal:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-top: 1.5rem;
+  }
+
+  .sin-senal__personal a:not([hidden]) {
+    display: grid;
+    align-content: center;
+    gap: .2rem;
+    min-height: 3.5rem;
+    max-width: 100%;
+    padding: .55rem 1rem;
+    border-inline-start: .3rem solid var(--fucsia);
+    background: var(--amarillo);
+    color: var(--tinta);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .sin-senal__personal a span { font-size: .85rem; }
+  .sin-senal__personal a strong { font: 800 1.6rem/1.1 var(--display); }
+  .sin-senal__personal a:is(:hover, :focus-visible) strong { text-decoration: underline; }
+
   .sin-senal {
     min-height: 70vh;
     display: grid;
@@ -67,35 +141,48 @@ const guardadas = claves.map((clave) => ({
 
   .sin-senal__grid {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 2rem 4rem;
-    align-items: center;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
   }
 
   .sin-senal :global(.sin-senal__titulo) {
-    font-size: clamp(5rem, 14vw, 11rem);
+    font-size: clamp(4rem, 10vw, 8rem);
     line-height: 0.9;
     /* Lugar para la tilde de la Ñ */
     --aire-arriba: 0.2em;
   }
 
+  .sin-senal__texto .entrada { max-width: 40ch; margin-top: 1.2rem; }
+  .sin-senal__indice { font: 800 clamp(1.7rem, 3vw, 2.4rem)/1.1 var(--display); }
+
   .sin-senal__lista {
     list-style: none;
     display: grid;
-    gap: 0.6rem;
-    margin-top: 1.6rem;
+    margin-top: 1rem;
+    border-top: 2px solid var(--amarillo);
     padding: 0;
   }
 
   .sin-senal__lista a {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: .4rem;
+    border-bottom: 1px solid #ffffff40;
+    text-decoration: none;
     color: var(--amarillo);
     font-family: var(--display);
     font-weight: 800;
-    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    font-size: clamp(1.25rem, 2vw, 1.55rem);
     text-transform: uppercase;
   }
 
-  @media (max-width: 860px) {
+  .sin-senal__lista a:is(:hover,:focus-visible) { text-decoration: underline; }
+
+  @media (max-width: 760px) {
     .sin-senal__grid {
       grid-template-columns: 1fr;
     }

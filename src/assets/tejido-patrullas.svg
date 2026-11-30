@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 120" fill="none">
+  <defs>
+    <g id="guarda">
+      <path d="m-45 31 45-24 45 24L90 7l45 24 45-24 45 24" stroke="#e6bc70" stroke-width="2"/>
+      <path d="m-45 36 45-24 45 24 45-24 45 24 45-24 45 24" stroke="#76cfc4" stroke-width="3" stroke-dasharray="1.7 2"/>
+      <path d="m-45 31 45 24 45-24 45 24 45-24 45 24 45-24" stroke="#ce73ab" stroke-width="2"/>
+      <path d="m0 22 15 9-15 9-15-9zm90 0 15 9-15 9-15-9zm90 0 15 9-15 9-15-9z" stroke="#e6bc70"/>
+      <path d="M-5 31l5-3 5 3-5 3zm90 0 5-3 5 3-5 3zm90 0 5-3 5 3-5 3z" fill="#76cfc4"/>
+    </g>
+  </defs>
+  <g opacity=".23"><use href="#guarda"/><use href="#guarda" x="-45" y="60"/></g>
+</svg>

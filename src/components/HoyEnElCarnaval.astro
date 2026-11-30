@@ -5,7 +5,8 @@
  * muestra el de hoy (solo del sábado al miércoles). Sin JavaScript no aparece.
  */
 import Chicha from './Chicha.astro';
-import { ANIO, diasDe, previasDe } from '../data/carnaval2027';
+import { ANIO, previasDe } from '../data/carnaval2027';
+import { agendaDe } from '../lib/datos-agenda';
 import { LOCALE_INTL, idiomaDesdeUrl, rutaDe, t, type Idioma } from '../i18n';
 import { diaDeCarnaval } from '../lib/fechas';
 
@@ -18,7 +19,7 @@ interface Props {
 const { enPrograma = false, idioma: idiomaProp } = Astro.props;
 const idioma: Idioma = idiomaProp ?? idiomaDesdeUrl(Astro.url);
 const txt = t(idioma).hoy;
-const dias = diasDe(idioma);
+const dias = agendaDe(idioma);
 const previas = previasDe(idioma);
 const locale = LOCALE_INTL[idioma];
 const parte = (opciones: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...opciones, timeZone: 'UTC' });
@@ -63,14 +64,12 @@ const ruta2027 = rutaDe('2027', idioma);
               </p>
             </div>
             <dl class="hoy__datos claro">
-              <div>
-                <dt>{txt.hora}</dt>
-                <dd class:list={{ 'hoy__por-confirmar': !d.hora }}>{d.hora ?? txt.porConfirmar}</dd>
-              </div>
-              <div>
-                <dt>{txt.donde}</dt>
-                <dd>{d.lugar}</dd>
-              </div>
+              {d.datos.map((dato) => (
+                <div>
+                  <dt>{dato.nombre}</dt>
+                  <dd>{dato.resumen}</dd>
+                </div>
+              ))}
               {manana ? (
                 <div>
                   <dt>{txt.manana}</dt>
@@ -193,12 +192,6 @@ const ruta2027 = rutaDe('2027', idioma);
     text-transform: uppercase;
   }
 
-  .hoy__por-confirmar {
-    display: inline-block;
-    padding: 0.25rem 0.5rem 0.15rem;
-    background: repeating-linear-gradient(-45deg, var(--amarillo) 0 10px, var(--blanco) 10px 20px);
-    border: 3px solid var(--tinta);
-  }
 
   @media (max-width: 860px) {
     .hoy__grid {

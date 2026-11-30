@@ -18,9 +18,7 @@ export function respuestaManifiesto(idioma: Idioma) {
   const inicio = rutaDe('inicio', idioma);
   return new Response(
     JSON.stringify({
-      // id estable: la app instalada sigue siendo la misma aunque cambie start_url.
-      // Cada idioma es su propia app, para que una no tome el nombre ni el inicio de la otra.
-      id: inicio,
+      id: '/',
       name: 'Carnaval de Cajamarca',
       short_name: 'Carnaval',
       description: textos.descripcion,

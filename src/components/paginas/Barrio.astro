@@ -1,9 +1,9 @@
 ---
 import { estampasBarrios, imagenDeBarrio } from '../../data/estampas-barrios';
 import Base from '../../layouts/Base.astro';
+import AtajosCabecera from '../AtajosCabecera.astro';
 import CabezaPagina from '../CabezaPagina.astro';
 import AniversarioBarrio from '../AniversarioBarrio.astro';
-import ContadorProximamente from '../ContadorProximamente.astro';
 import DatosBarrio from '../DatosBarrio.astro';
 import ConsejosBarrio from '../ConsejosBarrio.astro';
 import { barrios, type Barrio } from '../../data/barrios';
@@ -60,6 +60,10 @@ const mensajeCompartir = `${nombre}${apodo ? `, ${apodo.toLowerCase()}` : ''}: $
     {lema && <p class="cabecera__lema" lang={idioma === 'en' ? 'es' : undefined}>«{lema}»</p>}
     {lemaGlosa && <p class="cabecera__glosa">{lemaGlosa}</p>}
     {fechaAniversario && <p class="cabecera__aniversario">{p.fichaAniversario(fechaAniversario)}</p>}
+    <AtajosCabecera>
+      <a href="#titulo-ficha">{p.loQueSabemos}</a>
+      <a href={rutaDe('guia', idioma) + '#que-hacer'}>{idioma === 'es' ? 'Qué hacer en el Carnaval' : 'What to do at Carnival'}</a>
+    </AtajosCabecera>
     <figure slot="lado" class="lamina-ficha">
       <img src={imagenDeBarrio(barrio.id)} alt={estampasBarrios[barrio.id].titulo[idioma]} width="418" height="418"/>
       <figcaption class="cabecera__sector">
@@ -68,8 +72,6 @@ const mensajeCompartir = `${nombre}${apodo ? `, ${apodo.toLowerCase()}` : ''}: $
   </CabezaPagina>
 
   {aniversario && <AniversarioBarrio nombre={nombre} aniversario={aniversario} idioma={idioma} />}
-
-  <ContadorProximamente barrio={barrio} rival={rival} idioma={idioma} />
 
   <section class="bloque ficha" aria-labelledby="titulo-ficha">
     <div class="envoltura ficha__cuerpo">
@@ -100,7 +102,8 @@ const mensajeCompartir = `${nombre}${apodo ? `, ${apodo.toLowerCase()}` : ''}: $
   <section class="bloque ficha__pie" aria-label={p.navBarriosAria}>
     <div class="envoltura ficha__pie-cuerpo">
       <p class="ficha__acciones">
-        <a class="boton" href={enlaceWhatsapp(mensajeCompartir, '')} target="_blank" rel="noopener">{p.mandarWhatsapp}</a>
+        <a class="boton" href={rutaDe('mi-perfil', idioma)}>{idioma === 'es' ? 'Ir a mi perfil carnavalero' : 'Go to my Carnival profile'}</a>
+        <a class="boton boton--hueco" href={enlaceWhatsapp(mensajeCompartir, '')} target="_blank" rel="noopener">{p.mandarWhatsapp}</a>
         <a class="boton boton--hueco" href={rutaDe('barrios', idioma)}>{p.todosBarrios}</a>
       </p>
 
@@ -114,6 +117,7 @@ const mensajeCompartir = `${nombre}${apodo ? `, ${apodo.toLowerCase()}` : ''}: $
 </Base>
 
 <style>
+
   .cabecera__apodo {
     font-family: var(--display);
     font-weight: 900;

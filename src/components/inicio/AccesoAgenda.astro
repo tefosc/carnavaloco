@@ -1,0 +1,60 @@
+---
+import Icono from '../Icono.astro';
+import { diasDe } from '../../data/carnaval2027';
+import { rutaDe, t, type Idioma } from '../../i18n';
+
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const nombres = Object.fromEntries(diasDe(idioma).map(({ id, corto }) => [id, corto]));
+const agenda = rutaDe('2027', idioma);
+---
+<div class="accesos-jornada">
+  <a class="boton" href={agenda} data-acceso-agenda data-agenda={agenda} data-jornadas={JSON.stringify(nombres)}>
+    <span data-programa>{t(idioma).portada.verPrograma}</span>
+    <span data-favorita hidden>{idioma === 'es' ? 'Mi jornada' : 'My day'} · <span data-titulo-jornada></span></span>
+  </a>
+  <a class="accesos-jornada__mapa" href={agenda + '#recorridos'} data-recorrido-favorito hidden>
+    <Icono nombre="pin" />
+    {idioma === 'es' ? 'Ver recorrido' : 'View route'}
+  </a>
+</div>
+
+<script>
+  import { seguirJornada } from '../../lib/perfil/jornada-favorita';
+
+  const acceso = document.querySelector<HTMLAnchorElement>('[data-acceso-agenda]')!;
+  const recorrido = document.querySelector<HTMLAnchorElement>('[data-recorrido-favorito]')!;
+  const nombres: Record<string, string> = JSON.parse(acceso.dataset.jornadas!);
+  seguirJornada((id) => {
+    const existe = Object.hasOwn(nombres, id);
+    recorrido.hidden = !existe;
+    if (existe) recorrido.href = acceso.dataset.agenda + '?dia=' + id + '#recorridos';
+    acceso.href = acceso.dataset.agenda + (existe ? '#jornada-' + id : '');
+    acceso.querySelector<HTMLElement>('[data-programa]')!.hidden = existe;
+    acceso.querySelector<HTMLElement>('[data-favorita]')!.hidden = !existe;
+    acceso.querySelector('[data-titulo-jornada]')!.textContent = existe ? nombres[id] : '';
+  });
+</script>
+
+<style>
+  .accesos-jornada {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem .9rem;
+  }
+  .accesos-jornada__mapa:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    min-height: 44px;
+    color: var(--blanco);
+    text-underline-offset: .2em;
+    font-weight: 750;
+  }
+  .accesos-jornada__mapa :global(svg) { width: 1.1rem; height: 1.1rem; }
+  @media (max-width: 600px) {
+    .accesos-jornada { grid-column: 1/-1; justify-content: center; }
+    .accesos-jornada .boton { flex: 1; justify-content: center; text-align: center; font-size: 1.1rem; padding-inline: .5rem; }
+  }
+</style>

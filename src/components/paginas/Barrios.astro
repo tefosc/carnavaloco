@@ -1,11 +1,13 @@
 ---
 import Base from '../../layouts/Base.astro';
 import CabezaPagina from '../CabezaPagina.astro';
+import EnlaceMiBarrio from '../barrios/EnlaceMiBarrio.astro';
 import Estandarte from '../Estandarte.astro';
 import Aniversarios from '../Aniversarios.astro';
 import InvitacionBarrio from '../InvitacionBarrio.astro';
 import { barrios, centrosPobladosDe } from '../../data/barrios';
 import { rutaDe, t, type Idioma } from '../../i18n';
+import { normalizarBusqueda } from '../../lib/busqueda';
 import { enlaceWhatsapp } from '../../lib/whatsapp';
 
 interface Props {
@@ -16,8 +18,10 @@ const { idioma = 'es' } = Astro.props;
 const p = t(idioma).barrios;
 const centrosPoblados = centrosPobladosDe(idioma);
 
+const orden = new Intl.Collator(idioma, { sensitivity: 'base' });
+const directorio = [...barrios].sort((a, b) => orden.compare(a.nombre, b.nombre));
 const textoBuscable = (barrio: (typeof barrios)[number]) =>
-  [barrio.nombre, barrio.apodo, barrio.en?.apodo, barrio.sector].filter(Boolean).join(' ');
+  [barrio.nombre, barrio.apodo, barrio.en?.apodo, barrio.lema, barrio.en?.lemaGlosa].filter(Boolean).join(' ');
 const enlaceBarrioFaltante = enlaceWhatsapp(p.waBarrioFaltante);
 ---
 
@@ -27,32 +31,31 @@ const enlaceBarrioFaltante = enlaceWhatsapp(p.waBarrioFaltante);
   title={p.title}
   description={p.description}
 >
-  <CabezaPagina titulo={p.title} fondo="var(--turquesa)" relleno="var(--amarillo)" sombra="var(--tinta)">
+  <CabezaPagina compacta tamano="clamp(3.3rem, 8vw, 6rem)" titulo={p.title} fondo="var(--turquesa)" relleno="var(--amarillo)" sombra="var(--tinta)">
     <p>{p.intro}</p>
+    <EnlaceMiBarrio {idioma} soloConBarrio />
+    <form slot="lado" class="buscador" role="search" aria-labelledby="titulo-pared" action={rutaDe('barrios', idioma)}>
+      <h2 id="titulo-pared">{p.buscaTitulo}</h2>
+      <label class="buscador__etiqueta" for="buscar-barrio">{p.buscarLabel}</label>
+      <div class="buscador__fila">
+        <input id="buscar-barrio" class="buscador__campo" type="search" name="q" placeholder={p.buscarPlaceholder}
+          autocomplete="off" enterkeyhint="search" data-buscador aria-controls="lista-barrios" />
+        <button class="buscador__ver" type="submit">{idioma === 'es' ? 'Ver resultados' : 'View results'}</button>
+      </div>
+      <div class="buscador__resultado">
+        <p role="status" data-cuenta-barrios data-uno={p.resultadoUno} data-varios={p.resultadoVarios}>{barrios.length} {p.resultadoVarios}</p>
+        <button type="button" data-limpiar-barrio hidden>{p.limpiarBusqueda}</button>
+      </div>
+    </form>
   </CabezaPagina>
 
-  <Aniversarios idioma={idioma} />
-
-  <section class="bloque pared" aria-labelledby="titulo-pared">
+  <section class="bloque pared" aria-labelledby="titulo-directorio">
     <div class="envoltura">
-      <h2 id="titulo-pared" class="titulo-bloque">{p.buscaTitulo}</h2>
-
-      <div class="buscador">
-        <label class="buscador__etiqueta" for="buscar-barrio">{p.buscarLabel}</label>
-        <input
-          id="buscar-barrio"
-          class="buscador__campo"
-          type="search"
-          placeholder={p.buscarPlaceholder}
-          autocomplete="off"
-          data-buscador
-        />
-      </div>
-
-      <ul class="pared__lista">
+      <h2 id="titulo-directorio" class="titulo-bloque" tabindex="-1">{idioma === 'es' ? 'Barrios de la A a la Z' : 'Neighborhoods from A to Z'}</h2>
+      <ul class="pared__lista" id="lista-barrios">
         {
-          barrios.map((barrio) => (
-            <li class="pared__item" data-buscar={textoBuscable(barrio)}>
+          directorio.map((barrio) => (
+            <li class="pared__item" data-buscar={normalizarBusqueda(textoBuscable(barrio))} data-sector={barrio.sector}>
               <Estandarte barrio={barrio} idioma={idioma} />
             </li>
           ))
@@ -67,6 +70,8 @@ const enlaceBarrioFaltante = enlaceWhatsapp(p.waBarrioFaltante);
       </div>
     </div>
   </section>
+
+  <Aniversarios {idioma} />
 
   <section class="bloque fondo-tinta oscuro pueblos" aria-labelledby="titulo-pueblos">
     <div class="envoltura pueblos__grid">
@@ -95,47 +100,117 @@ const enlaceBarrioFaltante = enlaceWhatsapp(p.waBarrioFaltante);
 </Base>
 
 <script>
+  import { normalizarBusqueda } from '../../lib/busqueda';
+  import { actualizarEnlacesIdioma } from '../../lib/enlaces-idioma';
+
   const campo = document.querySelector<HTMLInputElement>('[data-buscador]');
   const items = document.querySelectorAll<HTMLElement>('[data-buscar]');
   const sinResultados = document.querySelector<HTMLElement>('[data-sin-resultados]');
   const enlaceFaltante = sinResultados?.querySelector<HTMLAnchorElement>('[data-enlace-base]');
-
-  const normalizar = (texto: string) =>
-    texto
-      .normalize('NFD')
-      .replace(/\p{Diacritic}/gu, '')
-      .toLowerCase()
-      .trim();
+  const cuenta = document.querySelector<HTMLElement>('[data-cuenta-barrios]');
+  const limpiar = document.querySelector<HTMLButtonElement>('[data-limpiar-barrio]');
 
   function filtrar() {
-    if (!campo || !sinResultados || !enlaceFaltante) return;
+    if (!campo || !sinResultados || !enlaceFaltante || !cuenta || !limpiar) return;
 
-    const consulta = normalizar(campo.value);
+    const consulta = normalizarBusqueda(campo.value);
+    const sector = /^(?:sector\s*)?(\d+)$/.exec(consulta)?.[1];
     let visibles = 0;
 
     items.forEach((item) => {
-      const coincide = normalizar(item.dataset.buscar ?? '').includes(consulta);
+      const coincide = sector ? item.dataset.sector === String(Number(sector)) : item.dataset.buscar!.includes(consulta);
       item.hidden = !coincide;
       if (coincide) visibles += 1;
     });
 
     sinResultados.hidden = visibles > 0;
+    cuenta.textContent = visibles + ' ' + (visibles === 1 ? cuenta.dataset.uno : cuenta.dataset.varios);
+    limpiar.hidden = !campo.value;
     enlaceFaltante.href = `${enlaceFaltante.dataset.enlaceBase}${encodeURIComponent(campo.value.trim())}`;
   }
 
-  campo?.addEventListener('input', filtrar);
+  function buscar() {
+    if (!campo) return;
+    const url = new URL(location.href);
+    const consulta = campo.value.trim();
+    if (consulta) {
+      url.searchParams.set('q', consulta);
+      url.hash = 'titulo-pared';
+    } else {
+      url.searchParams.delete('q');
+    }
+    history.replaceState(history.state, '', url);
+    actualizarEnlacesIdioma();
+    filtrar();
+  }
+
+  function restaurar() {
+    if (!campo) return;
+    campo.value = new URLSearchParams(location.search).get('q') ?? '';
+    filtrar();
+  }
+
+  campo?.form?.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    buscar();
+    document.getElementById('titulo-directorio')?.focus();
+  });
+  campo?.addEventListener('input', buscar);
+  limpiar?.addEventListener('click', () => {
+    if (!campo) return;
+    campo.value = '';
+    buscar();
+    campo.focus();
+  });
+  restaurar();
+  addEventListener('pageshow', restaurar);
+  addEventListener('popstate', restaurar);
 </script>
 
 <style>
   .buscador {
     display: grid;
     gap: 0.4rem;
-    max-width: 28rem;
-    margin-bottom: clamp(2rem, 5vw, 3rem);
+    color: var(--tinta);
+    background: #fff4da;
+    padding: clamp(1rem, 2.7vw, 2rem);
+    border-top: .4rem solid var(--tinta);
+  }
+  .buscador h2 { font: 850 clamp(1.8rem, 3.5vw, 3rem)/1 var(--display); margin: 0 0 .5rem; }
+  .buscador__fila { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .buscador__campo { min-width: 0; flex: 1 1 12rem; }
+  .buscador__ver { min-height: 44px; padding: .5rem .85rem; background: var(--tinta); color: var(--blanco); font: 700 1rem var(--texto); border: 0; cursor: pointer; }
+  .buscador__ver:is(:hover, :focus-visible) { text-decoration: underline; }
+  .pared { padding-top: clamp(2rem, 4vw, 3.5rem); }
+  .pared .titulo-bloque { font-size: clamp(1.8rem, 4vw, 3.4rem); }
+  @media (max-width: 550px) {
+    .pared .pared__lista { grid-template-columns: minmax(0, 1fr); gap: .65rem; }
+    .pared .pared__item { rotate: none; }
+    .buscador__campo { flex-basis: 8rem; }
+    .buscador__ver { font-size: .92rem; }
   }
 
   .buscador__etiqueta {
     font-weight: 700;
+  }
+
+  .buscador__resultado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 44px;
+    font-size: .95rem;
+  }
+  .buscador__resultado button {
+    min-height: 44px;
+    background: transparent;
+    border: 0;
+    color: var(--tinta);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+    cursor: pointer;
   }
 
   .buscador__campo {

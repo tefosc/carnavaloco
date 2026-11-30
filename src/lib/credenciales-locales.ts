@@ -34,10 +34,10 @@ export function paseValido(valor: unknown, barrios: Set<string>): valor is Pase 
 }
 
 export function cargarPerfil(barrios: Set<string>): Perfil | undefined {
-  const guardado = localStorage.getItem(clavePerfil);
-  if (!guardado) return;
   let perfil;
   try {
+    const guardado = localStorage.getItem(clavePerfil);
+    if (!guardado) return;
     perfil = JSON.parse(guardado);
   } catch {
     return;
@@ -52,6 +52,15 @@ export function cargarPerfil(barrios: Set<string>): Perfil | undefined {
       ? perfil.unidoEl
       : undefined;
   return { alias: perfil.alias, barrio, unidoEl, general: perfil.general, barrial: perfil.barrial };
+}
+
+export function seguirPerfil(barrios: Set<string>, actualizar: (perfil?: Perfil) => void) {
+  const leer = () => actualizar(cargarPerfil(barrios));
+  leer();
+  window.addEventListener('pageshow', leer);
+  window.addEventListener('storage', (evento) => {
+    if (evento.key === null || evento.key === clavePerfil) leer();
+  });
 }
 
 export function numeroDeMuestra() {

@@ -10,7 +10,9 @@ import { patrullas2026, fuentesPatrullas2026 } from '../../data/patrullas2026';
 import { claveJornada, diasConFicha, jornadas2026 } from '../../data/jornadas2026';
 import { previasDe } from '../../data/carnaval2027';
 import { creditoFotos, fotos } from '../../data/fotos';
-import { fuentesGuia } from '../../data/guia';
+import { consejosBarrios } from '../../data/consejos-barrios';
+import Icono from '../Icono.astro';
+import { fuentesGuia, seccionesDe } from '../../data/guia';
 import { fechaFuente, t, type Idioma } from '../../i18n';
 
 interface Props {
@@ -26,7 +28,6 @@ interface Fuente {
   titulo?: string;
   url: string;
   nota?: string;
-  /** `es` si el título y el medio están en español (en /en/ se marcan con lang). */
   lang?: string;
 }
 
@@ -63,6 +64,18 @@ const programa: Fuente[] = [
   { titulo: 'OpenMapTiles', medio: 'OpenMapTiles', url: 'https://www.openmaptiles.org/', nota: p.openMapTilesNota },
   { titulo: 'Mapterhorn', medio: 'Mapterhorn', url: 'https://mapterhorn.com/attribution', nota: p.mapterhornNota },
 ];
+
+const temasGuia = new Map<string, Set<string>>();
+for (const seccion of seccionesDe(idioma)) {
+  for (const dato of seccion.datos) {
+    for (const fuente of [dato.fuente, dato.fuenteDuracion, dato.fuenteComplementaria]) {
+      if (!fuente) continue;
+      const temas = temasGuia.get(fuente.url) ?? new Set<string>();
+      temas.add(seccion.titulo).add(dato.pieza[idioma]).add(dato.titulo);
+      temasGuia.set(fuente.url, temas);
+    }
+  }
+}
 
 const secciones = [
   { id: 'programa', ...p.secciones.programa, fuentes: programa },
@@ -124,6 +137,15 @@ const archivo = secciones.map((seccion) => ({
     <div class="envoltura">
       <h1>{p.title}</h1>
       <p>{p.intro}</p>
+      <form role="search" class="busqueda" hidden data-busqueda-fuentes>
+        <label for="consulta-fuentes">{idioma === 'es' ? 'Buscar en las fuentes' : 'Search the sources'}</label>
+        <div class="busqueda__campo">
+          <Icono nombre="lupa" />
+          <input type="search" id="consulta-fuentes" name="q" aria-controls="archivo-fuentes" placeholder={idioma === 'es' ? 'Tema, barrio o edición' : 'Topic, neighborhood or edition'} />
+          <button type="button" data-limpiar hidden>{idioma === 'es' ? 'Limpiar' : 'Clear'}</button>
+        </div>
+        <output for="consulta-fuentes" aria-live="polite"></output>
+      </form>
     </div>
   </header>
 
@@ -133,11 +155,25 @@ const archivo = secciones.map((seccion) => ({
         {archivo.map((seccion) => <li><a href={'#' + seccion.id}>{seccion.titulo}</a></li>)}
       </ul>
     </nav>
-    <div class="apartados">
+    <div class="apartados" id="archivo-fuentes">
       {archivo.map((seccion) => (
         <section id={seccion.id} aria-labelledby={'titulo-' + seccion.id} data-sin-manchas>
           <h2 id={'titulo-' + seccion.id}>{seccion.titulo}</h2>
           <p class="descripcion">{seccion.descripcion}</p>
+          {seccion.id === 'barrios' && (
+            <ul class="referencias" aria-label={idioma === 'es' ? 'Visitar los barrios' : 'Visiting the neighborhoods'}>
+              {consejosBarrios.map((consejo) => {
+                const fuente = referenciasEstampas[consejo.fuente];
+                const barrio = barrios.find((b) => b.id === consejo.barrio)!;
+                return (
+                  <li id={'consejo-' + barrio.id}>
+                    <a href={fuente.url}>{barrio.nombre} · {consejo.titulo[idioma]}</a>
+                    <span>{fuente.medio}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
           {seccion.id === 'barrios' && (
             <details id="estampas-barrios">
               <summary>{idioma === 'es' ? 'Las 26 estampas de barrio' : 'The 26 neighborhood prints'}</summary>
@@ -160,7 +196,7 @@ const archivo = secciones.map((seccion) => ({
           {seccion.lista.length > 0 && (
             <ul class="referencias">
               {seccion.lista.map((fuente) => (
-                <li id={fuente.id}>
+                <li id={fuente.id} data-temas={seccion.id === 'guia' ? [...(temasGuia.get(fuente.url) ?? [])].join(' ') : undefined}>
                   <a href={fuente.enlace} lang={fuente.lang}>{fuente.titulo ?? fuente.medio}</a>
                   {fuente.titulo && <span lang={fuente.lang}>{fuente.medio}</span>}
                   {fuente.nota && <p lang={seccion.id === 'coplas' ? 'es' : undefined}>{fuente.nota}</p>}
@@ -188,18 +224,10 @@ const archivo = secciones.map((seccion) => ({
 </Base>
 
 <script>
-  function abrirReferencia() {
-    const destino = document.getElementById(location.hash.slice(1));
-    const grupo = destino?.closest('details');
-    if (!grupo || grupo.open) return;
-    grupo.open = true;
-    destino?.scrollIntoView();
-  }
+  import { iniciarBusquedaFuentes } from '../../lib/busqueda-fuentes';
 
-  abrirReferencia();
-  addEventListener('hashchange', abrirReferencia);
+  iniciarBusquedaFuentes();
 </script>
-
 <style>
   .encabezado {
     padding-block: clamp(3rem, 7vw, 6.5rem);
@@ -222,6 +250,29 @@ const archivo = secciones.map((seccion) => ({
     font-size: 1.05rem;
   }
 
+  .busqueda {
+    max-width: 40rem;
+    margin-top: clamp(1.25rem, 3vw, 2rem);
+  }
+  .busqueda label { display: block; margin-bottom: .4rem; font-weight: 750; }
+  .busqueda__campo {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding-inline: .9rem .45rem;
+    color: var(--tinta);
+    background: var(--blanco);
+    border-radius: .25rem;
+  }
+  .busqueda__campo:focus-within { outline: 3px solid var(--amarillo); outline-offset: 3px; }
+  .busqueda__campo :global(svg) { width: 1.3rem; height: 1.3rem; flex: none; }
+  .busqueda input { min-width: 0; flex: 1; height: 3.2rem; background: transparent; border: 0; color: inherit; font: inherit; }
+  .busqueda input:focus { outline: none; }
+  .busqueda input::-webkit-search-cancel-button { display: none; }
+  .busqueda button { min-height: 44px; border: 0; padding-inline: .7rem; font: inherit; font-weight: 750; background: transparent; color: inherit; cursor: pointer; text-decoration: underline; }
+  .busqueda output { display: block; margin-top: .45rem; font-size: .95rem; }
+  .busqueda output:empty { display: none; }
+
   .archivo {
     display: grid;
     grid-template-columns: minmax(10rem, 1fr) minmax(0, 3fr);
@@ -232,7 +283,9 @@ const archivo = secciones.map((seccion) => ({
   .indice {
     align-self: start;
     position: sticky;
-    top: 1.25rem;
+    top: calc(var(--alto-cabecera, 4.5rem) + 1rem);
+    max-height: calc(100dvh - var(--alto-cabecera, 4.5rem) - 2rem);
+    overflow-y: auto;
   }
 
   .indice ul,
@@ -251,7 +304,8 @@ const archivo = secciones.map((seccion) => ({
   }
 
   .apartados { min-width: 0; }
-  section + section { margin-top: clamp(2.8rem, 5vw, 4.25rem); }
+  .archivo [hidden], .busqueda[hidden], .busqueda [hidden] { display: none; }
+  .apartados > section:not([hidden]) ~ section:not([hidden]) { margin-top: clamp(2.8rem, 5vw, 4.25rem); }
 
   h2 {
     font-size: clamp(2.1rem, 4.1vw, 3.7rem);
@@ -302,9 +356,23 @@ const archivo = secciones.map((seccion) => ({
   summary:focus-visible { background: color-mix(in srgb, var(--amarillo) 25%, var(--blanco)); }
   details .referencias { padding-inline: 1rem; }
 
+  @media (min-width: 960px) {
+    .encabezado { padding-block: clamp(3rem, 4.5vw, 5rem); }
+    .encabezado .envoltura {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: .75rem clamp(2rem, 6vw, 6rem);
+      align-items: end;
+    }
+    .encabezado h1 { font-size: clamp(4.4rem, 5.7vw, 6.2rem); }
+    .encabezado p { grid-column: 1; margin: 0; }
+    .busqueda { grid-column: 2; grid-row: 1 / 3; width: 100%; margin: 0; }
+  }
+
   @media (max-width: 740px) {
     .archivo { grid-template-columns: minmax(0, 1fr); }
-    .indice { position: static; }
+    .indice { position: static; max-height: none; }
+    .archivo[data-filtrado] .indice { display: none; }
     .indice ul {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));

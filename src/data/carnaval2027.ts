@@ -1,20 +1,19 @@
-/**
- * Carnaval de Cajamarca 2027: del sábado 6 al miércoles 10 de febrero.
- *
- * CUANDO SALGA EL PROGRAMA OFICIAL (la Municipalidad lo presenta en los primeros
- * días de enero): llena `hora` y, si cambia, `lugar` de cada día y la `fecha`
- * de cada actividad previa, y pon `programaOficial` en true.
- * Mientras `hora` sea null, la página muestra "Por confirmar".
- */
 import type { Color } from './carnaval';
-import type { Idioma } from '../i18n';
+import type { ClaveRuta, Idioma } from '../i18n';
 
 export const ANIO = 2027;
+export const revisionAgenda = '2026-11-30';
 
 /** true cuando las horas y lugares vengan del programa oficial. */
 export const programaOficial = false;
 
+export type EstadoAgenda = 'pendiente' | 'referencia' | 'confirmado';
+export type CampoAgenda = 'hora' | 'lugar' | 'recorrido';
+
 export interface Dia {
+  edicionAnterior: ClaveRuta;
+  estado: Record<CampoAgenda, EstadoAgenda>;
+  fuentePrograma?: string;
   /** El mismo id que usa el mapa de recorridos (src/data/recorridos.ts). */
   id: string;
   offset: number;
@@ -40,47 +39,53 @@ export interface Dia {
 export const dias: Dia[] = [
   {
     id: 'sabado',
+    edicionAnterior: 'entrada-2026',
     offset: -4,
     titulo: 'Ingreso del Ño Carnavalón',
     corto: 'Entra el Ño',
     texto: 'El rey de la fiesta entra a la ciudad y empieza el juego. Por costumbre, es el único día en que se juega con pintura.',
     hora: null,
-    lugar: 'Entra por el barrio Santa Elena, la portada de la ciudad, por la avenida Independencia.',
+    estado: { hora: 'pendiente', lugar: 'referencia', recorrido: 'referencia' },
+    lugar: 'Barrio Santa Elena.',
     antes: 'En 2024 el recorrido terminó en el complejo Qhapaq Ñan con un concierto de más de seis horas.',
     color: 'fucsia',
     en: {
       titulo: 'Arrival of Ño Carnavalón',
       corto: 'King arrives',
       texto: 'The giant effigy king enters the city and kicks off the water and paint battles. By custom, it is the only day paint is used.',
-      lugar: 'Enters through the Santa Elena neighborhood (the city’s gateway) along Avenida Independencia.',
+      lugar: 'Santa Elena neighborhood.',
       antes: 'In 2024 the parade ended at the Qhapaq Ñan complex with a concert lasting over six hours.',
     },
   },
   {
     id: 'domingo',
+    edicionAnterior: 'patrullas-2026',
     offset: -3,
     titulo: 'Concurso de patrullas y comparsas',
     corto: 'Comparsas',
     texto: 'Los barrios desfilan y compiten en damas, varones, mixta, infantil y vestimenta típica.',
     hora: null,
-    lugar: 'Por las calles del centro; el jurado califica en la Plaza de Armas.',
+    estado: { hora: 'pendiente', lugar: 'referencia', recorrido: 'referencia' },
+    lugar: 'Centro de Cajamarca y Plaza de Armas.',
     antes: 'En 2024 fueron casi ocho horas de pasacalle y 43 comparsas.',
     color: 'verde',
     en: {
       titulo: 'Troupe & Comparsa Contest',
       corto: 'Troupes',
       texto: 'Neighborhood troupes parade and compete in women’s, men’s, mixed, children’s, and traditional costume categories.',
-      lugar: 'Through downtown streets; the judges score groups at the Plaza de Armas.',
+      lugar: 'Downtown Cajamarca and Plaza de Armas.',
       antes: 'In 2024 the parade ran for nearly eight hours with 43 competing troupes.',
     },
   },
   {
     id: 'lunes',
+    edicionAnterior: 'corso-2026',
     offset: -2,
     titulo: 'Gran Corso de Carnaval',
     corto: 'Gran Corso',
     texto: 'Carros alegóricos, reinas, clones y comparsas. Termina en guerra de globos entre palcos.',
     hora: null,
+    estado: { hora: 'pendiente', lugar: 'referencia', recorrido: 'referencia' },
     lugar: 'Por la Vía de Evitamiento.',
     antes: 'En 2024 las comparsas se formaban desde la Universidad Nacional de Cajamarca hasta el Qhapaq Ñan, donde arrancaba el desfile.',
     color: 'amarillo',
@@ -94,11 +99,13 @@ export const dias: Dia[] = [
   },
   {
     id: 'martes',
+    edicionAnterior: 'velorio-2026',
     offset: -1,
     titulo: 'Velorio del Ño Carnavalón',
     corto: 'Velorio del Ño',
     texto: 'Las viudas de cada barrio llegan a llorarlo, con todo el teatro posible.',
     hora: null,
+    estado: { hora: 'pendiente', lugar: 'referencia', recorrido: 'referencia' },
     lugar: 'Camino al barrio Santa Apolonia.',
     antes: 'En 2026 hubo concurso de viudas en el complejo Qhapaq Ñan.',
     color: 'turquesa',
@@ -112,11 +119,13 @@ export const dias: Dia[] = [
   },
   {
     id: 'miercoles',
+    edicionAnterior: 'entierro-2026',
     offset: 0,
     titulo: 'Testamento y entierro',
     corto: 'Entierro del Ño',
     texto: 'Se lee su testamento burlón para las autoridades, se quema el muñeco y todos se despiden bailando.',
     hora: null,
+    estado: { hora: 'pendiente', lugar: 'referencia', recorrido: 'referencia' },
     lugar: 'Baños del Inca.',
     antes: 'En 2024 la lectura del testamento y la cremación fueron en Baños del Inca.',
     color: 'naranja',

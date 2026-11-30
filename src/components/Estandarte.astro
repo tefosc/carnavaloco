@@ -87,6 +87,27 @@ const palabraMasLarga = Math.max(...nombre.split(' ').map((palabra) => palabra.l
     text-underline-offset: 3px;
   }
 
+  @media (max-width: 550px) {
+    .estandarte {
+      grid-template-columns: 4.8rem minmax(0, 1fr);
+      align-content: center;
+      align-items: center;
+      gap: .2rem .85rem;
+      min-height: 6.25rem;
+      padding: .7rem .85rem;
+      border: 0;
+      border-inline-start: .45rem solid var(--c);
+      background: #fff6e3;
+      color: var(--tinta);
+    }
+    .estandarte::after { display: none; }
+    .estandarte > span { grid-column: 2; }
+    .estandarte__estampa { grid-column: 1; grid-row: 1 / span 4; width: 4.8rem; height: 4.8rem; }
+    .estandarte__nombre { font-size: 1.55rem; }
+    .estandarte__apodo { font-size: .95rem; }
+    .estandarte__invitacion { display: none; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .estandarte {
       transition: none;

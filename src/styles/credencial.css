@@ -55,6 +55,7 @@
 #aviso-enlace { overflow-wrap: anywhere; }
 #aviso-enlace:empty { display: none; }
 .ficha-credencial__error { padding: clamp(1.5rem,5vw,4rem); background: #ffe2ae; border-radius: 1rem; max-width: 52rem; }
+.ficha-credencial__error .boton { margin-top: 1.5rem; }
 .ficha-credencial__error h1 { margin-block: 1rem; font-size: clamp(2.4rem,5vw,4rem); }
 #ir-al-qr { display: none; }
 #titulo-qr { scroll-margin-top: 8rem; }

@@ -1,6 +1,7 @@
 ---
 import { fechaFuente, type Idioma } from '../../i18n';
 import type { seccionesDe } from '../../data/guia';
+import Icono from '../Icono.astro';
 
 interface Props {
   dato: ReturnType<typeof seccionesDe>[number]['datos'][number];
@@ -8,13 +9,20 @@ interface Props {
 }
 const { dato, idioma } = Astro.props;
 const es = idioma === 'es';
+const fuentes = [dato.fuenteDuracion, dato.fuente, dato.fuenteComplementaria].filter((fuente) => fuente !== undefined);
 ---
 <div class="consejo">
-  {dato.pieza.id === 'telefonos' && (
-    <ul class="telefonos">
-      {[[es ? 'Policía' : 'Police','105'], [es ? 'Bomberos' : 'Fire','116'], ['SAMU','106']].map(([servicio, numero]) =>
-        <li><a href={'tel:' + numero}><span>{servicio}</span><b>{numero}</b></a></li>
-      )}
+  {dato.telefonos && (
+    <ul class="telefonos" aria-label={es ? 'Números para llamar' : 'Phone numbers'}>
+      {dato.telefonos.map((telefono) => (
+        <li>
+          <a href={'tel:' + telefono.marcacion} aria-label={es ? `Llamar a ${telefono.es}, ${telefono.numero}` : `Call ${telefono.en}, ${telefono.numero}`}>
+            <span class="telefono__servicio">{telefono[idioma]}</span>
+            <strong>{telefono.numero}</strong>
+            <span class="telefono__accion" aria-hidden="true"><Icono nombre="celular" />{es ? 'Llamar' : 'Call'}</span>
+          </a>
+        </li>
+      ))}
     </ul>
   )}
   <dl>
@@ -24,28 +32,48 @@ const es = idioma === 'es';
       </div>
     ))}
   </dl>
-  {(dato.verificar || dato.fuente) && <footer>
-    {dato.verificar && <span class="guia__verificar">{es ? 'Referencia por confirmar' : 'Reference · double-check'}</span>}
-    {dato.fuenteDuracion && <span>{es ? 'Duración' : 'Flight time'} · <a href={dato.fuenteDuracion.url} hreflang="es">{dato.fuenteDuracion.medio}</a></span>}
-    {dato.fuente && <span class="guia__fuente">{es ? 'Fuente' : 'Source'} · <a href={dato.fuente.url} title={dato.fuente.titulo} hreflang="es">{dato.fuente.medio}</a>
-      {dato.fuente.fecha && <> · {fechaFuente(dato.fuente.fecha, idioma)}</>}
-    </span>}
+  {(dato.verificar || fuentes.length > 0) && <footer>
+    {dato.verificar && <p class="guia__verificar">{es ? 'Pendiente del anuncio de 2027' : 'Awaiting the 2027 announcement'}</p>}
+    <p class="guia__fuente">
+      <strong>{fuentes.length === 1 ? (es ? 'Fuente' : 'Source') : (es ? 'Fuentes' : 'Sources')}</strong>
+      {fuentes.map((fuente) => (
+        <span>
+          {fuente === dato.fuenteDuracion && (es ? 'Duración · ' : 'Flight time · ')}
+          <a href={fuente.url} title={fuente.titulo} hreflang="es">{fuente.medio}</a>{fuente.fecha && <> · {fechaFuente(fuente.fecha, idioma)}</>}
+        </span>
+      ))}
+    </p>
+    {dato.revision && <p class="guia__revision">{es ? 'Revisado el ' : 'Reviewed '}{fechaFuente(dato.revision, idioma)}</p>}
   </footer>}
 </div>
 
 <style>
-  dl, dd, ul { margin: 0; padding: 0; }
+  dl, dd, ul, footer p { margin: 0; padding: 0; }
   dl { display: grid; gap: .65rem 1.3rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr)); }
   dt { font: 750 1.22rem/1.25 var(--display); color: #244f51; margin-bottom: .2rem; }
   dd { font-size: 1rem; line-height: 1.42; max-width: 58ch; }
   :global([data-pieza="vuelo"]) dl > div:last-child { padding: .65rem .85rem; align-self: start; background: #fae6af; border-radius: .35rem; }
   :global([data-pieza="vuelo"]) dl > div:last-child dt { color: #6d4219; }
-  footer { display: flex; align-items: baseline; flex-wrap: wrap; gap: .35rem .85rem; margin-top: .75rem; font-size: .84rem; color: #514a51; }
+  footer { display: grid; gap: .2rem; margin-top: .85rem; font-size: .84rem; color: #514a51; }
+  .guia__fuente { display: flex; align-items: baseline; flex-wrap: wrap; gap: .15rem .6rem; }
+  .guia__revision { font-size: .79rem; }
   .guia__verificar { color: #80481e; font-weight: 700; }
   footer a { color: inherit; text-underline-offset: .17em; }
-  .telefonos { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .4rem; list-style: none; margin-bottom: 1rem; }
-  .telefonos a { display: grid; padding: .5rem; color: #23374a; background: #e3eeea; border-bottom: 2px solid #478075; text-decoration: none; }
-  .telefonos a:hover b { text-decoration: underline; }
-  .telefonos span { font-size: .86rem; }
-  .telefonos b { font: 820 2.6rem/1.1 var(--display); }
+  .telefonos { list-style: none; margin: 0 0 1rem; border-top: 1px solid #b1c3b7; }
+  .telefonos a { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: .6rem; min-height: 3rem; padding: .38rem .16rem; border-bottom: 1px solid #b1c3b7; color: #1b423b; text-decoration: none; }
+  .telefono__servicio { font-weight: 680; font-size: .96rem; }
+  .telefonos strong { font: 790 clamp(1.65rem,3.3vw,2.1rem)/1.05 var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .telefono__accion { display: inline-flex; align-items: center; gap: .28rem; min-height: 2rem; padding-inline: .55rem; border-radius: .4rem; background: #dceae0; font-weight: 680; font-size: .83rem; }
+  .telefono__accion :global(svg) { width: 1rem; }
+  .telefonos a:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
+  @media (hover: hover) {
+    .telefonos a:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; }
+    .telefonos a:hover .telefono__accion { background: #c3dece; }
+  }
+  @media (max-width: 370px) {
+    .telefonos a { column-gap: .35rem; }
+    .telefono__accion :global(svg) { display: none; }
+    .telefono__servicio { font-size: .86rem; }
+  }
+  @media print { .telefono__accion { display: none; } }
 </style>

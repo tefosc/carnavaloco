@@ -21,6 +21,11 @@ const momento = momentoDelCarnaval(anio);
 const faltan = momento.fase === 'antes' ? momento.faltan : 0;
 const coloresOrquesta = ['var(--amarillo)', 'var(--fucsia)', 'var(--turquesa)', 'var(--naranja)', 'var(--verde)', 'var(--blanco)'];
 
+const jornadas = {
+  'entrada-2026': idioma === 'es' ? 'La Entrada de 2026' : 'The 2026 Entrada',
+  'patrullas-2026': idioma === 'es' ? 'Patrullas y Comparsas de 2026' : 'The 2026 patrols and troupes',
+  'velorio-2026': idioma === 'es' ? 'El Velorio de 2026' : 'The 2026 wake',
+};
 const personajes = personajesDe(idioma);
 const costumbres = costumbresDe(idioma);
 const musica = musicaDe(idioma);
@@ -75,7 +80,10 @@ const sabores = saboresDe(idioma);
             personajes.map((item) => (
               <div data-color={item.color}>
                 <dt>{item.nombre}</dt>
-                <dd>{item.texto}</dd>
+                <dd>
+                  {item.texto}
+                  {item.jornada && <a class="jornada-documentada" href={rutaDe(item.jornada, idioma)}>{jornadas[item.jornada]} →</a>}
+                </dd>
               </div>
             ))
           }
@@ -146,6 +154,7 @@ const sabores = saboresDe(idioma);
 </script>
 
 <style>
+  .jornada-documentada { display: flex; align-items: center; width: fit-content; min-height: 44px; font-weight: 700; }
   .cuenta__numero {
     font-size: clamp(2.6rem, 4.6vw, 3.6rem);
     font-weight: 900;

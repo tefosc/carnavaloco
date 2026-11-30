@@ -1,6 +1,8 @@
 ---
+import Icono from './Icono.astro';
 import mapa from '../data/mapa.json';
 import { diasMapaDe, etiquetasMapaDe, trazoDe } from '../data/recorridos';
+import { agendaDe } from '../lib/datos-agenda';
 import { idiomaDesdeUrl, t, type Idioma } from '../i18n';
 
 interface Props {
@@ -10,6 +12,7 @@ interface Props {
 const idioma: Idioma = Astro.props.idioma ?? idiomaDesdeUrl(Astro.url);
 const txt = t(idioma).mapa;
 const dias = diasMapaDe(idioma);
+const notasRecorrido = new Map(agendaDe(idioma).map((dia) => [dia.id, dia.datos.find((dato) => dato.campo === 'recorrido')?.resumen]));
 const etiquetasMapa = etiquetasMapaDe(idioma);
 const { ancho, alto } = mapa;
 
@@ -55,6 +58,11 @@ const etiquetas = etiquetasMapa.map((e) => ({
     </div>
     <button type="button" class="boton" data-ver-3d>{txt.ver3d}</button>
     <button type="button" class="boton boton--hueco" data-ver-plano hidden>{txt.volverPlano}</button>
+    <a class="mapa__volver" href="#programa" data-volver-jornada>
+      <Icono nombre="calendario" />
+      <span data-agenda-completa>{idioma === 'es' ? 'Ver agenda completa' : 'View full schedule'}</span>
+      <span data-dia-seleccionado hidden>{idioma === 'es' ? 'Volver a la jornada' : 'Back to day'} · <b></b></span>
+    </a>
     <p class="mapa__estado" aria-live="polite" data-estado></p>
   </div>
 
@@ -140,7 +148,7 @@ const etiquetas = etiquetasMapa.map((e) => ({
           <li data-de={d.id} style={`--color:${d.color}`}>
             <span class="mapa__muestra" aria-hidden="true" />
             <p>
-              <strong>{d.dia}: {d.titulo}.</strong> {d.texto}
+              <strong>{d.dia}: {d.titulo}.</strong> {notasRecorrido.get(d.id)}
             </p>
           </li>
         ))
@@ -411,6 +419,15 @@ const etiquetas = etiquetasMapa.map((e) => ({
     background: var(--color, var(--amarillo));
   }
 
+  .mapa__volver {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 44px;
+    font-weight: 700;
+    text-underline-offset: .18em;
+  }
+  .mapa__volver :global(svg) { width: 1.1rem; height: 1.1rem; }
   .mapa__estado {
     flex-basis: 100%;
     font-weight: 600;
@@ -438,6 +455,7 @@ const etiquetas = etiquetasMapa.map((e) => ({
 <script>
   import type { Mapa3D } from '../lib/mapa3d';
   import { diaDeHoy } from '../lib/hoy';
+  import { actualizarEnlacesIdioma } from '../lib/enlaces-idioma';
   import { idiomaEnNavegador, rutaGeojson, t } from '../i18n';
 
   /** Punteado de los tramos aproximados: el mismo que .ruta--aprox en CSS. */
@@ -469,6 +487,9 @@ const etiquetas = etiquetasMapa.map((e) => ({
     const barra = uno<HTMLElement>('[data-barra]');
     const botonesDia = [...figura.querySelectorAll<HTMLButtonElement>('[data-dia]')];
     const botonTodos = uno<HTMLButtonElement>('[data-todos]');
+    const volver = uno<HTMLAnchorElement>('[data-volver-jornada]');
+    const agendaCompleta = uno<HTMLElement>('[data-agenda-completa]');
+    const diaSeleccionado = uno<HTMLElement>('[data-dia-seleccionado]');
     const botonVer3d = uno<HTMLButtonElement>('[data-ver-3d]');
     const botonPlano = uno<HTMLButtonElement>('[data-ver-plano]');
     const plano = uno<HTMLElement>('[data-mapa-plano]');
@@ -557,8 +578,12 @@ const etiquetas = etiquetasMapa.map((e) => ({
         el.classList.toggle('activa', el.dataset.de === dia);
       });
 
-      const nombre = botonesDia.find((b) => b.dataset.dia === dia)?.dataset.nombre;
-      estado.textContent = nombre ? txt.estadoDia(nombre) : txt.estadoTodos;
+      const botonActivo = botonesDia.find((boton) => boton.dataset.dia === dia);
+      volver.setAttribute('href', dia ? '#jornada-' + dia : '#programa');
+      agendaCompleta.hidden = Boolean(dia);
+      diaSeleccionado.hidden = !dia;
+      diaSeleccionado.querySelector('b')!.textContent = botonActivo?.textContent.trim() ?? '';
+      estado.textContent = botonActivo ? txt.estadoDia(botonActivo.dataset.nombre!) : txt.estadoTodos;
 
       completarTodo();
       if (animar && !plano.hidden && dia && !tranquilo) dibujar(dia, { conCabeza: true });
@@ -583,15 +608,19 @@ const etiquetas = etiquetasMapa.map((e) => ({
 
     /** Si ya tocaron un día, el dibujo de entrada no se repite encima. */
     let tocado = false;
-    for (const b of botonesDia)
-      b.addEventListener('click', () => {
-        tocado = true;
-        elegir(b.dataset.dia!);
-      });
-    botonTodos.addEventListener('click', () => {
+    function seleccionarEnMapa(dia: string | null) {
       tocado = true;
-      elegir(null);
-    });
+      elegir(dia);
+      const url = new URL(location.href);
+      url.searchParams.set('dia', dia ?? 'todos');
+      url.hash = 'recorridos';
+      history.replaceState(history.state, '', url);
+      actualizarEnlacesIdioma();
+    }
+    for (const boton of botonesDia) {
+      boton.addEventListener('click', () => seleccionarEnMapa(boton.dataset.dia!));
+    }
+    botonTodos.addEventListener('click', () => seleccionarEnMapa(null));
 
     async function mostrar3d() {
       if (!navigator.onLine) {
@@ -653,7 +682,8 @@ const etiquetas = etiquetasMapa.map((e) => ({
     // Día marcado al abrir: el de la dirección (?dia=lunes, desde «Hoy en el carnaval»)
     // o, del sábado al miércoles, el de hoy
     const pedido = new URLSearchParams(location.search).get('dia');
-    const inicial = botonesDia.some((b) => b.dataset.dia === pedido) ? pedido : (diaDeHoy()?.id ?? null);
+    const predeterminado = pedido === 'todos' ? null : (diaDeHoy()?.id ?? null);
+    const inicial = botonesDia.some((b) => b.dataset.dia === pedido) ? pedido : predeterminado;
     if (inicial) elegir(inicial, false);
 
     if ('IntersectionObserver' in window) {

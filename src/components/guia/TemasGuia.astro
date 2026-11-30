@@ -41,9 +41,6 @@ const iconos: Record<string, NombreIcono> = {
 </section>
 
 <script>
-  import { actualizarEnlacesIdioma } from '../../lib/enlaces-idioma';
-
-  window.addEventListener('hashchange', actualizarEnlacesIdioma);
   const enlaces = document.querySelectorAll<HTMLAnchorElement>('.consulta__menu a');
   function marcarTema(tema: Element) {
     for (const enlace of enlaces) {
@@ -56,7 +53,6 @@ const iconos: Record<string, NombreIcono> = {
     if (tema) marcarTema(tema);
   }
 
-  actualizarEnlacesIdioma();
   marcarDestino();
   window.addEventListener('hashchange', marcarDestino);
 

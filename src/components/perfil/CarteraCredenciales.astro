@@ -1,0 +1,81 @@
+---
+import { rutaDe } from '../../i18n/rutas';
+import type { Idioma } from '../../i18n';
+
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const t = (es: string, en: string) => idioma === 'es' ? es : en;
+const editor = rutaDe('mi-carnaval', idioma);
+const coleccion = t('Mis credenciales', 'My passes');
+const pases = [
+  {
+    tipo: 'general',
+    titulo: t('Mi credencial del Carnaval', 'My Carnival pass'),
+    editar: t('Editar mi credencial', 'Edit my pass'),
+    detalle: t('Elige tu estampa de la edición 2027.', 'Choose your print for the 2027 edition.'),
+    crear: t('Crear mi primera credencial', 'Create my first pass'),
+  },
+  {
+    tipo: 'barrio',
+    titulo: t('Mi credencial de barrio', 'My neighborhood pass'),
+    editar: t('Editar credencial de barrio', 'Edit neighborhood pass'),
+    detalle: t('Lleva tu barrio en la edición 2027.', 'Represent your neighborhood in the 2027 edition.'),
+    crear: t('Crear mi credencial de barrio', 'Create my neighborhood pass'),
+  },
+];
+---
+<section class="cartera" id="mis-pases" tabindex="-1" aria-labelledby="titulo-cartera">
+  <div class="encabezado-edicion">
+    <h2 id="estado-edicion">{t('Sé parte del Carnaval 2027','Join Carnival 2027')}</h2>
+    <div class="resumen-cartera">
+      <h3 id="titulo-cartera" tabindex="-1">{coleccion}</h3>
+      <span id="total-cartera"></span>
+    </div>
+  </div>
+  <div class="pases-juntos">
+    {pases.map(({ tipo, titulo, editar, detalle, crear }) => (
+      <div class="lugar-pase">
+        <article data-pieza={tipo} class="pieza" hidden>
+          <a data-abrir class="miniatura-pase" tabindex="-1" aria-hidden="true" referrerpolicy="same-origin">
+            <canvas role="img" width="660" height="860"></canvas>
+          </a>
+          <div class="detalle-pieza">
+            <div class="titulo-pieza">
+              <h3>{titulo}</h3>
+                <a href={editor + '#' + tipo} aria-label={editar} title={t('Editar','Edit')}>
+                  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="m4 12 9-9 4 4-9 9-5 1z M11 5l4 4"/></svg>
+                </a>
+            </div>
+            <p data-estampa></p>
+            <div class="acciones-pieza">
+              <a data-vista referrerpolicy="same-origin">
+                <svg aria-hidden="true" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M2 2h6v6H2z M12 2h6v6h-6z M2 12h6v6H2z M12 11v4h3v3h3v-4 M16 11h2"/></svg>
+                {t('Ver QR','View QR')}
+              </a>
+              <button type="button" data-historia>
+                <svg aria-hidden="true" viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>
+                {t('Descargar historia','Download story')}
+              </button>
+            </div>
+          </div>
+        </article>
+        <article id={'invita-' + tipo} class="pieza pieza-pendiente">
+          <svg class="silueta-pase" aria-hidden="true" viewBox="0 0 86 112" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round">
+            <rect x="3" y="3" width="80" height="106" rx="4" stroke-dasharray="3 3"/>
+            <path d="M5 86h76M14 97h31"/>
+            {tipo === 'general' ? (
+              <g><path d="m30 43 10-26 12 26M28 46q14-6 27 0l-3 13-11 8-11-9z"/><path d="M34 50l4 1m7 0 4-1M37 58q4 3 8 0"/></g>
+            ) : (
+              <g><path d="M14 62h58M18 62V43l11-10 12 10v19m0-14 11-10 15 11v13M27 61V52h6v9M50 52h7v6h-7z"/><path d="M14 29q22 6 54-7m-46 10 4 5 3-5m12-2 5 4 2-6"/></g>
+            )}
+          </svg>
+          <div class="detalle-pieza">
+            <h3>{titulo}</h3>
+            <p id={'detalle-' + tipo}>{detalle}</p>
+            <a class="crear-pieza" href={editor + '#' + tipo}>{crear}</a>
+          </div>
+        </article>
+      </div>
+    ))}
+  </div>
+</section>

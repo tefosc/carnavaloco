@@ -3,11 +3,16 @@ import Base from '../../layouts/Base.astro';
 import Chicha from '../Chicha.astro';
 import Sello from '../Sello.astro';
 import Pintura from '../Pintura.astro';
+import Icono from '../Icono.astro';
+import MotivoJornada from '../MotivoJornada.astro';
+import IlustracionCorso from '../IlustracionCorso.astro';
+import CapaComparsa from '../CapaComparsa.astro';
 import MapaRecorridos from '../MapaRecorridos.astro';
 import HoyEnElCarnaval from '../HoyEnElCarnaval.astro';
 import Instalar from '../Instalar.astro';
 import { bando2026 } from '../../data/bando2026';
-import { ANIO, programaOficial, diasDe, previasDe, consejosDe } from '../../data/carnaval2027';
+import { ANIO, programaOficial, previasDe, consejosDe, revisionAgenda } from '../../data/carnaval2027';
+import { agendaDe } from '../../lib/datos-agenda';
 import { LOCALE_INTL, rutaDe, rutaIcs, t, type Idioma } from '../../i18n';
 import { diaDeCarnaval, formatearFecha, momentoDelCarnaval } from '../../lib/fechas';
 
@@ -19,16 +24,30 @@ const { idioma = 'es' } = Astro.props;
 const txt = t(idioma);
 const p = txt.programa2027;
 const locale = LOCALE_INTL[idioma];
+const acciones = idioma === 'es'
+  ? {
+      elegir: 'Elige tu jornada', favorita: 'Mi día', seleccionar: 'Elegir como mi día', quitar: 'Quitar mi elección',
+      mapa: 'Ver en el mapa', calendario: 'Añadir al calendario', anterior: 'Así fue en 2026', revision: 'Última revisión',
+      temporal: 'Tu navegador solo conservará esta elección mientras estés en esta página.',
+    }
+  : {
+      elegir: 'Choose your day', favorita: 'My day', seleccionar: 'Choose as my day', quitar: 'Remove my choice',
+      mapa: 'View on map', calendario: 'Add to calendar', anterior: 'See the 2026 edition', revision: 'Last reviewed',
+      temporal: 'Your browser can only keep this choice while you stay on this page.',
+    };
+const baseAgenda = rutaDe('2027', idioma);
 
 const formatoDia = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
 const formatoNumero = new Intl.DateTimeFormat(locale, { day: 'numeric', timeZone: 'UTC' });
 const formatoMes = new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' });
 
-const programa = diasDe(idioma).map((d) => {
+const programa = agendaDe(idioma).map((d) => {
   const fecha = diaDeCarnaval(ANIO, d.offset);
   return { ...d, semana: formatoDia.format(fecha), numero: formatoNumero.format(fecha), mes: formatoMes.format(fecha) };
 });
 const previas = previasDe(idioma);
+const programaConfirmado = programaOficial && programa.every((dia) => dia.datos.every((dato) => dato.estado === 'confirmado'));
+const fechaRevision = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(revisionAgenda));
 const consejos = consejosDe(idioma);
 
 const inicio = diaDeCarnaval(ANIO, -4);
@@ -44,10 +63,12 @@ googleCalendar.searchParams.set('action', 'TEMPLATE');
 googleCalendar.searchParams.set('text', `Carnaval de Cajamarca ${ANIO}`);
 googleCalendar.searchParams.set('dates', `${aIcs(inicio)}/${aIcs(diaDeCarnaval(ANIO, 1))}`);
 googleCalendar.searchParams.set('location', p.calLocation);
-googleCalendar.searchParams.set('details', p.calDetails(new URL(rutaDe('2027', idioma), Astro.site).toString()));
+const resumenPorDia = programa.map((dia) => dia.semana + ' ' + dia.numero + ' · ' + dia.titulo + '\n' + dia.resumen);
+googleCalendar.searchParams.set('details', [...resumenPorDia, p.calDetails(new URL(rutaDe('2027', idioma), Astro.site).toString())].join('\n\n'));
 ---
 
 <Base
+  mostrarInstalacionFlotante={false}
   idioma={idioma}
   og={idioma === 'en' ? 'en-2027' : '2027'}
   title={p.title(ANIO)}
@@ -56,44 +77,70 @@ googleCalendar.searchParams.set('details', p.calDetails(new URL(rutaDe('2027', i
   <section class="portada-2027 bloque fondo-tinta oscuro zigzag-abajo" data-pintura aria-labelledby="titulo-2027">
     <div class="capa-pintura" data-capa-pintura aria-hidden="true"></div>
     <div class="envoltura portada-2027__grid">
-      <div>
+      <div class="portada-2027__presentacion">
         <p class="portada-2027__antes" data-se-viene>{p.seViene}</p>
-        <h1 id="titulo-2027" class="portada-2027__titulo">
-          <span class="visualmente-oculto" translate="no">Carnaval de Cajamarca</span>
-          <Chicha
-            texto={String(ANIO)}
-            class="portada-2027__anio"
-            relleno="var(--amarillo)"
-            relleno2="var(--naranja)"
-            sombra="var(--fucsia)"
-            contorno="var(--blanco)"
-          />
-        </h1>
+        <div class="portada-2027__cabecera">
+          <h1 id="titulo-2027" class="portada-2027__titulo">
+            <span class="visualmente-oculto" translate="no">Carnaval de Cajamarca</span>
+            <Chicha
+              texto={String(ANIO)}
+              class="portada-2027__anio"
+              relleno="var(--amarillo)"
+              relleno2="var(--naranja)"
+              sombra="var(--fucsia)"
+              contorno="var(--blanco)"
+            />
+          </h1>
+          <Sello anillo={p.selloAnillo} color="var(--fucsia)" giro={10} class="portada-2027__sello">
+            <span class="cuenta__numero" data-cuenta-dias>{faltan}</span>
+            <span class="cuenta__texto" data-cuenta-texto data-uno={p.diaUno} data-varios={p.diaVarios}>{faltan === 1 ? p.diaUno : p.diaVarios}</span>
+          </Sello>
+        </div>
         <p class="portada-2027__fechas">
           {p.fechasRango(formatoNumero.format(inicio), formatoNumero.format(fin), formatoMes.format(fin))}
         </p>
         <p class="entrada portada-2027__entrada">{p.entrada}</p>
-        <p class:list={['estado', { 'estado--oficial': programaOficial }]}>
-          {programaOficial ? p.estadoOficial : p.estadoPendiente}
-        </p>
-        <div class="agendar">
-          <a class="boton" href={googleCalendar.toString()} target="_blank" rel="noopener">{p.googleCalendar}</a>
-          <a class="boton boton--hueco" href={rutaIcs(ANIO, idioma)} download>{p.descargarCalendario}</a>
-        </div>
       </div>
-      <Sello anillo={p.selloAnillo} color="var(--fucsia)" giro={10} class="portada-2027__sello">
-        <span class="cuenta__numero" data-cuenta-dias>{faltan}</span>
-        <span class="cuenta__texto" data-cuenta-texto data-uno={p.diaUno} data-varios={p.diaVarios}>{faltan === 1 ? p.diaUno : p.diaVarios}</span>
-      </Sello>
+      <nav class="indice" aria-labelledby="elegir-jornada">
+        <h2 id="elegir-jornada">{acciones.elegir}</h2>
+        <ol>
+          {programa.map((d) => (
+            <li data-color={d.color}>
+              <a href={'#jornada-' + d.id}>
+                <span class="indice__fecha"><span>{d.semana}</span><b>{d.numero}</b></span>
+                <strong>{d.titulo}<small class="indice__favorita" data-dia-elegido={d.id} hidden>{acciones.favorita}</small></strong>
+                <span class="indice__motivo" aria-hidden="true">
+                  {d.id === 'sabado' && <MotivoJornada dia="entrada" />}
+                  {d.id === 'domingo' && <CapaComparsa />}
+                  {d.id === 'lunes' && <IlustracionCorso carro="carro" />}
+                  {d.id === 'martes' && <MotivoJornada dia="velorio" />}
+                  {d.id === 'miercoles' && <MotivoJornada dia="entierro" />}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <div class="agendar">
+        <a class="boton" href={googleCalendar.toString()} target="_blank" rel="noopener">{p.googleCalendar}</a>
+        <a class="boton boton--hueco" href={rutaIcs(ANIO, idioma)} download>{p.descargarCalendario}</a>
+      </div>
     </div>
     <Pintura />
   </section>
 
   <HoyEnElCarnaval enPrograma idioma={idioma} />
 
-  <section class="bloque programa" id="programa" aria-labelledby="titulo-programa">
+  <section class="bloque programa" id="programa" aria-labelledby="titulo-programa" data-sin-manchas>
     <div class="envoltura">
       <h2 id="titulo-programa" class="titulo-bloque">{p.diaPorDia}</h2>
+      <div class="agenda__nota">
+        <p>{programaConfirmado ? p.estadoOficial : p.estadoPendiente}</p>
+        <p class="agenda__revision">
+          {acciones.revision}
+          <time datetime={revisionAgenda}>{fechaRevision}</time>
+        </p>
+      </div>
       <ol class="agenda">
         {
           programa.map((d) => (
@@ -107,18 +154,35 @@ googleCalendar.searchParams.set('details', p.calDetails(new URL(rutaDe('2027', i
               <div class="agenda__que">
                 <h3>{d.titulo}</h3>
                 <p>{d.texto}</p>
-                <p class="agenda__antes">{d.antes}</p>
+                <button type="button" class="agenda__favorita" data-elegir-jornada={d.id} hidden>
+                  <Icono nombre="bandera" />
+                  <span data-elegir>{acciones.seleccionar}</span>
+                  <span data-quitar hidden>{acciones.quitar}</span>
+                </button>
+                <p class="agenda__temporal" role="status" data-guardado-temporal hidden>{acciones.temporal}</p>
+                {d.fuentePrograma && <a href={d.fuentePrograma}>{idioma === 'es' ? 'Ver fuente oficial' : 'View official source'}</a>}
               </div>
-              <dl class="agenda__datos">
-                <div>
-                  <dt>{txt.hoy.hora}</dt>
-                  <dd class:list={{ 'por-confirmar': !d.hora }}>{d.hora ?? txt.hoy.porConfirmar}</dd>
+              <div class="agenda__logistica">
+                <dl class="agenda__datos">
+                  {d.datos.map((dato) => (
+                    <div>
+                      <dt>{dato.nombre}</dt>
+                      <dd>
+                        <strong class="agenda__estado" data-estado={dato.estado}>{dato.etiqueta}</strong>
+                        {dato.detalle && <span>{dato.detalle}</span>}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                <div class="agenda__acciones">
+                  <a data-mapa-jornada={d.id} href={baseAgenda + '?dia=' + d.id + '#recorridos'}><Icono nombre="pin" />{acciones.mapa}</a>
+                  <a href={baseAgenda + d.id + '.ics'} download><Icono nombre="calendario" />{acciones.calendario}</a>
                 </div>
-                <div>
-                  <dt>{txt.hoy.donde}</dt>
-                  <dd>{d.lugar}</dd>
-                </div>
-              </dl>
+              </div>
+              <aside class="agenda__memoria">
+                <p>{d.antes}</p>
+                <a href={rutaDe(d.edicionAnterior, idioma)}>{acciones.anterior}</a>
+              </aside>
             </li>
           ))
         }
@@ -179,16 +243,39 @@ googleCalendar.searchParams.set('details', p.calDetails(new URL(rutaDe('2027', i
 </Base>
 
 <script>
-  // Cuenta regresiva o, del sábado al miércoles, lo que toca hoy (también en la agenda)
   import { aplicarHoy } from '../../lib/hoy';
+  import { guardarJornada, seguirJornada } from '../../lib/perfil/jornada-favorita';
 
   aplicarHoy();
+  const botones = document.querySelectorAll<HTMLButtonElement>('[data-elegir-jornada]');
+  const etiquetas = document.querySelectorAll<HTMLElement>('[data-dia-elegido]');
+
+  seguirJornada((id) => {
+    for (const boton of botones) {
+      const elegida = boton.dataset.elegirJornada === id;
+      boton.toggleAttribute('data-elegida', elegida);
+      boton.querySelector<HTMLElement>('[data-elegir]')!.hidden = elegida;
+      boton.querySelector<HTMLElement>('[data-quitar]')!.hidden = !elegida;
+      boton.hidden = false;
+    }
+    for (const etiqueta of etiquetas) etiqueta.hidden = etiqueta.dataset.diaElegido !== id;
+    for (const aviso of document.querySelectorAll<HTMLElement>('[data-guardado-temporal]')) aviso.hidden = true;
+  });
+
+  for (const boton of botones) {
+    boton.addEventListener('click', () => {
+      const id = boton.hasAttribute('data-elegida') ? '' : boton.dataset.elegirJornada!;
+      const guardada = guardarJornada(id);
+      const aviso = boton.parentElement!.querySelector<HTMLElement>('[data-guardado-temporal]')!;
+      aviso.hidden = guardada;
+    });
+  }
 </script>
 
 <style>
   /* ---------- Portada 2027 ---------- */
   .portada-2027 {
-    padding-top: clamp(5rem, 9vw, 6.5rem);
+    padding-block: clamp(2.5rem, 6vw, 5.5rem);
     cursor: crosshair;
   }
 
@@ -196,10 +283,48 @@ googleCalendar.searchParams.set('details', p.calDetails(new URL(rutaDe('2027', i
     position: relative;
     z-index: 1;
     display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 2rem 3rem;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-areas: "presentacion indice" "agendar indice";
+    gap: 1.5rem clamp(2rem, 5vw, 5rem);
     align-items: center;
   }
+
+  .portada-2027__presentacion { grid-area: presentacion; align-self: end; }
+  .portada-2027__cabecera { display: flex; align-items: center; gap: clamp(.9rem, 2vw, 2rem); }
+  .portada-2027 :global(.portada-2027__sello) { width: clamp(5.8rem, 9.5vw, 8.25rem); flex: none; }
+  .indice {
+    grid-area: indice;
+    background: #fff7de;
+    color: var(--tinta);
+    padding: clamp(1rem, 2.5vw, 2rem);
+    cursor: auto;
+  }
+  .indice h2 { font: 900 clamp(2rem, 3.4vw, 3.15rem)/1 var(--display); margin-bottom: .8rem; }
+  .indice ol { list-style: none; }
+  .indice li { border-top: 1px solid #d7cdb9; }
+  .indice a {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr) 3.75rem;
+    gap: clamp(.6rem, 1.3vw, 1rem);
+    align-items: center;
+    padding-block: .5rem;
+    text-decoration: none;
+  }
+  .indice a:focus-visible { outline-color: var(--tinta); outline-offset: 1px; }
+  .indice a:hover strong, .indice a:focus-visible strong { text-decoration: underline; text-underline-offset: .16em; }
+  .indice__fecha {
+    background: color-mix(in srgb, var(--c) 27%, #fff7de);
+    display: grid;
+    justify-items: center;
+    gap: .12rem;
+    padding-block: .35rem;
+    font: 800 .75rem/1.1 var(--texto);
+    text-transform: capitalize;
+  }
+  .indice__fecha b { font: 900 1.85rem/.95 var(--display); }
+  .indice strong { font: 800 clamp(1.2rem, 1.7vw, 1.6rem)/1.08 var(--display); }
+  .indice__motivo { color: color-mix(in srgb, var(--c) 53%, var(--tinta)); }
+  .indice__motivo :global(svg) { display: block; width: 100%; height: 3rem; }
 
   .portada-2027__antes {
     font-family: var(--display);
@@ -210,7 +335,7 @@ googleCalendar.searchParams.set('details', p.calDetails(new URL(rutaDe('2027', i
   }
 
   .portada-2027 :global(.portada-2027__anio) {
-    font-size: clamp(7rem, 26vw, 19rem);
+    font-size: clamp(5.4rem, 11.8vw, 11.5rem);
   }
 
   .portada-2027__fechas {
@@ -227,47 +352,45 @@ googleCalendar.searchParams.set('details', p.calDetails(new URL(rutaDe('2027', i
     margin-top: 1.2rem;
   }
 
-  .estado {
-    display: inline-block;
-    margin-top: 1.6rem;
-    padding: 0.5rem 0.9rem;
-    border: 3px dashed var(--amarillo);
-    font-weight: 700;
-    max-width: 52ch;
-  }
-
   .agendar {
+    grid-area: agendar;
+    align-self: start;
     display: flex;
     flex-wrap: wrap;
     gap: 0.9rem;
-    margin-top: 1.6rem;
-  }
-
-  .estado--oficial {
-    border-style: solid;
-    background: var(--amarillo);
-    color: var(--tinta);
   }
 
   .cuenta__numero {
-    font-size: clamp(2.8rem, 5vw, 4rem);
+    font-size: clamp(1.55rem, 2.6vw, 2.4rem);
     font-weight: 900;
     font-variant-numeric: tabular-nums;
   }
 
   .cuenta__texto {
-    font-size: 1.1rem;
+    font-size: clamp(.65rem, .9vw, .85rem);
   }
 
   /* ---------- Agenda ---------- */
   .agenda {
     list-style: none;
   }
+  .agenda__nota {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: .7rem 2rem;
+    margin-block: .8rem 1.75rem;
+  }
+  .agenda__nota > p:first-child { max-width: 57ch; }
+  .agenda__revision { font-size: .88rem; }
 
   .agenda__dia {
     display: grid;
-    grid-template-columns: 11rem minmax(0, 1.3fr) minmax(0, 1fr);
-    gap: 1.2rem 2.5rem;
+    grid-template-columns: clamp(6rem, 13vw, 11rem) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "fecha titulo logistica" "fecha memoria logistica";
+    grid-template-rows: auto 1fr;
+    gap: 1.25rem clamp(1.5rem, 4vw, 3.5rem);
     padding-block: 2rem;
     border-top: 6px solid var(--tinta);
   }
@@ -298,10 +421,11 @@ googleCalendar.searchParams.set('details', p.calDetails(new URL(rutaDe('2027', i
   }
 
   .agenda__dia--paso {
-    opacity: 0.45;
+    border-top-style: dotted;
   }
 
   .agenda__fecha {
+    grid-area: fecha;
     display: grid;
     align-content: start;
     justify-items: start;
@@ -329,6 +453,7 @@ googleCalendar.searchParams.set('details', p.calDetails(new URL(rutaDe('2027', i
   }
 
   .agenda__que {
+    grid-area: titulo;
     display: grid;
     gap: 0.6rem;
     align-content: start;
@@ -339,11 +464,47 @@ googleCalendar.searchParams.set('details', p.calDetails(new URL(rutaDe('2027', i
     text-transform: uppercase;
   }
 
-  .agenda__antes {
-    font-size: 0.98rem;
-    padding-left: 0.8rem;
-    border-left: 4px solid var(--c);
+  .agenda__memoria {
+    grid-area: memoria;
+    align-self: start;
+    padding-top: .7rem;
+    border-top: 1px dashed color-mix(in srgb, var(--tinta) 38%, transparent);
+    font-size: .96rem;
   }
+  .agenda__memoria a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+  .indice__favorita:not([hidden]) {
+    display: block;
+    width: fit-content;
+    margin-top: .3rem;
+    color: #295948;
+    font: 750 .78rem/1.3 var(--texto);
+  }
+  .agenda__favorita:not([hidden]) {
+    display: inline-flex;
+    justify-self: start;
+    align-items: center;
+    gap: .55rem;
+    min-height: 44px;
+    padding: .42rem .8rem;
+    border: 1.5px solid var(--tinta);
+    border-radius: .3rem;
+    color: var(--tinta);
+    background: var(--blanco);
+    font: 750 .94rem/1.25 var(--texto);
+    cursor: pointer;
+  }
+  .agenda__favorita[data-elegida] { background: var(--tinta); color: var(--blanco); }
+  .agenda__favorita :global(svg) { width: 1.15rem; height: 1.15rem; }
+  .agenda__favorita[data-elegida] :global(svg) { fill: var(--amarillo); stroke: var(--amarillo); }
+  .agenda__favorita:focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+  .agenda__temporal { font-size: .9rem; }
+  @media (hover: hover) and (pointer: fine) {
+    .agenda__favorita:hover { text-decoration: underline; text-underline-offset: .16em; }
+  }
+  .agenda__logistica { grid-area: logistica; }
+  .agenda__acciones { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: .8rem; }
+  .agenda__acciones a { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; font-size: .94rem; font-weight: 700; }
+  .agenda__acciones :global(svg) { width: 1.15rem; height: 1.15rem; flex: none; }
 
   .agenda__datos {
     display: grid;
@@ -353,30 +514,29 @@ googleCalendar.searchParams.set('details', p.calDetails(new URL(rutaDe('2027', i
   }
 
   .agenda__datos dt {
+    display: inline;
+    margin-right: .5rem;
     font-weight: 700;
     font-size: 0.9rem;
   }
 
   .agenda__datos dd {
-    margin: 0.15rem 0 0;
-    font-weight: 600;
+    display: inline;
+    margin: 0;
   }
 
-  .agenda__datos div:first-child dd {
-    font-family: var(--display);
-    font-weight: 900;
-    font-size: 1.9rem;
-    line-height: 1;
-    text-transform: uppercase;
-  }
-
-  .por-confirmar {
-    justify-self: start;
+  .agenda__estado {
     display: inline-block;
-    padding: 0.25rem 0.5rem 0.15rem;
-    background: repeating-linear-gradient(-45deg, var(--amarillo) 0 10px, var(--blanco) 10px 20px);
-    border: 3px solid var(--tinta);
+    padding: .18em .55em;
+    border-radius: .25rem;
+    background: #fff0b5;
+    color: #50380c;
+    font-size: .88rem;
   }
+
+  .agenda__estado[data-estado='referencia'] { background: #eae8fa; color: #38285b; }
+  .agenda__estado[data-estado='confirmado'] { background: #d6efdf; color: #12482f; }
+  .agenda__datos dd span { display: block; margin-top: .25rem; }
 
   /* ---------- Previas ---------- */
   .previas__lista {
@@ -441,14 +601,13 @@ googleCalendar.searchParams.set('details', p.calDetails(new URL(rutaDe('2027', i
   @media (max-width: 900px) {
     .portada-2027__grid {
       grid-template-columns: 1fr;
+      grid-template-areas: "presentacion" "indice" "agendar";
     }
 
     .agenda__dia {
       grid-template-columns: 7rem minmax(0, 1fr);
-    }
-
-    .agenda__datos {
-      grid-column: 2;
+      grid-template-areas: "fecha titulo" "fecha logistica" "fecha memoria";
+      grid-template-rows: auto;
     }
 
     .previas__lista,
@@ -458,18 +617,21 @@ googleCalendar.searchParams.set('details', p.calDetails(new URL(rutaDe('2027', i
   }
 
   @media (max-width: 560px) {
+    .portada-2027 { padding-top: 2.5rem; }
+    .portada-2027__entrada { font-size: 1rem; margin-top: .75rem; }
+    .portada-2027__fechas { margin-top: 1rem; }
     .agenda__dia {
       grid-template-columns: 1fr;
+      grid-template-areas: "fecha" "titulo" "logistica" "memoria";
     }
+    .portada-2027__cabecera { gap: .6rem; }
+    .portada-2027 :global(.portada-2027__sello) { width: 5.4rem; }
+    .indice a { grid-template-columns: 4rem minmax(0, 1fr) 2.75rem; }
 
     .agenda__fecha {
       display: flex;
       align-items: baseline;
       gap: 0.6rem;
-    }
-
-    .agenda__datos {
-      grid-column: auto;
     }
 
     .previas__lista,
